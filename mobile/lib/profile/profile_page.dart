@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../reports/report_list_page.dart';
 import '../notifications/notification_page.dart';
+import '../risk_map/risk_map_page.dart';
 import '../services/auth_service.dart';
 import '../sos/sos_activation_page.dart';
 import '../widgets/app_bottom_navigation.dart';
@@ -65,18 +66,20 @@ class _ProfilePageState extends State<ProfilePage> {
         break;
       case AppDestination.map:
         Navigator.of(context).popUntil((route) => route.isFirst);
-        Navigator.of(context).pushNamed('/risk-map');
+        Navigator.of(context).push(
+          NoTransitionPageRoute<void>(builder: (_) => const RiskMapPage()),
+        );
         break;
       case AppDestination.profile:
         break;
       case AppDestination.sos:
         Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => const SosActivationPage()),
+          NoTransitionPageRoute<void>(builder: (_) => const SosActivationPage()),
         );
         break;
       case AppDestination.notifications:
         Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => const NotificationPage()),
+          NoTransitionPageRoute<void>(builder: (_) => const NotificationPage()),
         );
         break;
     }

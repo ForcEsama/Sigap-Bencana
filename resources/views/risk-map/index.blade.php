@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
@@ -20,10 +20,13 @@
         };
     </script>
     <style>
+        html, body { margin: 0 !important; padding: 0 !important; min-height: 100%; overflow-anchor: none; }
         body { font-family: Poppins, sans-serif; }
+        #risk-map-shell { margin-top: -24px !important; padding-top: 0 !important; }
         .nav-item { display: flex; align-items: center; gap: 14px; border-radius: 8px; padding: 10px 12px; color: #191919; }
         .nav-item.active { color: #c9002c; background: #ffb8bd; }
-        #risk-map { min-height: 360px; height: min(62vh, 640px); }
+        #risk-map { min-height: 420px; height: min(70vh, 760px); }
+        #irbi-district-map { min-height: 420px; height: min(70vh, 760px); }
         .leaflet-control-layers { max-width: min(250px, calc(100vw - 56px)); }
         @media (max-width: 1023px) {
             #sidebar { display: none; }
@@ -32,7 +35,7 @@
     </style>
 </head>
 <body class="min-h-screen bg-blush text-[#181818]">
-<div class="min-h-screen lg:flex">
+<div id="risk-map-shell" class="min-h-screen min-w-0 lg:flex">
     @auth
     <aside id="sidebar" class="hidden w-[238px] shrink-0 flex-col bg-white px-5 py-6 lg:flex">
         <div class="mb-7 flex items-center justify-between px-2">
@@ -63,7 +66,7 @@
     <x-guest-sidebar active="risk-map" />
 @endauth
 
-    <main class="min-w-0 flex-1 px-4 py-5 sm:px-7 lg:px-10 lg:py-7">
+    <main class="min-w-0 flex-1 overflow-x-hidden px-4 py-5 sm:px-7 lg:px-10 lg:py-7">
         <header class="mb-6 flex items-start justify-between gap-4">
             <div class="flex gap-3">
                 <button type="button" class="mt-1 text-xl lg:hidden" onclick="toggleMenu()" aria-label="Buka menu"><i class="fa-solid fa-bars"></i></button>
@@ -78,42 +81,102 @@
             </div>
         </header>
 
-        <section class="rounded-lg bg-white p-4 shadow-sm sm:p-6">
-            @php
-                $riskLayerConfigs = config('risk_map.layers');
-                $defaultRiskLayer = config('risk_map.default_layer');
-            @endphp
-            <div class="mb-4 rounded-lg border border-rose-100 bg-[#fff8f8] p-4">
-                <div class="flex flex-wrap items-end justify-between gap-4">
-                    <div class="min-w-0 flex-1">
-                        <label for="risk-type-filter" class="mb-1 block text-sm font-medium">Jenis peta risiko</label>
-                        <select id="risk-type-filter" class="w-full max-w-md rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-sigap focus:outline-none focus:ring-2 focus:ring-rose-200">
+        @php
+            $riskLayerConfigs = config('risk_map.layers');
+            $defaultRiskLayer = config('risk_map.default_layer');
+            $irbi2025 = config('risk_map.irbi_2025');
+            $irbiYears = config('risk_map.irbi_years');
+        @endphp
+
+        <div class="mb-5 flex flex-wrap gap-2" role="tablist" aria-label="Pilihan peta risiko">
+            <button id="province-irbi-tab" type="button" role="tab" aria-selected="true" aria-controls="province-irbi-panel" class="rounded-lg bg-sigap px-4 py-2 text-sm font-medium text-white">
+                IRBI Kabupaten/Kota
+            </button>
+            <button id="risk-map-tab" type="button" role="tab" aria-selected="false" aria-controls="risk-map-panel" class="rounded-lg border border-rose-200 bg-white px-4 py-2 text-sm font-medium text-gray-700">
+                Layer Risiko InaRISK
+            </button>
+        </div>
+
+        <div class="flex min-w-0 flex-col">
+        <section id="province-irbi-panel" class="min-w-0 w-full max-w-full rounded-lg bg-white p-4 shadow-sm sm:p-6" role="tabpanel" aria-labelledby="province-irbi-tab">
+            <div class="mb-5 flex min-w-0 flex-wrap items-start justify-between gap-3">
+                <div>
+                    <h2 id="irbi-panel-title" class="text-lg font-semibold">Indeks Risiko Bencana Indonesia per Kabupaten/Kota — 2025</h2>
+                    <p class="mt-1 text-sm text-gray-600">Pilih tahun publikasi untuk membandingkan data IRBI nasional. Klik wilayah untuk melihat indeks dan kelas risikonya.</p>
+                </div>
+                <a href="{{ $irbi2025['district_map_source_url'] ?? config('risk_map.irbi_url', 'https://inarisk2.bnpb.go.id/v4/irbi') }}" target="_blank" rel="noopener noreferrer" class="shrink-0 text-sm font-medium text-sigap underline">Buka portal IRBI BNPB</a>
+            </div>
+            <div class="grid min-w-0 grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.8fr)_minmax(290px,0.8fr)]">
+                <div class="min-w-0 overflow-hidden rounded-lg border border-gray-100">
+                    <div id="irbi-district-map" class="w-full max-w-full overflow-hidden rounded-lg" role="application" aria-label="Peta administratif IRBI 2025 seluruh kabupaten dan kota di Indonesia"></div>
+                </div>
+                <aside class="flex min-w-0 flex-col gap-4">
+                    <div class="rounded-lg border border-rose-100 bg-[#fffafa] p-4">
+                        <label for="irbi-year-filter" class="mb-2 block text-sm font-semibold">Tahun data IRBI</label>
+                        <select id="irbi-year-filter" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-sigap focus:outline-none focus:ring-2 focus:ring-rose-200">
+                            @foreach (array_reverse(array_keys($irbiYears)) as $year)
+                                <option value="{{ $year }}" @selected((int) $year === 2025)>{{ $year }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="rounded-lg border border-rose-100 bg-[#fffafa] p-4">
+                        <label for="irbi-disaster-filter" class="mb-2 block text-sm font-semibold">Filter jenis bencana</label>
+                        <select id="irbi-disaster-filter" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-sigap focus:outline-none focus:ring-2 focus:ring-rose-200"><option value="multi_bahaya">Multi-Bahaya</option></select>
+                        <p id="irbi-year-note" class="mt-2 text-xs leading-relaxed text-gray-500">Rincian ancaman mengikuti data yang diterbitkan untuk tahun terpilih.</p>
+                    </div>
+                    <p id="irbi-map-status" class="rounded-lg border border-gray-100 bg-white p-4 text-sm leading-relaxed text-gray-600" role="status" aria-live="polite">Memuat data administratif IRBI…</p>
+                    <div class="min-w-0 rounded-xl border border-gray-100 bg-white p-4 shadow-sm" aria-label="Ringkasan jumlah wilayah berdasarkan kelas risiko">
+                        <h3 class="mb-4 font-semibold">Ringkasan Risiko</h3>
+                        <div class="flex flex-col gap-3 text-sm text-gray-700">
+                            <div class="flex items-center justify-between gap-3">
+                                <span class="inline-flex items-center gap-2"><span class="h-3 w-3 shrink-0 rounded bg-[#ff0000]"></span>Risiko Tinggi</span>
+                                <strong id="irbi-high-count" class="shrink-0 text-gray-900">— wilayah</strong>
+                            </div>
+                            <div class="flex items-center justify-between gap-3">
+                                <span class="inline-flex items-center gap-2"><span class="h-3 w-3 shrink-0 rounded bg-[#ffff00]"></span>Risiko Sedang</span>
+                                <strong id="irbi-medium-count" class="shrink-0 text-gray-900">— wilayah</strong>
+                            </div>
+                            <div class="flex items-center justify-between gap-3">
+                                <span class="inline-flex items-center gap-2"><span class="h-3 w-3 shrink-0 rounded bg-[#00cc00]"></span>Risiko Rendah</span>
+                                <strong id="irbi-low-count" class="shrink-0 text-gray-900">— wilayah</strong>
+                            </div>
+                            <div class="flex items-center justify-between gap-3 border-t border-gray-100 pt-3 text-gray-500">
+                                <span class="inline-flex items-center gap-2"><span class="h-3 w-3 shrink-0 rounded border border-gray-300 bg-[#d1d5db]"></span>Data belum tersedia</span>
+                                <strong id="irbi-unavailable-count" class="shrink-0 text-gray-700">— wilayah</strong>
+                            </div>
+                        </div>
+                        <p class="mt-4 text-xs leading-relaxed text-gray-500">Jumlah dihitung dari wilayah administratif dan tahun data yang dipilih. Warna abu-abu berarti nilai risiko tidak tersedia pada tabel IRBI terpilih.</p>
+                    </div>
+                    <p class="text-xs leading-relaxed text-gray-500">Nilai dan batas administrasi berasal dari InaRISK/BNPB. IRBI adalah indeks tingkat kabupaten/kota, bukan nilai risiko pada setiap koordinat GPS.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="risk-map-panel" class="order-first hidden min-w-0 w-full max-w-full rounded-lg bg-white p-4 shadow-sm sm:p-6" role="tabpanel" aria-labelledby="risk-map-tab">
+            <div class="mb-5 grid min-w-0 grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.8fr)_minmax(290px,0.8fr)]">
+                <div id="risk-map" class="min-w-0 overflow-hidden rounded-lg border border-gray-100" role="application" aria-label="Peta risiko bencana InaRISK"></div>
+                <aside class="flex min-w-0 flex-col gap-4">
+                    <div class="rounded-lg border border-rose-100 bg-[#fff8f8] p-4">
+                        <label for="risk-type-filter" class="mb-2 block text-sm font-semibold">Jenis peta risiko</label>
+                        <select id="risk-type-filter" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-sigap focus:outline-none focus:ring-2 focus:ring-rose-200">
                             @foreach ($riskLayerConfigs as $key => $riskLayer)
                                 <option value="{{ $key }}" @selected($key === $defaultRiskLayer)>{{ $riskLayer['label'] }}</option>
                             @endforeach
                         </select>
                     </div>
-                    <a id="risk-layer-source-link" href="{{ $riskLayerConfigs[$defaultRiskLayer]['service_url'] }}" target="_blank" rel="noopener noreferrer" class="text-sm font-medium text-sigap underline">Sumber layer: InaRISK/BNPB</a>
-                </div>
-                <h2 id="risk-layer-title" class="mt-4 font-semibold">Peta Risiko {{ $riskLayerConfigs[$defaultRiskLayer]['label'] }} — InaRISK</h2>
-                <p id="risk-layer-classification" class="mt-1 text-sm text-gray-600">Peta risiko BNPB. Layer peta bahaya, kerentanan, dan kejadian terkini tidak dicampur pada filter ini.</p>
-                <p id="risk-layer-date" class="mt-2 text-xs text-gray-600">Tanggal data tidak dicantumkan pada metadata REST yang diverifikasi.</p>
-                <p id="inarisk-status" class="mt-2 text-sm text-gray-600" role="status" aria-live="polite">Menyiapkan layer InaRISK…</p>
-
-                <div class="mt-5 rounded-lg bg-white p-4">
-                    <h2 class="mb-3 font-semibold">Legenda Zona Risiko SIGAP BENCANA</h2>
-                    <div class="flex flex-wrap gap-x-6 gap-y-3 text-sm text-gray-700">
-                        <span class="inline-flex items-center gap-2"><span class="h-3 w-3 rounded-full bg-red-600"></span>Risiko tinggi</span>
-                        <span class="inline-flex items-center gap-2"><span class="h-3 w-3 rounded-full bg-amber-500"></span>Risiko sedang</span>
-                        <span class="inline-flex items-center gap-2"><span class="h-3 w-3 rounded-full bg-emerald-600"></span>Risiko rendah</span>
-                        <span class="inline-flex items-center gap-2"><span class="h-3 w-3 rounded-full bg-slate-500"></span>Tingkat lain/tidak dikenali</span>
-                        <span class="inline-flex items-center gap-2"><span class="h-3 w-3 rounded-full border-2 border-slate-500 bg-slate-200/70"></span>Radius perkiraan bila tersedia</span>
+                    <div>
+                        <h2 id="risk-layer-title" class="font-semibold">Peta Risiko {{ $riskLayerConfigs[$defaultRiskLayer]['label'] }} — InaRISK</h2>
+                        <p id="risk-layer-classification" class="mt-1 text-sm leading-relaxed text-gray-600">Peta risiko BNPB. Layer peta bahaya, kerentanan, dan kejadian terkini tidak dicampur pada filter ini.</p>
+                        <p id="risk-layer-date" class="mt-2 text-xs text-gray-600">Tanggal data tidak dicantumkan pada metadata REST yang diverifikasi.</p>
                     </div>
-                    <p class="mt-3 text-xs text-gray-500">Simbol dan warna membantu membedakan kategori; radius bukan batas wilayah resmi.</p>
-                </div>
+                    <p id="inarisk-status" class="text-sm leading-relaxed text-gray-600" role="status" aria-live="polite">Menyiapkan layer InaRISK…</p>
+                    <a id="risk-layer-source-link" href="{{ $riskLayerConfigs[$defaultRiskLayer]['service_url'] }}" target="_blank" rel="noopener noreferrer" class="text-sm font-medium text-sigap underline">Sumber layer: InaRISK/BNPB</a>
+                    <div class="rounded-lg border border-gray-100 bg-white p-4" aria-live="polite">
+                        <h2 id="inarisk-legend-title" class="mb-3 font-semibold">Legenda resmi — {{ $riskLayerConfigs[$defaultRiskLayer]['label'] }}</h2>
+                        <div id="inarisk-legend" class="flex flex-col gap-3 text-sm text-gray-700" role="status">Meminta legenda resmi dari layanan…</div>
+                    </div>
+                </aside>
             </div>
-
-            <div id="risk-map" class="overflow-hidden rounded-lg" role="application" aria-label="Peta risiko bencana InaRISK"></div>
 
 
 
@@ -124,12 +187,171 @@
             <script src="https://unpkg.com/esri-leaflet@3.0.19/dist/esri-leaflet.js"></script>
             <script>
                     const riskLayerConfigs = @js($riskLayerConfigs);
-                    const defaultRiskLayer = @js($defaultRiskLayer);
-                    const map = L.map('risk-map', { scrollWheelZoom: false }).setView([-2, 118], 4);
-                    const osmLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                        maxZoom: 19,
+                    const irbiMapDataUrl = @js(route('api.v1.map.irbi-districts.index'));
+                    const irbiMapStatus = document.getElementById('irbi-map-status');
+                    const irbiDisasterFilter = document.getElementById('irbi-disaster-filter');
+                    const irbiYearFilter = document.getElementById('irbi-year-filter');
+                    const irbiMap = L.map('irbi-district-map', { scrollWheelZoom: true, preferCanvas: true }).setView([-2, 118], 4);
+                    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        maxZoom: 10,
                         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-                    }).addTo(map);
+                    }).addTo(irbiMap);
+                    const riskColors = { rendah: '#00cc00', sedang: '#ffff00', tinggi: '#ff0000' };
+                    const riskCountElements = {
+                        tinggi: document.getElementById('irbi-high-count'),
+                        sedang: document.getElementById('irbi-medium-count'),
+                        rendah: document.getElementById('irbi-low-count'),
+                        unavailable: document.getElementById('irbi-unavailable-count'),
+                    };
+                    const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (character) => ({
+                        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;',
+                    })[character]);
+                    let irbiDistrictLayer = null;
+                    let irbiPayload = null;
+                    let irbiInitialBoundsApplied = false;
+
+                    const riskClassLabel = (value) => ({ rendah: 'Rendah', sedang: 'Sedang', tinggi: 'Tinggi' })[value] || 'Tidak diketahui';
+                    const scoreLabel = (score) => Number(score).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                    const selectedYear = () => irbiYearFilter.value;
+                    const selectedYearData = (feature) => feature.properties?.[`irbi_${selectedYear()}`] || null;
+                    const selectedScore = (feature) => selectedYearData(feature)?.scores?.[irbiDisasterFilter.value] || null;
+                    const updateRiskSummary = () => {
+                        const counts = { tinggi: 0, sedang: 0, rendah: 0, unavailable: 0 };
+                        (irbiPayload?.features || []).forEach((feature) => {
+                            const score = selectedScore(feature);
+                            const riskClass = score?.score !== null ? score?.risk_class : null;
+                            if (riskClass && Object.hasOwn(counts, riskClass)) {
+                                counts[riskClass] += 1;
+                            } else {
+                                counts.unavailable += 1;
+                            }
+                        });
+                        Object.entries(riskCountElements).forEach(([riskClass, element]) => {
+                            element.textContent = `${counts[riskClass]} wilayah`;
+                        });
+                    };
+                    const districtStyle = (feature) => {
+                        const value = selectedScore(feature);
+                        return {
+                            color: '#4b5563',
+                            weight: 0.7,
+                            opacity: 0.9,
+                            fillColor: value?.score !== null && value?.risk_class ? riskColors[value.risk_class] || '#d1d5db' : '#d1d5db',
+                            fillOpacity: value?.score !== null && value?.risk_class ? 0.78 : 0.42,
+                        };
+                    };
+                    const popupForDistrict = (feature) => {
+                        const properties = feature.properties || {};
+                        const data = selectedYearData(feature);
+                        const year = selectedYear();
+                        const scoreMap = data?.scores || {};
+                        const selected = scoreMap[irbiDisasterFilter.value];
+                        const rows = [];
+                        if (scoreMap.multi_bahaya?.score !== null && scoreMap.multi_bahaya) {
+                            rows.push(`<div>IRBI Multi-Bahaya: <strong>${scoreLabel(scoreMap.multi_bahaya.score)}</strong> (${riskClassLabel(scoreMap.multi_bahaya.risk_class)})</div>`);
+                        }
+                        if (irbiDisasterFilter.value === 'multi_bahaya') {
+                            const threatRows = Object.entries(scoreMap)
+                                .filter(([key, item]) => key !== 'multi_bahaya' && item?.score !== null)
+                                .map(([, item]) => `<li>${escapeHtml(item.label)}: <strong>${scoreLabel(item.score)}</strong> (${riskClassLabel(item.risk_class)})</li>`);
+                            if (threatRows.length) {
+                                rows.push(`<div class="mt-2"><strong>Skor risiko per ancaman pada tabel IRBI ${year}</strong><ul class="mt-1 list-disc pl-4">${threatRows.join('')}</ul></div>`);
+                            }
+                        } else if (selected?.score !== null && selected) {
+                            rows.push(`<div class="mt-1">Skor risiko ${escapeHtml(selected.label)} pada tabel IRBI ${year}: <strong>${scoreLabel(selected.score)}</strong> (${riskClassLabel(selected.risk_class)})</div>`);
+                        } else {
+                                rows.push(`<div class="mt-2 text-sm">Nilai risiko untuk jenis bencana ini belum tersedia pada tabel IRBI ${year} untuk wilayah tersebut. Ini bukan berarti nilainya nol.</div>`);
+                        }
+                        if (!data) {
+                            rows.push(`<div class="mt-2 text-sm">Data indeks IRBI ${year} tidak tersedia untuk kode wilayah ini.</div>`);
+                        }
+                        rows.push(`<div class="mt-2 text-xs text-gray-600">Tahun data: ${year}<br>Sumber: InaRISK / BNPB</div>`);
+                        return `<div class="min-w-[210px] max-w-[290px]"><strong>${escapeHtml(properties.district_name)}</strong><div class="text-xs text-gray-600">${escapeHtml(properties.province_name)}</div>${rows.join('')}</div>`;
+                    };
+                    const setIrbiStatus = (message, isError = false) => {
+                        irbiMapStatus.textContent = message;
+                        irbiMapStatus.className = `text-sm ${isError ? 'text-rose-700' : 'text-gray-600'}`;
+                    };
+                    const loadIrbiDistrictMap = async () => {
+                        const controller = new AbortController();
+                        const timeout = window.setTimeout(() => controller.abort(), 180000);
+                        const year = selectedYear();
+                        setIrbiStatus(`Memuat indeks IRBI ${year} dan batas administrasi kabupaten/kota…`);
+                        try {
+                            const response = await fetch(`${irbiMapDataUrl}?year=${encodeURIComponent(year)}`, { signal: controller.signal, headers: { Accept: 'application/geo+json, application/json' } });
+                            const payload = await response.json();
+                            if (year !== selectedYear()) return;
+                            if (!response.ok) throw new Error(payload.message || `HTTP ${response.status}`);
+                            if (payload.type !== 'FeatureCollection' || !Array.isArray(payload.features) || !payload.meta) {
+                                throw new Error('Format data peta IRBI kabupaten/kota tidak dikenali.');
+                            }
+                            irbiPayload = payload;
+                            document.getElementById('irbi-panel-title').textContent = `Indeks Risiko Bencana Indonesia per Kabupaten/Kota — ${payload.meta.year}`;
+                            document.getElementById('province-irbi-tab').textContent = `IRBI Kabupaten/Kota ${payload.meta.year}`;
+                            document.getElementById('irbi-year-note').textContent = year === '2024'
+                                ? 'Publikasi IRBI 2024 menyediakan skor Multi-Bahaya; rincian indeks per ancaman belum tersedia pada tabel ini.'
+                                : 'Rincian ancaman mengikuti data yang diterbitkan untuk tahun terpilih.';
+                            irbiDisasterFilter.replaceChildren();
+                            (payload.meta.disaster_types || []).forEach((type) => {
+                                const option = document.createElement('option');
+                                option.value = type.key;
+                                option.textContent = type.label;
+                                irbiDisasterFilter.appendChild(option);
+                            });
+                            (payload.meta.unavailable_disaster_types || []).forEach((type) => {
+                                const option = document.createElement('option');
+                                option.textContent = `${type.label} — belum tersedia pada feed terstruktur`;
+                                option.disabled = true;
+                                irbiDisasterFilter.appendChild(option);
+                            });
+                            updateRiskSummary();
+                            if (irbiDistrictLayer) {
+                                irbiMap.removeLayer(irbiDistrictLayer);
+                            }
+                            irbiDistrictLayer = L.geoJSON(payload, {
+                                style: districtStyle,
+                                onEachFeature: (feature, layer) => {
+                                    layer.bindPopup(() => popupForDistrict(feature));
+                                    layer.on('mouseover', () => layer.setStyle({ weight: 1.5, color: '#111', fillOpacity: 0.92 }));
+                                    layer.on('mouseout', () => irbiDistrictLayer.resetStyle(layer));
+                                },
+                            }).addTo(irbiMap);
+                            if (!irbiInitialBoundsApplied && irbiDistrictLayer.getBounds().isValid()) {
+                                irbiMap.fitBounds(irbiDistrictLayer.getBounds(), { padding: [12, 12] });
+                                irbiInitialBoundsApplied = true;
+                            }
+                            const sourceIsStale = payload.status === 'stale'
+                                || payload.meta.boundary_source_status === 'stale'
+                                || payload.meta.score_source_status === 'stale';
+                            const isLocalSnapshot = payload.meta.boundary_source_status === 'snapshot'
+                                && payload.meta.score_source_status === 'snapshot';
+                            const freshness = sourceIsStale
+                                ? ' Menampilkan salinan terakhir yang berhasil dimuat.'
+                                : isLocalSnapshot ? ` Menggunakan snapshot resmi lokal IRBI ${year}.` : '';
+                            setIrbiStatus(`Skor ${payload.meta.score_records}, poligon kabupaten/kota ${payload.meta.boundary_records}, cocok ${payload.meta.matched_records}. ${payload.meta.boundaries_without_score} batas tanpa skor, ${payload.meta.scores_without_boundary} skor tanpa batas; ${payload.meta.boundary_records_skipped} rekaman non-kabupaten/kota dilewati.${freshness}`);
+                        } catch (error) {
+                            if (year !== selectedYear()) return;
+                            console.error('Gagal memuat peta IRBI kabupaten/kota:', error);
+                            setIrbiStatus(error instanceof Error ? error.message : 'Data IRBI gagal dimuat. Periksa koneksi lalu muat ulang halaman.', true);
+                        } finally {
+                            window.clearTimeout(timeout);
+                        }
+                    };
+                    irbiDisasterFilter.addEventListener('change', () => {
+                        updateRiskSummary();
+                        if (irbiDistrictLayer) irbiDistrictLayer.setStyle(districtStyle);
+                    });
+                    irbiYearFilter.addEventListener('change', () => {
+                        if (irbiDistrictLayer) {
+                            irbiMap.removeLayer(irbiDistrictLayer);
+                            irbiDistrictLayer = null;
+                        }
+                        loadIrbiDistrictMap();
+                    });
+                    loadIrbiDistrictMap();
+
+                    let map = null;
+                    let osmLayer = null;
                     const inariskStatus = document.getElementById('inarisk-status');
                     const inariskLegend = document.getElementById('inarisk-legend');
                     const inariskLegendTitle = document.getElementById('inarisk-legend-title');
@@ -137,14 +359,65 @@
                     const riskLayerTitle = document.getElementById('risk-layer-title');
                     const riskLayerDate = document.getElementById('risk-layer-date');
                     const riskLayerSourceLink = document.getElementById('risk-layer-source-link');
+                    const riskMapTab = document.getElementById('risk-map-tab');
+                    const provinceIrbiTab = document.getElementById('province-irbi-tab');
+                    const riskMapPanel = document.getElementById('risk-map-panel');
+                    const provinceIrbiPanel = document.getElementById('province-irbi-panel');
                     let activeRiskLayer = null;
                     let riskLayerRequest = 0;
                     let layersControl = null;
+                    let riskMapHasBeenShown = false;
 
                     const setStatus = (message, isError = false) => {
                         inariskStatus.textContent = message;
                         inariskStatus.className = `mt-2 text-sm ${isError ? 'text-rose-700' : 'text-gray-600'}`;
                     };
+
+                    const selectMapPanel = (showProvinceIrbi) => {
+                        riskMapPanel.classList.toggle('hidden', showProvinceIrbi);
+                        provinceIrbiPanel.classList.toggle('hidden', !showProvinceIrbi);
+                        const activePanel = showProvinceIrbi ? provinceIrbiPanel : riskMapPanel;
+                        window.requestAnimationFrame(() => {
+                            activePanel.scrollIntoView({ block: 'start', behavior: 'auto' });
+                        });
+                        riskMapTab.setAttribute('aria-selected', String(!showProvinceIrbi));
+                        provinceIrbiTab.setAttribute('aria-selected', String(showProvinceIrbi));
+                        riskMapTab.className = showProvinceIrbi
+                            ? 'rounded-lg border border-rose-200 bg-white px-4 py-2 text-sm font-medium text-gray-700'
+                            : 'rounded-lg bg-sigap px-4 py-2 text-sm font-medium text-white';
+                        provinceIrbiTab.className = showProvinceIrbi
+                            ? 'rounded-lg bg-sigap px-4 py-2 text-sm font-medium text-white'
+                            : 'rounded-lg border border-rose-200 bg-white px-4 py-2 text-sm font-medium text-gray-700';
+                        window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+                            if (showProvinceIrbi) {
+                                irbiMap.invalidateSize({ pan: false });
+                                return;
+                            }
+
+                            if (!riskMapHasBeenShown) {
+                                riskMapHasBeenShown = true;
+                                map = L.map('risk-map', { scrollWheelZoom: true });
+                                osmLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                                    maxZoom: 19,
+                                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+                                }).addTo(map);
+                                map.setView([-2, 118], 4, { animate: false });
+                                updateLayersControl();
+                                selectRiskLayer(riskTypeFilter.value);
+                                return;
+                            }
+
+                            map.invalidateSize({ pan: false });
+                            if (activeRiskLayer && typeof activeRiskLayer.redraw === 'function') {
+                                activeRiskLayer.redraw();
+                            } else {
+                                selectRiskLayer(riskTypeFilter.value);
+                            }
+                        }));
+                    };
+
+                    riskMapTab.addEventListener('click', () => selectMapPanel(false));
+                    provinceIrbiTab.addEventListener('click', () => selectMapPanel(true));
 
                     const updateLayersControl = () => {
                         if (layersControl) map.removeControl(layersControl);
@@ -177,7 +450,15 @@
                         try {
                             const legendData = await fetchServiceJson(layerConfig.legend_url);
                             if (requestId !== riskLayerRequest) return;
-                            const entries = (legendData.layers || []).flatMap((legendLayer) => legendLayer.legend || []);
+                            const entries = (legendData.layers || [])
+                                .flatMap((legendLayer) => legendLayer.legend || [])
+                                .filter((entry) => {
+                                    const label = typeof entry.label === 'string' ? entry.label.trim() : '';
+                                    const isRgbBand = /^(red|green|blue):\s*band[_\s-]*\d+$/i.test(label)
+                                        || /^band[_\s-]*\d+$/i.test(label);
+
+                                    return !isRgbBand && (entry.imageData || label !== '');
+                                });
                             if (entries.length === 0) {
                                 inariskLegend.textContent = layerConfig.legend_fallback;
                                 return;
@@ -194,13 +475,14 @@
                                     item.appendChild(symbol);
                                 }
                                 const label = document.createElement('span');
-                                label.textContent = entry.label || 'Kelas tanpa label pada layanan';
+                                label.textContent = entry.label || '';
+                                if (!label.textContent && !entry.imageData) return;
                                 item.appendChild(label);
                                 inariskLegend.appendChild(item);
                             });
                         } catch (error) {
                             if (requestId === riskLayerRequest) {
-                                inariskLegend.textContent = `${layerConfig.legend_fallback} Legenda tidak dapat dimuat saat ini.`;
+                                inariskLegend.textContent = layerConfig.legend_fallback;
                             }
                         }
                     };
@@ -266,11 +548,10 @@
                     };
 
                     riskTypeFilter.addEventListener('change', (event) => selectRiskLayer(event.target.value));
-                    updateLayersControl();
-                    selectRiskLayer(defaultRiskLayer);
 
             </script>
         </section>
+        </div>
     </main>
 </div>
 <script>

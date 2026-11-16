@@ -61,8 +61,30 @@ class _HomePageState extends State<HomePage> {
     super.initState();
     _loadUser();
     _restoreLastDetectedLocation();
-    _loadLatestNews();
-    _loadWarnings();
+    _loadHomeContent();
+  }
+
+  Future<void> _loadHomeContent() async {
+    final cachedNews = await _newsService.fetchCachedArticles(
+      category: NewsCategory.latest,
+    );
+    final cachedWarnings = await _warningService.fetchCachedActiveWarnings();
+    if (!mounted) return;
+
+    setState(() {
+      if (cachedNews != null) {
+        _latestArticles = cachedNews;
+        _newsFromCache = true;
+      }
+      if (cachedWarnings.isNotEmpty) {
+        _activeWarnings = cachedWarnings;
+        _warningError = const WarningApiException(
+          'Menampilkan data peringatan tersimpan sementara.',
+        );
+      }
+    });
+
+    await Future.wait([_loadLatestNews(), _loadWarnings()]);
   }
 
   Future<void> _restoreLastDetectedLocation() async {
@@ -229,7 +251,9 @@ class _HomePageState extends State<HomePage> {
   Future<void> _loadWarnings() async {
     setState(() {
       _isLoadingWarnings = true;
-      _warningError = null;
+      if (_activeWarnings.isEmpty) {
+        _warningError = null;
+      }
     });
     try {
       final warnings = (await _warningService.fetchActiveWarnings())
@@ -238,6 +262,11 @@ class _HomePageState extends State<HomePage> {
       if (!mounted) return;
       setState(() {
         _activeWarnings = warnings;
+        _warningError = _warningService.warningSourceIsStale
+            ? const WarningApiException(
+                'Sumber peringatan belum berhasil diperbarui.',
+              )
+            : null;
         _isLoadingWarnings = false;
       });
     } catch (error) {
@@ -387,7 +416,7 @@ class _HomePageState extends State<HomePage> {
     final warning = nearbyWarnings.isEmpty ? null : nearbyWarnings.first;
     final isStale = _warningError != null;
     late final List<Widget> children;
-    if (_isLoadingWarnings) {
+    if (_isLoadingWarnings && _activeWarnings.isEmpty) {
       children = const [
         Row(
           children: [
@@ -646,7 +675,7 @@ class _HomePageState extends State<HomePage> {
             break;
           case AppDestination.map:
             Navigator.of(context).push(
-              MaterialPageRoute<void>(
+              NoTransitionPageRoute<void>(
                 builder: (_) => RiskMapPage(guestMode: widget.guestMode),
               ),
             );
@@ -657,7 +686,7 @@ class _HomePageState extends State<HomePage> {
               break;
             }
             Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const ProfilePage()),
+              NoTransitionPageRoute<void>(builder: (_) => const ProfilePage()),
             );
             break;
           case AppDestination.sos:
@@ -666,7 +695,7 @@ class _HomePageState extends State<HomePage> {
               break;
             }
             Navigator.of(context).push(
-              MaterialPageRoute<void>(
+              NoTransitionPageRoute<void>(
                 builder: (_) => const SosActivationPage(),
               ),
             );
@@ -677,7 +706,9 @@ class _HomePageState extends State<HomePage> {
               break;
             }
             Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const NotificationPage()),
+              NoTransitionPageRoute<void>(
+                builder: (_) => const NotificationPage(),
+              ),
             );
             break;
         }
@@ -697,7 +728,7 @@ class _HomePageState extends State<HomePage> {
               style: TextStyle(fontSize: 11, color: Color(0xFF765500)),
             ),
           ),
-        if (_isLoadingNews)
+        if (_isLoadingNews && _latestArticles.isEmpty)
           const NewsFeedStatus(
             icon: Icons.sync,
             message: 'Memuat berita terkini…',

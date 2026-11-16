@@ -18,7 +18,12 @@ class BmkgNowcastService
 
     public function warnings(): array
     {
-        $result = $this->cache->remember('bmkg-nowcast-id', 120, fn (): array => $this->load());
+        $result = $this->cache->remember(
+            'bmkg-nowcast-id',
+            120,
+            fn (): array => $this->load(),
+            failureCooldownSeconds: 5,
+        );
         $now = now();
         $result['items'] = array_values(array_filter($result['items'] ?? [], static function (array $item) use ($now): bool {
             try {
@@ -33,7 +38,7 @@ class BmkgNowcastService
 
     private function load(): array
     {
-        $response = Http::timeout(8)->connectTimeout(4)->withOptions(['allow_redirects' => false])
+        $response = Http::timeout(20)->connectTimeout(5)->withOptions(['allow_redirects' => false])
             ->accept('application/rss+xml, application/xml, text/xml')->get(self::FEED_URL);
         if (! $response->successful()) {
             throw new RuntimeException('BMKG RSS returned HTTP '.$response->status());

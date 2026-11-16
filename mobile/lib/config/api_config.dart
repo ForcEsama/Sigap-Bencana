@@ -1,5 +1,5 @@
 class ApiConfig {
-  static const String baseUrl = 'http://192.168.37.183:8000/api';
+  static const String baseUrl = 'http://192.168.18.31:8000/api';
 
   static const String register = '$baseUrl/register';
   static const String login = '$baseUrl/login';
@@ -16,6 +16,8 @@ class ApiConfig {
   static const String adminQueue = '$baseUrl/v1/operations/queue';
   static const String evacuationPosts = '$baseUrl/v1/evacuation-posts';
   static const String emergencyContacts = '$baseUrl/v1/emergency-contacts';
+  static const String riskLayers = '$baseUrl/v1/map/risk-layers';
+  static const String irbiDistrictMap = '$baseUrl/v1/map/irbi-districts';
 
   static String report(int id) => '$reports/$id';
 

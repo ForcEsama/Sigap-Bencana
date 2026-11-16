@@ -8,6 +8,7 @@ use DOMDocument;
 use DOMElement;
 use DOMXPath;
 use Illuminate\Http\Client\Pool;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
@@ -70,7 +71,7 @@ class BnpbNewsService
         foreach ($urls as $index => $url) {
             $metadata = [];
             $detail = $details[$index] ?? null;
-            if ($detail && $detail->successful() && strlen($detail->body()) <= 5_000_000) {
+            if ($detail instanceof Response && $detail->successful() && strlen($detail->body()) <= 5_000_000) {
                 try {
                     $metadata = $this->parseArticle($detail->body());
                 } catch (\Throwable) { /* keep listing fields */

@@ -35,9 +35,9 @@ foreach ($definitions as $key => $definition) {
         'legend_url' => $serviceUrl.'/legend?f=json',
         'legend' => [
             'source' => 'ArcGIS ImageServer legend operation',
-            'fallback' => 'Layanan BNPB tidak mengembalikan legenda kelas untuk layer ini.',
+            'fallback' => 'Legenda resmi tidak tersedia untuk layer ini',
         ],
-        'legend_fallback' => 'Layanan BNPB tidak mengembalikan legenda kelas untuk layer ini.',
+        'legend_fallback' => 'Legenda resmi tidak tersedia untuk layer ini',
         'source' => [
             'name' => 'InaRISK / BNPB',
             'catalog_url' => $catalogUrl,
@@ -48,6 +48,32 @@ foreach ($definitions as $key => $definition) {
 }
 
 return [
+    'irbi_url' => 'https://inarisk.bnpb.go.id/irbi',
+    'irbi_2025' => [
+        'snapshot_file' => 'data/irbi/irbi_2025_districts.geojson',
+        'rankings_file' => 'data/irbi/irbi_2025_rankings.json',
+        'district_map_source_url' => 'https://inarisk2.bnpb.go.id/v4/irbi',
+        'district_boundaries_url' => 'https://inarisk2.bnpb.go.id/v4/topojson/kabupaten-small.geojson',
+        'province_boundary_query_url' => 'https://gis.bnpb.go.id/server/rest/services/inarisk/batas_administrasi/MapServer/1/query',
+        'supplemental_boundary_query_url' => 'https://gis.bnpb.go.id/server/rest/services/inarisk/batas_administrasi/MapServer/2/query',
+        'supplemental_boundary_where' => "KDPKAB IN ('74.13', '74.14', '74.15')",
+        'expected_district_score_count' => 514,
+        'source_url' => 'https://inarisk.bnpb.go.id/IRBI-2025/files/basic-html/page40.html',
+    ],
+    'irbi_years' => [
+        2024 => [
+            'rankings_file' => 'data/irbi/irbi_2024_rankings.json',
+            'source' => 'InaRISK / BNPB - Buku IRBI 2024',
+            'source_url' => 'https://inarisk.bnpb.go.id/IRBI-2024/files/basic-html/page38.html',
+            'record_count' => 514,
+        ],
+        2025 => [
+            'rankings_file' => 'data/irbi/irbi_2025_rankings.json',
+            'source' => 'InaRISK / BNPB - Buku IRBI 2025',
+            'source_url' => 'https://inarisk.bnpb.go.id/IRBI-2025/files/basic-html/page40.html',
+            'record_count' => 514,
+        ],
+    ],
     'default_layer' => 'banjir',
     'catalog_url' => $catalogUrl,
     'layers' => $layers,

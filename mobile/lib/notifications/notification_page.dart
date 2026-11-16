@@ -263,15 +263,15 @@ class _NotificationPageState extends State<NotificationPage> {
         break;
       case AppDestination.map:
         Navigator.of(context)
-            .push(MaterialPageRoute<void>(builder: (_) => const RiskMapPage()));
+            .push(NoTransitionPageRoute<void>(builder: (_) => const RiskMapPage()));
         break;
       case AppDestination.profile:
         Navigator.of(context)
-            .push(MaterialPageRoute<void>(builder: (_) => const ProfilePage()));
+            .push(NoTransitionPageRoute<void>(builder: (_) => const ProfilePage()));
         break;
       case AppDestination.sos:
         Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => const SosActivationPage()),
+          NoTransitionPageRoute<void>(builder: (_) => const SosActivationPage()),
         );
         break;
       case AppDestination.notifications:

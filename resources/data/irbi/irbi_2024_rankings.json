@@ -1,0 +1,3093 @@
+{
+  "year": 2024,
+  "source": "InaRISK / BNPB - Buku IRBI 2024",
+  "source_url": "https://inarisk.bnpb.go.id/IRBI-2024/files/basic-html/page38.html",
+  "record_count": 514,
+  "multi_hazard": {
+    "MANDAILING NATAL": {
+      "province_name": "SUMATERA UTARA",
+      "score": 214.8,
+      "risk_class": "tinggi",
+      "rank": 1
+    },
+    "NIAS UTARA": {
+      "province_name": "SUMATERA UTARA",
+      "score": 214,
+      "risk_class": "tinggi",
+      "rank": 2
+    },
+    "MALUKU BARAT DAYA": {
+      "province_name": "MALUKU",
+      "score": 212.91,
+      "risk_class": "tinggi",
+      "rank": 3
+    },
+    "NIAS": {
+      "province_name": "SUMATERA UTARA",
+      "score": 211.7,
+      "risk_class": "tinggi",
+      "rank": 4
+    },
+    "NIAS BARAT": {
+      "province_name": "SUMATERA UTARA",
+      "score": 210.8,
+      "risk_class": "tinggi",
+      "rank": 5
+    },
+    "AGAM": {
+      "province_name": "SUMATERA BARAT",
+      "score": 204.61,
+      "risk_class": "tinggi",
+      "rank": 6
+    },
+    "JAYAPURA": {
+      "province_name": "PAPUA",
+      "score": 203.2,
+      "risk_class": "tinggi",
+      "rank": 7
+    },
+    "KOTA GUNUNGSITOLI": {
+      "province_name": "SUMATERA UTARA",
+      "score": 199.01,
+      "risk_class": "tinggi",
+      "rank": 8
+    },
+    "ACEH BESAR": {
+      "province_name": "ACEH",
+      "score": 195.61,
+      "risk_class": "tinggi",
+      "rank": 9
+    },
+    "KOTA BAU BAU": {
+      "province_name": "SULAWESI TENGGARA",
+      "score": 194.8,
+      "risk_class": "tinggi",
+      "rank": 10
+    },
+    "NIAS SELATAN": {
+      "province_name": "SUMATERA UTARA",
+      "score": 193.97,
+      "risk_class": "tinggi",
+      "rank": 11
+    },
+    "MINAHASA": {
+      "province_name": "SULAWESI UTARA",
+      "score": 193.85,
+      "risk_class": "tinggi",
+      "rank": 12
+    },
+    "HALMAHERA SELATAN": {
+      "province_name": "MALUKU UTARA",
+      "score": 193.6,
+      "risk_class": "tinggi",
+      "rank": 13
+    },
+    "PASAMAN BARAT": {
+      "province_name": "SUMATERA BARAT",
+      "score": 192.85,
+      "risk_class": "tinggi",
+      "rank": 14
+    },
+    "PANDEGLANG": {
+      "province_name": "BANTEN",
+      "score": 192.52,
+      "risk_class": "tinggi",
+      "rank": 15
+    },
+    "NAGAN RAYA": {
+      "province_name": "ACEH",
+      "score": 192.31,
+      "risk_class": "tinggi",
+      "rank": 16
+    },
+    "KAUR": {
+      "province_name": "BENGKULU",
+      "score": 192.16,
+      "risk_class": "tinggi",
+      "rank": 17
+    },
+    "KEPULAUAN MENTAWAI": {
+      "province_name": "SUMATERA BARAT",
+      "score": 190.67,
+      "risk_class": "tinggi",
+      "rank": 18
+    },
+    "PESISIR BARAT": {
+      "province_name": "LAMPUNG",
+      "score": 188.85,
+      "risk_class": "tinggi",
+      "rank": 19
+    },
+    "PASER": {
+      "province_name": "KALIMANTAN TIMUR",
+      "score": 187.98,
+      "risk_class": "tinggi",
+      "rank": 20
+    },
+    "BENGKULU UTARA": {
+      "province_name": "BENGKULU",
+      "score": 186.92,
+      "risk_class": "tinggi",
+      "rank": 21
+    },
+    "LUWU": {
+      "province_name": "SULAWESI SELATAN",
+      "score": 186.59,
+      "risk_class": "tinggi",
+      "rank": 22
+    },
+    "LEBAK": {
+      "province_name": "BANTEN",
+      "score": 185.64,
+      "risk_class": "tinggi",
+      "rank": 23
+    },
+    "KEPULAUAN ARU": {
+      "province_name": "MALUKU",
+      "score": 183.8,
+      "risk_class": "tinggi",
+      "rank": 24
+    },
+    "ACEH BARAT DAYA": {
+      "province_name": "ACEH",
+      "score": 183.2,
+      "risk_class": "tinggi",
+      "rank": 25
+    },
+    "SORONG": {
+      "province_name": "PAPUA BARAT DAYA",
+      "score": 183.2,
+      "risk_class": "tinggi",
+      "rank": 26
+    },
+    "TAPANULI TENGAH": {
+      "province_name": "SUMATERA UTARA",
+      "score": 181.49,
+      "risk_class": "tinggi",
+      "rank": 27
+    },
+    "MALUKU TENGGARA BARAT": {
+      "province_name": "MALUKU",
+      "score": 180.6,
+      "risk_class": "tinggi",
+      "rank": 28
+    },
+    "BANGKA SELATAN": {
+      "province_name": "KEPULAUAN BANGKA BELITUNG",
+      "score": 179.68,
+      "risk_class": "tinggi",
+      "rank": 29
+    },
+    "SORONG SELATAN": {
+      "province_name": "PAPUA BARAT DAYA",
+      "score": 178.8,
+      "risk_class": "tinggi",
+      "rank": 30
+    },
+    "PULAU TALIABU": {
+      "province_name": "MALUKU UTARA",
+      "score": 178.5,
+      "risk_class": "tinggi",
+      "rank": 31
+    },
+    "ACEH SINGKIL": {
+      "province_name": "ACEH",
+      "score": 178,
+      "risk_class": "tinggi",
+      "rank": 32
+    },
+    "PASAMAN": {
+      "province_name": "SUMATERA BARAT",
+      "score": 177.65,
+      "risk_class": "tinggi",
+      "rank": 33
+    },
+    "MAMUJU UTARA": {
+      "province_name": "SULAWESI BARAT",
+      "score": 176.8,
+      "risk_class": "tinggi",
+      "rank": 34
+    },
+    "KOTA SORONG": {
+      "province_name": "PAPUA BARAT DAYA",
+      "score": 176.5,
+      "risk_class": "tinggi",
+      "rank": 35
+    },
+    "LAMPUNG BARAT": {
+      "province_name": "LAMPUNG",
+      "score": 176.28,
+      "risk_class": "tinggi",
+      "rank": 36
+    },
+    "ACEH JAYA": {
+      "province_name": "ACEH",
+      "score": 175.54,
+      "risk_class": "tinggi",
+      "rank": 37
+    },
+    "MOROWALI UTARA": {
+      "province_name": "SULAWESI TENGAH",
+      "score": 174.82,
+      "risk_class": "tinggi",
+      "rank": 38
+    },
+    "MINAHASA TENGGARA": {
+      "province_name": "SULAWESI UTARA",
+      "score": 174.78,
+      "risk_class": "tinggi",
+      "rank": 39
+    },
+    "MUNA": {
+      "province_name": "SULAWESI TENGGARA",
+      "score": 174.4,
+      "risk_class": "tinggi",
+      "rank": 40
+    },
+    "MUNA BARAT": {
+      "province_name": "SULAWESI TENGGARA",
+      "score": 174.4,
+      "risk_class": "tinggi",
+      "rank": 41
+    },
+    "ACEH BARAT": {
+      "province_name": "ACEH",
+      "score": 173.76,
+      "risk_class": "tinggi",
+      "rank": 42
+    },
+    "KUTAI TIMUR": {
+      "province_name": "KALIMANTAN TIMUR",
+      "score": 173.36,
+      "risk_class": "tinggi",
+      "rank": 43
+    },
+    "HALMAHERA TIMUR": {
+      "province_name": "MALUKU UTARA",
+      "score": 173.2,
+      "risk_class": "tinggi",
+      "rank": 44
+    },
+    "KONAWE UTARA": {
+      "province_name": "SULAWESI TENGGARA",
+      "score": 172.77,
+      "risk_class": "tinggi",
+      "rank": 45
+    },
+    "SARMI": {
+      "province_name": "PAPUA",
+      "score": 172.5,
+      "risk_class": "tinggi",
+      "rank": 46
+    },
+    "MALUKU TENGGARA": {
+      "province_name": "MALUKU",
+      "score": 172.06,
+      "risk_class": "tinggi",
+      "rank": 47
+    },
+    "ACEH SELATAN": {
+      "province_name": "ACEH",
+      "score": 171.2,
+      "risk_class": "tinggi",
+      "rank": 48
+    },
+    "MOROWALI": {
+      "province_name": "SULAWESI TENGAH",
+      "score": 171.17,
+      "risk_class": "tinggi",
+      "rank": 49
+    },
+    "MAJENE": {
+      "province_name": "SULAWESI BARAT",
+      "score": 171.16,
+      "risk_class": "tinggi",
+      "rank": 50
+    },
+    "MERAUKE": {
+      "province_name": "PAPUA SELATAN",
+      "score": 170,
+      "risk_class": "tinggi",
+      "rank": 51
+    },
+    "SUKABUMI": {
+      "province_name": "JAWA BARAT",
+      "score": 168.97,
+      "risk_class": "tinggi",
+      "rank": 52
+    },
+    "INDRAGIRI HILIR": {
+      "province_name": "RIAU",
+      "score": 168.4,
+      "risk_class": "tinggi",
+      "rank": 53
+    },
+    "KOTA TUAL": {
+      "province_name": "MALUKU",
+      "score": 168,
+      "risk_class": "tinggi",
+      "rank": 54
+    },
+    "TELUK BINTUNI": {
+      "province_name": "PAPUA BARAT",
+      "score": 166.8,
+      "risk_class": "tinggi",
+      "rank": 55
+    },
+    "LAMPUNG TIMUR": {
+      "province_name": "LAMPUNG",
+      "score": 166.4,
+      "risk_class": "tinggi",
+      "rank": 56
+    },
+    "TIMOR TENGAH SELATAN": {
+      "province_name": "NUSA TENGGARA TIMUR",
+      "score": 166.22,
+      "risk_class": "tinggi",
+      "rank": 57
+    },
+    "ACEH UTARA": {
+      "province_name": "ACEH",
+      "score": 166.2,
+      "risk_class": "tinggi",
+      "rank": 58
+    },
+    "MERANGIN": {
+      "province_name": "JAMBI",
+      "score": 166,
+      "risk_class": "tinggi",
+      "rank": 59
+    },
+    "KOTA SIBOLGA": {
+      "province_name": "SUMATERA UTARA",
+      "score": 165.92,
+      "risk_class": "tinggi",
+      "rank": 60
+    },
+    "KUBU RAYA": {
+      "province_name": "KALIMANTAN BARAT",
+      "score": 165.88,
+      "risk_class": "tinggi",
+      "rank": 61
+    },
+    "SELUMA": {
+      "province_name": "BENGKULU",
+      "score": 165.81,
+      "risk_class": "tinggi",
+      "rank": 62
+    },
+    "MANOKWARI": {
+      "province_name": "PAPUA BARAT",
+      "score": 165.71,
+      "risk_class": "tinggi",
+      "rank": 63
+    },
+    "MAMBERAMO RAYA": {
+      "province_name": "PAPUA",
+      "score": 165.6,
+      "risk_class": "tinggi",
+      "rank": 64
+    },
+    "SINJAI": {
+      "province_name": "SULAWESI SELATAN",
+      "score": 165.6,
+      "risk_class": "tinggi",
+      "rank": 65
+    },
+    "CIANJUR": {
+      "province_name": "JAWA BARAT",
+      "score": 165.17,
+      "risk_class": "tinggi",
+      "rank": 66
+    },
+    "DONGGALA": {
+      "province_name": "SULAWESI TENGAH",
+      "score": 165.14,
+      "risk_class": "tinggi",
+      "rank": 67
+    },
+    "MUKOMUKO": {
+      "province_name": "BENGKULU",
+      "score": 164.32,
+      "risk_class": "tinggi",
+      "rank": 68
+    },
+    "KAYONG UTARA": {
+      "province_name": "KALIMANTAN BARAT",
+      "score": 163.49,
+      "risk_class": "tinggi",
+      "rank": 69
+    },
+    "SERAM BAGIAN BARAT": {
+      "province_name": "MALUKU",
+      "score": 163.45,
+      "risk_class": "tinggi",
+      "rank": 70
+    },
+    "BANGGAI LAUT": {
+      "province_name": "SULAWESI TENGAH",
+      "score": 163.2,
+      "risk_class": "tinggi",
+      "rank": 71
+    },
+    "MALUKU TENGAH": {
+      "province_name": "MALUKU",
+      "score": 162.48,
+      "risk_class": "tinggi",
+      "rank": 72
+    },
+    "SIMEULUE": {
+      "province_name": "ACEH",
+      "score": 162,
+      "risk_class": "tinggi",
+      "rank": 73
+    },
+    "MAMUJU": {
+      "province_name": "SULAWESI BARAT",
+      "score": 161.71,
+      "risk_class": "tinggi",
+      "rank": 74
+    },
+    "KOTA TIDORE KEPULAUAN": {
+      "province_name": "MALUKU UTARA",
+      "score": 161.25,
+      "risk_class": "tinggi",
+      "rank": 75
+    },
+    "NABIRE": {
+      "province_name": "PAPUA TENGAH",
+      "score": 160.35,
+      "risk_class": "tinggi",
+      "rank": 76
+    },
+    "MANOKWARI SELATAN": {
+      "province_name": "PAPUA BARAT",
+      "score": 160.35,
+      "risk_class": "tinggi",
+      "rank": 77
+    },
+    "PEGUNUNGAN ARFAK": {
+      "province_name": "PAPUA BARAT",
+      "score": 160.35,
+      "risk_class": "tinggi",
+      "rank": 78
+    },
+    "HALMAHERA UTARA": {
+      "province_name": "MALUKU UTARA",
+      "score": 160.12,
+      "risk_class": "tinggi",
+      "rank": 79
+    },
+    "MEMPAWAH": {
+      "province_name": "KALIMANTAN BARAT",
+      "score": 160,
+      "risk_class": "tinggi",
+      "rank": 80
+    },
+    "KUPANG": {
+      "province_name": "NUSA TENGGARA TIMUR",
+      "score": 159.63,
+      "risk_class": "tinggi",
+      "rank": 81
+    },
+    "PANGKAJENE DAN KEPULAUAN": {
+      "province_name": "SULAWESI SELATAN",
+      "score": 159.48,
+      "risk_class": "tinggi",
+      "rank": 82
+    },
+    "BANGGAI KEPULAUAN": {
+      "province_name": "SULAWESI TENGAH",
+      "score": 159.41,
+      "risk_class": "tinggi",
+      "rank": 83
+    },
+    "KONAWE KEPULAUAN": {
+      "province_name": "SULAWESI TENGGARA",
+      "score": 159.31,
+      "risk_class": "tinggi",
+      "rank": 84
+    },
+    "BUTON SELATAN": {
+      "province_name": "SULAWESI TENGGARA",
+      "score": 158.47,
+      "risk_class": "tinggi",
+      "rank": 85
+    },
+    "KONAWE": {
+      "province_name": "SULAWESI TENGGARA",
+      "score": 158.12,
+      "risk_class": "tinggi",
+      "rank": 86
+    },
+    "TABALONG": {
+      "province_name": "KALIMANTAN SELATAN",
+      "score": 157.77,
+      "risk_class": "tinggi",
+      "rank": 87
+    },
+    "PINRANG": {
+      "province_name": "SULAWESI SELATAN",
+      "score": 157.36,
+      "risk_class": "tinggi",
+      "rank": 88
+    },
+    "BULUNGAN": {
+      "province_name": "KALIMANTAN UTARA",
+      "score": 157.35,
+      "risk_class": "tinggi",
+      "rank": 89
+    },
+    "ROKAN HILIR": {
+      "province_name": "RIAU",
+      "score": 156.9,
+      "risk_class": "tinggi",
+      "rank": 90
+    },
+    "BOMBANA": {
+      "province_name": "SULAWESI TENGGARA",
+      "score": 156.76,
+      "risk_class": "tinggi",
+      "rank": 91
+    },
+    "TANJUNG JABUNG TIMUR": {
+      "province_name": "JAMBI",
+      "score": 156.4,
+      "risk_class": "tinggi",
+      "rank": 92
+    },
+    "BANGGAI": {
+      "province_name": "SULAWESI TENGAH",
+      "score": 156.37,
+      "risk_class": "tinggi",
+      "rank": 93
+    },
+    "BARITO KUALA": {
+      "province_name": "KALIMANTAN SELATAN",
+      "score": 156.15,
+      "risk_class": "tinggi",
+      "rank": 94
+    },
+    "BELU": {
+      "province_name": "NUSA TENGGARA TIMUR",
+      "score": 156.01,
+      "risk_class": "tinggi",
+      "rank": 95
+    },
+    "BIREUEN": {
+      "province_name": "ACEH",
+      "score": 155.99,
+      "risk_class": "tinggi",
+      "rank": 96
+    },
+    "KOTA PADANG": {
+      "province_name": "SUMATERA BARAT",
+      "score": 155.96,
+      "risk_class": "tinggi",
+      "rank": 97
+    },
+    "POHUWATO": {
+      "province_name": "GORONTALO",
+      "score": 155.87,
+      "risk_class": "tinggi",
+      "rank": 98
+    },
+    "KOTA SINGKAWANG": {
+      "province_name": "KALIMANTAN BARAT",
+      "score": 155.47,
+      "risk_class": "tinggi",
+      "rank": 99
+    },
+    "ACEH TIMUR": {
+      "province_name": "ACEH",
+      "score": 155.31,
+      "risk_class": "tinggi",
+      "rank": 100
+    },
+    "BURU SELATAN": {
+      "province_name": "MALUKU",
+      "score": 155.2,
+      "risk_class": "tinggi",
+      "rank": 101
+    },
+    "LABUHANBATU UTARA": {
+      "province_name": "SUMATERA UTARA",
+      "score": 155.2,
+      "risk_class": "tinggi",
+      "rank": 102
+    },
+    "ROKAN HULU": {
+      "province_name": "RIAU",
+      "score": 155.2,
+      "risk_class": "tinggi",
+      "rank": 103
+    },
+    "MAMUJU TENGAH": {
+      "province_name": "SULAWESI BARAT",
+      "score": 154.11,
+      "risk_class": "tinggi",
+      "rank": 104
+    },
+    "KEPULAUAN SULA": {
+      "province_name": "MALUKU UTARA",
+      "score": 154.03,
+      "risk_class": "tinggi",
+      "rank": 105
+    },
+    "MALAKA": {
+      "province_name": "NUSA TENGGARA TIMUR",
+      "score": 153.84,
+      "risk_class": "tinggi",
+      "rank": 106
+    },
+    "EMPAT LAWANG": {
+      "province_name": "SUMATERA SELATAN",
+      "score": 153.79,
+      "risk_class": "tinggi",
+      "rank": 107
+    },
+    "BURU": {
+      "province_name": "MALUKU",
+      "score": 153.72,
+      "risk_class": "tinggi",
+      "rank": 108
+    },
+    "KOTA PALOPO": {
+      "province_name": "SULAWESI SELATAN",
+      "score": 153.08,
+      "risk_class": "tinggi",
+      "rank": 109
+    },
+    "KOTA PARIAMAN": {
+      "province_name": "SUMATERA BARAT",
+      "score": 153.04,
+      "risk_class": "tinggi",
+      "rank": 110
+    },
+    "BOLAANG MONGONDOW": {
+      "province_name": "SULAWESI UTARA",
+      "score": 153,
+      "risk_class": "tinggi",
+      "rank": 111
+    },
+    "PELALAWAN": {
+      "province_name": "RIAU",
+      "score": 152.91,
+      "risk_class": "tinggi",
+      "rank": 112
+    },
+    "KOTABARU": {
+      "province_name": "KALIMANTAN SELATAN",
+      "score": 152.79,
+      "risk_class": "tinggi",
+      "rank": 113
+    },
+    "PESAWARAN": {
+      "province_name": "LAMPUNG",
+      "score": 152.79,
+      "risk_class": "tinggi",
+      "rank": 114
+    },
+    "PADANG LAWAS": {
+      "province_name": "SUMATERA UTARA",
+      "score": 152.76,
+      "risk_class": "tinggi",
+      "rank": 115
+    },
+    "KULON PROGO": {
+      "province_name": "DAERAH ISTIMEWA YOGYAKARTA",
+      "score": 152.65,
+      "risk_class": "tinggi",
+      "rank": 116
+    },
+    "BENGKULU TENGAH": {
+      "province_name": "BENGKULU",
+      "score": 152.34,
+      "risk_class": "tinggi",
+      "rank": 117
+    },
+    "PADANG PARIAMAN": {
+      "province_name": "SUMATERA BARAT",
+      "score": 152.17,
+      "risk_class": "tinggi",
+      "rank": 118
+    },
+    "BELITUNG TIMUR": {
+      "province_name": "KEPULAUAN BANGKA BELITUNG",
+      "score": 152.06,
+      "risk_class": "tinggi",
+      "rank": 119
+    },
+    "BUTON": {
+      "province_name": "SULAWESI TENGGARA",
+      "score": 151.82,
+      "risk_class": "tinggi",
+      "rank": 120
+    },
+    "KUTAI BARAT": {
+      "province_name": "KALIMANTAN TIMUR",
+      "score": 151.32,
+      "risk_class": "tinggi",
+      "rank": 121
+    },
+    "KONAWE SELATAN": {
+      "province_name": "SULAWESI TENGGARA",
+      "score": 151.23,
+      "risk_class": "tinggi",
+      "rank": 122
+    },
+    "LABUHANBATU": {
+      "province_name": "SUMATERA UTARA",
+      "score": 151.2,
+      "risk_class": "tinggi",
+      "rank": 123
+    },
+    "JENEPONTO": {
+      "province_name": "SULAWESI SELATAN",
+      "score": 151.2,
+      "risk_class": "tinggi",
+      "rank": 124
+    },
+    "LAMPUNG SELATAN": {
+      "province_name": "LAMPUNG",
+      "score": 151.15,
+      "risk_class": "tinggi",
+      "rank": 125
+    },
+    "PIDIE": {
+      "province_name": "ACEH",
+      "score": 151,
+      "risk_class": "tinggi",
+      "rank": 126
+    },
+    "BUTON TENGAH": {
+      "province_name": "SULAWESI TENGGARA",
+      "score": 150.65,
+      "risk_class": "tinggi",
+      "rank": 127
+    },
+    "TANA TORAJA": {
+      "province_name": "SULAWESI SELATAN",
+      "score": 150,
+      "risk_class": "tinggi",
+      "rank": 128
+    },
+    "MANGGARAI TIMUR": {
+      "province_name": "NUSA TENGGARA TIMUR",
+      "score": 149.89,
+      "risk_class": "tinggi",
+      "rank": 129
+    },
+    "BENGKULU SELATAN": {
+      "province_name": "BENGKULU",
+      "score": 149.84,
+      "risk_class": "tinggi",
+      "rank": 130
+    },
+    "MAROS": {
+      "province_name": "SULAWESI SELATAN",
+      "score": 149.79,
+      "risk_class": "tinggi",
+      "rank": 131
+    },
+    "PENUKAL ABAB LEMATANG ILIR": {
+      "province_name": "SUMATERA SELATAN",
+      "score": 149.75,
+      "risk_class": "tinggi",
+      "rank": 132
+    },
+    "BUOL": {
+      "province_name": "SULAWESI TENGAH",
+      "score": 149.6,
+      "risk_class": "tinggi",
+      "rank": 133
+    },
+    "PESISIR SELATAN": {
+      "province_name": "SUMATERA BARAT",
+      "score": 149.22,
+      "risk_class": "tinggi",
+      "rank": 134
+    },
+    "BERAU": {
+      "province_name": "KALIMANTAN TIMUR",
+      "score": 148.64,
+      "risk_class": "tinggi",
+      "rank": 135
+    },
+    "ASAHAN": {
+      "province_name": "SUMATERA UTARA",
+      "score": 148.57,
+      "risk_class": "tinggi",
+      "rank": 136
+    },
+    "BONE": {
+      "province_name": "SULAWESI SELATAN",
+      "score": 148.34,
+      "risk_class": "tinggi",
+      "rank": 137
+    },
+    "MUARA ENIM": {
+      "province_name": "SUMATERA SELATAN",
+      "score": 147.41,
+      "risk_class": "tinggi",
+      "rank": 138
+    },
+    "TANJUNG JABUNG BARAT": {
+      "province_name": "JAMBI",
+      "score": 147.4,
+      "risk_class": "tinggi",
+      "rank": 139
+    },
+    "KEPULAUAN MERANTI": {
+      "province_name": "RIAU",
+      "score": 147.12,
+      "risk_class": "tinggi",
+      "rank": 140
+    },
+    "TANA TIDUNG": {
+      "province_name": "KALIMANTAN UTARA",
+      "score": 146.77,
+      "risk_class": "tinggi",
+      "rank": 141
+    },
+    "KOLAKA": {
+      "province_name": "SULAWESI TENGGARA",
+      "score": 146.66,
+      "risk_class": "tinggi",
+      "rank": 142
+    },
+    "KOLAKA UTARA": {
+      "province_name": "SULAWESI TENGGARA",
+      "score": 146.35,
+      "risk_class": "tinggi",
+      "rank": 143
+    },
+    "MAHAKAM ULU": {
+      "province_name": "KALIMANTAN TIMUR",
+      "score": 146.03,
+      "risk_class": "tinggi",
+      "rank": 144
+    },
+    "RAJA AMPAT": {
+      "province_name": "PAPUA BARAT DAYA",
+      "score": 145.76,
+      "risk_class": "tinggi",
+      "rank": 145
+    },
+    "BULUKUMBA": {
+      "province_name": "SULAWESI SELATAN",
+      "score": 145.59,
+      "risk_class": "tinggi",
+      "rank": 146
+    },
+    "TASIKMALAYA": {
+      "province_name": "JAWA BARAT",
+      "score": 145.5,
+      "risk_class": "tinggi",
+      "rank": 147
+    },
+    "BANGKA BARAT": {
+      "province_name": "KEPULAUAN BANGKA BELITUNG",
+      "score": 145.28,
+      "risk_class": "tinggi",
+      "rank": 148
+    },
+    "BANGKA": {
+      "province_name": "KEPULAUAN BANGKA BELITUNG",
+      "score": 145.25,
+      "risk_class": "tinggi",
+      "rank": 149
+    },
+    "TANAH LAUT": {
+      "province_name": "KALIMANTAN SELATAN",
+      "score": 145.09,
+      "risk_class": "tinggi",
+      "rank": 150
+    },
+    "PROBOLINGGO": {
+      "province_name": "JAWA TIMUR",
+      "score": 145.01,
+      "risk_class": "tinggi",
+      "rank": 151
+    },
+    "BARRU": {
+      "province_name": "SULAWESI SELATAN",
+      "score": 143.89,
+      "risk_class": "sedang",
+      "rank": 152
+    },
+    "MUSI RAWAS": {
+      "province_name": "SUMATERA SELATAN",
+      "score": 143.82,
+      "risk_class": "sedang",
+      "rank": 153
+    },
+    "BELITUNG": {
+      "province_name": "KEPULAUAN BANGKA BELITUNG",
+      "score": 143.71,
+      "risk_class": "sedang",
+      "rank": 154
+    },
+    "BREBES": {
+      "province_name": "JAWA TENGAH",
+      "score": 143.69,
+      "risk_class": "sedang",
+      "rank": 155
+    },
+    "HALMAHERA BARAT": {
+      "province_name": "MALUKU UTARA",
+      "score": 143.55,
+      "risk_class": "sedang",
+      "rank": 156
+    },
+    "KERINCI": {
+      "province_name": "JAMBI",
+      "score": 143.41,
+      "risk_class": "sedang",
+      "rank": 157
+    },
+    "BATU BARA": {
+      "province_name": "SUMATERA UTARA",
+      "score": 143.2,
+      "risk_class": "sedang",
+      "rank": 158
+    },
+    "TORAJA UTARA": {
+      "province_name": "SULAWESI SELATAN",
+      "score": 143.14,
+      "risk_class": "sedang",
+      "rank": 159
+    },
+    "LANGKAT": {
+      "province_name": "SUMATERA UTARA",
+      "score": 142.62,
+      "risk_class": "sedang",
+      "rank": 160
+    },
+    "KEPULAUAN SANGIHE": {
+      "province_name": "SULAWESI UTARA",
+      "score": 142.46,
+      "risk_class": "sedang",
+      "rank": 161
+    },
+    "SAROLANGUN": {
+      "province_name": "JAMBI",
+      "score": 142.31,
+      "risk_class": "sedang",
+      "rank": 162
+    },
+    "MANGGARAI": {
+      "province_name": "NUSA TENGGARA TIMUR",
+      "score": 142.09,
+      "risk_class": "sedang",
+      "rank": 163
+    },
+    "KARAWANG": {
+      "province_name": "JAWA BARAT",
+      "score": 142.06,
+      "risk_class": "sedang",
+      "rank": 164
+    },
+    "JEMBER": {
+      "province_name": "JAWA TIMUR",
+      "score": 142,
+      "risk_class": "sedang",
+      "rank": 165
+    },
+    "OGAN KOMERING ULU": {
+      "province_name": "SUMATERA SELATAN",
+      "score": 141.92,
+      "risk_class": "sedang",
+      "rank": 166
+    },
+    "BOLAANG MONGONDOW SELATAN": {
+      "province_name": "SULAWESI UTARA",
+      "score": 141.82,
+      "risk_class": "sedang",
+      "rank": 167
+    },
+    "SIKKA": {
+      "province_name": "NUSA TENGGARA TIMUR",
+      "score": 141.81,
+      "risk_class": "sedang",
+      "rank": 168
+    },
+    "KAMPAR": {
+      "province_name": "RIAU",
+      "score": 141.74,
+      "risk_class": "sedang",
+      "rank": 169
+    },
+    "KUNINGAN": {
+      "province_name": "JAWA BARAT",
+      "score": 141.55,
+      "risk_class": "sedang",
+      "rank": 170
+    },
+    "TAPANULI SELATAN": {
+      "province_name": "SUMATERA UTARA",
+      "score": 141.2,
+      "risk_class": "sedang",
+      "rank": 171
+    },
+    "WAJO": {
+      "province_name": "SULAWESI SELATAN",
+      "score": 141.09,
+      "risk_class": "sedang",
+      "rank": 172
+    },
+    "KATINGAN": {
+      "province_name": "KALIMANTAN TENGAH",
+      "score": 140.74,
+      "risk_class": "sedang",
+      "rank": 173
+    },
+    "KAPUAS": {
+      "province_name": "KALIMANTAN TENGAH",
+      "score": 140.74,
+      "risk_class": "sedang",
+      "rank": 174
+    },
+    "ENDE": {
+      "province_name": "NUSA TENGGARA TIMUR",
+      "score": 140.42,
+      "risk_class": "sedang",
+      "rank": 175
+    },
+    "WAROPEN": {
+      "province_name": "PAPUA",
+      "score": 140,
+      "risk_class": "sedang",
+      "rank": 176
+    },
+    "TELUK WONDAMA": {
+      "province_name": "PAPUA BARAT",
+      "score": 139.9,
+      "risk_class": "sedang",
+      "rank": 177
+    },
+    "MIMIKA": {
+      "province_name": "PAPUA TENGAH",
+      "score": 138.8,
+      "risk_class": "sedang",
+      "rank": 178
+    },
+    "BIAK NUMFOR": {
+      "province_name": "PAPUA",
+      "score": 138.4,
+      "risk_class": "sedang",
+      "rank": 179
+    },
+    "BLITAR": {
+      "province_name": "JAWA TIMUR",
+      "score": 138.4,
+      "risk_class": "sedang",
+      "rank": 180
+    },
+    "NUNUKAN": {
+      "province_name": "KALIMANTAN UTARA",
+      "score": 138.29,
+      "risk_class": "sedang",
+      "rank": 181
+    },
+    "PATI": {
+      "province_name": "JAWA TENGAH",
+      "score": 138.2,
+      "risk_class": "sedang",
+      "rank": 182
+    },
+    "KEP, SIAU TAGULANDANG BIARO": {
+      "province_name": "SULAWESI UTARA",
+      "score": 137.95,
+      "risk_class": "sedang",
+      "rank": 183
+    },
+    "BENGKALIS": {
+      "province_name": "RIAU",
+      "score": 137.73,
+      "risk_class": "sedang",
+      "rank": 184
+    },
+    "PADANG LAWAS UTARA": {
+      "province_name": "SUMATERA UTARA",
+      "score": 137.7,
+      "risk_class": "sedang",
+      "rank": 185
+    },
+    "PIDIE JAYA": {
+      "province_name": "ACEH",
+      "score": 137.6,
+      "risk_class": "sedang",
+      "rank": 186
+    },
+    "TOJO UNA-UNA": {
+      "province_name": "SULAWESI TENGAH",
+      "score": 137.6,
+      "risk_class": "sedang",
+      "rank": 187
+    },
+    "SUMENEP": {
+      "province_name": "JAWA TIMUR",
+      "score": 137.43,
+      "risk_class": "sedang",
+      "rank": 188
+    },
+    "SOLOK": {
+      "province_name": "SUMATERA BARAT",
+      "score": 137.2,
+      "risk_class": "sedang",
+      "rank": 189
+    },
+    "KOTA LHOKSEUMAWE": {
+      "province_name": "ACEH",
+      "score": 136.99,
+      "risk_class": "sedang",
+      "rank": 190
+    },
+    "SUMBA BARAT DAYA": {
+      "province_name": "NUSA TENGGARA TIMUR",
+      "score": 136.97,
+      "risk_class": "sedang",
+      "rank": 191
+    },
+    "OGAN KOMERING ILIR": {
+      "province_name": "SUMATERA SELATAN",
+      "score": 136.81,
+      "risk_class": "sedang",
+      "rank": 192
+    },
+    "MUSI RAWAS UTARA": {
+      "province_name": "SUMATERA SELATAN",
+      "score": 136.52,
+      "risk_class": "sedang",
+      "rank": 193
+    },
+    "POLEWALI MANDAR": {
+      "province_name": "SULAWESI BARAT",
+      "score": 135.98,
+      "risk_class": "sedang",
+      "rank": 194
+    },
+    "LAMONGAN": {
+      "province_name": "JAWA TIMUR",
+      "score": 135.92,
+      "risk_class": "sedang",
+      "rank": 195
+    },
+    "KOTA MOJOKERTO": {
+      "province_name": "JAWA TIMUR",
+      "score": 135.88,
+      "risk_class": "sedang",
+      "rank": 196
+    },
+    "BIMA": {
+      "province_name": "NUSA TENGGARA BARAT",
+      "score": 135.17,
+      "risk_class": "sedang",
+      "rank": 197
+    },
+    "KAPUAS HULU": {
+      "province_name": "KALIMANTAN BARAT",
+      "score": 135.17,
+      "risk_class": "sedang",
+      "rank": 198
+    },
+    "KOTA PARE PARE": {
+      "province_name": "SULAWESI SELATAN",
+      "score": 135,
+      "risk_class": "sedang",
+      "rank": 199
+    },
+    "MUARO JAMBI": {
+      "province_name": "JAMBI",
+      "score": 134.89,
+      "risk_class": "sedang",
+      "rank": 200
+    },
+    "DHARMASRAYA": {
+      "province_name": "SUMATERA BARAT",
+      "score": 134.81,
+      "risk_class": "sedang",
+      "rank": 201
+    },
+    "GARUT": {
+      "province_name": "JAWA BARAT",
+      "score": 134.75,
+      "risk_class": "sedang",
+      "rank": 202
+    },
+    "BANGKA TENGAH": {
+      "province_name": "KEPULAUAN BANGKA BELITUNG",
+      "score": 134.61,
+      "risk_class": "sedang",
+      "rank": 203
+    },
+    "SAMBAS": {
+      "province_name": "KALIMANTAN BARAT",
+      "score": 134.55,
+      "risk_class": "sedang",
+      "rank": 204
+    },
+    "GUNUNG MAS": {
+      "province_name": "KALIMANTAN TENGAH",
+      "score": 134.47,
+      "risk_class": "sedang",
+      "rank": 205
+    },
+    "MAMASA": {
+      "province_name": "SULAWESI BARAT",
+      "score": 134.41,
+      "risk_class": "sedang",
+      "rank": 206
+    },
+    "KEPULAUAN SELAYAR": {
+      "province_name": "SULAWESI SELATAN",
+      "score": 133.58,
+      "risk_class": "sedang",
+      "rank": 207
+    },
+    "SUBANG": {
+      "province_name": "JAWA BARAT",
+      "score": 133.56,
+      "risk_class": "sedang",
+      "rank": 208
+    },
+    "LUWU TIMUR": {
+      "province_name": "SULAWESI SELATAN",
+      "score": 133.38,
+      "risk_class": "sedang",
+      "rank": 209
+    },
+    "LAHAT": {
+      "province_name": "SUMATERA SELATAN",
+      "score": 133.28,
+      "risk_class": "sedang",
+      "rank": 210
+    },
+    "BOVEN DIGOEL": {
+      "province_name": "PAPUA SELATAN",
+      "score": 133.2,
+      "risk_class": "sedang",
+      "rank": 211
+    },
+    "PANGANDARAN": {
+      "province_name": "JAWA BARAT",
+      "score": 133.13,
+      "risk_class": "sedang",
+      "rank": 212
+    },
+    "JEMBRANA": {
+      "province_name": "BALI",
+      "score": 133.06,
+      "risk_class": "sedang",
+      "rank": 213
+    },
+    "LOMBOK TENGAH": {
+      "province_name": "NUSA TENGGARA BARAT",
+      "score": 133.05,
+      "risk_class": "sedang",
+      "rank": 214
+    },
+    "CIREBON": {
+      "province_name": "JAWA BARAT",
+      "score": 133.04,
+      "risk_class": "sedang",
+      "rank": 215
+    },
+    "PULANG PISAU": {
+      "province_name": "KALIMANTAN TENGAH",
+      "score": 132.95,
+      "risk_class": "sedang",
+      "rank": 216
+    },
+    "WAKATOBI": {
+      "province_name": "SULAWESI TENGGARA",
+      "score": 132.89,
+      "risk_class": "sedang",
+      "rank": 217
+    },
+    "YAHUKIMO": {
+      "province_name": "PAPUA PEGUNUNGAN",
+      "score": 132.8,
+      "risk_class": "sedang",
+      "rank": 218
+    },
+    "BUTON UTARA": {
+      "province_name": "SULAWESI TENGGARA",
+      "score": 132.7,
+      "risk_class": "sedang",
+      "rank": 219
+    },
+    "KOTA PRABUMULIH": {
+      "province_name": "SUMATERA SELATAN",
+      "score": 132.4,
+      "risk_class": "sedang",
+      "rank": 220
+    },
+    "MELAWI": {
+      "province_name": "KALIMANTAN BARAT",
+      "score": 132.4,
+      "risk_class": "sedang",
+      "rank": 221
+    },
+    "BUNGO": {
+      "province_name": "JAMBI",
+      "score": 132.22,
+      "risk_class": "sedang",
+      "rank": 222
+    },
+    "TULUNGAGUNG": {
+      "province_name": "JAWA TIMUR",
+      "score": 131.93,
+      "risk_class": "sedang",
+      "rank": 223
+    },
+    "MINAHASA SELATAN": {
+      "province_name": "SULAWESI UTARA",
+      "score": 131.91,
+      "risk_class": "sedang",
+      "rank": 224
+    },
+    "PENAJAM PASER UTARA": {
+      "province_name": "KALIMANTAN TIMUR",
+      "score": 131.81,
+      "risk_class": "sedang",
+      "rank": 225
+    },
+    "KOTA PALEMBANG": {
+      "province_name": "SUMATERA SELATAN",
+      "score": 131.6,
+      "risk_class": "sedang",
+      "rank": 226
+    },
+    "NAGEKEO": {
+      "province_name": "NUSA TENGGARA TIMUR",
+      "score": 131.58,
+      "risk_class": "sedang",
+      "rank": 227
+    },
+    "PEKALONGAN": {
+      "province_name": "JAWA TENGAH",
+      "score": 131.25,
+      "risk_class": "sedang",
+      "rank": 228
+    },
+    "LABUHANBATU SELATAN": {
+      "province_name": "SUMATERA UTARA",
+      "score": 131.2,
+      "risk_class": "sedang",
+      "rank": 229
+    },
+    "KUANTAN SINGINGI": {
+      "province_name": "RIAU",
+      "score": 131.2,
+      "risk_class": "sedang",
+      "rank": 230
+    },
+    "TEBO": {
+      "province_name": "JAMBI",
+      "score": 131.2,
+      "risk_class": "sedang",
+      "rank": 231
+    },
+    "LAMPUNG UTARA": {
+      "province_name": "LAMPUNG",
+      "score": 131.2,
+      "risk_class": "sedang",
+      "rank": 232
+    },
+    "SOPPENG": {
+      "province_name": "SULAWESI SELATAN",
+      "score": 131.2,
+      "risk_class": "sedang",
+      "rank": 233
+    },
+    "PAMEKASAN": {
+      "province_name": "JAWA TIMUR",
+      "score": 131.19,
+      "risk_class": "sedang",
+      "rank": 234
+    },
+    "ENREKANG": {
+      "province_name": "SULAWESI SELATAN",
+      "score": 131.1,
+      "risk_class": "sedang",
+      "rank": 235
+    },
+    "TIMOR TENGAH UTARA": {
+      "province_name": "NUSA TENGGARA TIMUR",
+      "score": 130.92,
+      "risk_class": "sedang",
+      "rank": 236
+    },
+    "KOTA BANDAR LAMPUNG": {
+      "province_name": "LAMPUNG",
+      "score": 130.61,
+      "risk_class": "sedang",
+      "rank": 237
+    },
+    "LUWU UTARA": {
+      "province_name": "SULAWESI SELATAN",
+      "score": 130.32,
+      "risk_class": "sedang",
+      "rank": 238
+    },
+    "KOLAKA TIMUR": {
+      "province_name": "SULAWESI TENGGARA",
+      "score": 130.25,
+      "risk_class": "sedang",
+      "rank": 239
+    },
+    "BOLAANG MONGONDOW UTARA": {
+      "province_name": "SULAWESI UTARA",
+      "score": 130.14,
+      "risk_class": "sedang",
+      "rank": 240
+    },
+    "MANGGARAI BARAT": {
+      "province_name": "NUSA TENGGARA TIMUR",
+      "score": 129.57,
+      "risk_class": "sedang",
+      "rank": 241
+    },
+    "BANTUL": {
+      "province_name": "DAERAH ISTIMEWA YOGYAKARTA",
+      "score": 129.5,
+      "risk_class": "sedang",
+      "rank": 242
+    },
+    "JOMBANG": {
+      "province_name": "JAWA TIMUR",
+      "score": 129.02,
+      "risk_class": "sedang",
+      "rank": 243
+    },
+    "BATANG": {
+      "province_name": "JAWA TENGAH",
+      "score": 128.7,
+      "risk_class": "sedang",
+      "rank": 244
+    },
+    "KOTA BUKITTINGGI": {
+      "province_name": "SUMATERA BARAT",
+      "score": 128.61,
+      "risk_class": "sedang",
+      "rank": 245
+    },
+    "SUMBAWA": {
+      "province_name": "NUSA TENGGARA BARAT",
+      "score": 128.58,
+      "risk_class": "sedang",
+      "rank": 246
+    },
+    "KOTA BENGKULU": {
+      "province_name": "BENGKULU",
+      "score": 128.25,
+      "risk_class": "sedang",
+      "rank": 247
+    },
+    "BANYUASIN": {
+      "province_name": "SUMATERA SELATAN",
+      "score": 128.23,
+      "risk_class": "sedang",
+      "rank": 248
+    },
+    "ALOR": {
+      "province_name": "NUSA TENGGARA TIMUR",
+      "score": 128.21,
+      "risk_class": "sedang",
+      "rank": 249
+    },
+    "KOTA SERANG": {
+      "province_name": "BANTEN",
+      "score": 127.57,
+      "risk_class": "sedang",
+      "rank": 250
+    },
+    "TOLITOLI": {
+      "province_name": "SULAWESI TENGAH",
+      "score": 127.32,
+      "risk_class": "sedang",
+      "rank": 251
+    },
+    "SUMEDANG": {
+      "province_name": "JAWA BARAT",
+      "score": 127.24,
+      "risk_class": "sedang",
+      "rank": 252
+    },
+    "KEEROM": {
+      "province_name": "PAPUA",
+      "score": 127.2,
+      "risk_class": "sedang",
+      "rank": 253
+    },
+    "HUMBANG HASUNDUTAN": {
+      "province_name": "SUMATERA UTARA",
+      "score": 127.2,
+      "risk_class": "sedang",
+      "rank": 254
+    },
+    "GORONTALO UTARA": {
+      "province_name": "GORONTALO",
+      "score": 126.82,
+      "risk_class": "sedang",
+      "rank": 255
+    },
+    "MAPPI": {
+      "province_name": "PAPUA SELATAN",
+      "score": 126.4,
+      "risk_class": "sedang",
+      "rank": 256
+    },
+    "PEGUNUNGAN BINTANG": {
+      "province_name": "PAPUA PEGUNUNGAN",
+      "score": 126.4,
+      "risk_class": "sedang",
+      "rank": 257
+    },
+    "MALANG": {
+      "province_name": "JAWA TIMUR",
+      "score": 126.31,
+      "risk_class": "sedang",
+      "rank": 258
+    },
+    "LEMBATA": {
+      "province_name": "NUSA TENGGARA TIMUR",
+      "score": 126.22,
+      "risk_class": "sedang",
+      "rank": 259
+    },
+    "MALINAU": {
+      "province_name": "KALIMANTAN UTARA",
+      "score": 126.17,
+      "risk_class": "sedang",
+      "rank": 260
+    },
+    "TUBAN": {
+      "province_name": "JAWA TIMUR",
+      "score": 125.91,
+      "risk_class": "sedang",
+      "rank": 261
+    },
+    "KETAPANG": {
+      "province_name": "KALIMANTAN BARAT",
+      "score": 125.74,
+      "risk_class": "sedang",
+      "rank": 262
+    },
+    "TAKALAR": {
+      "province_name": "SULAWESI SELATAN",
+      "score": 125.7,
+      "risk_class": "sedang",
+      "rank": 263
+    },
+    "KOTA PEKANBARU": {
+      "province_name": "RIAU",
+      "score": 125.67,
+      "risk_class": "sedang",
+      "rank": 264
+    },
+    "KOTA PAGAR ALAM": {
+      "province_name": "SUMATERA SELATAN",
+      "score": 125.54,
+      "risk_class": "sedang",
+      "rank": 265
+    },
+    "TANGERANG": {
+      "province_name": "BANTEN",
+      "score": 125.22,
+      "risk_class": "sedang",
+      "rank": 266
+    },
+    "TANAH DATAR": {
+      "province_name": "SUMATERA BARAT",
+      "score": 125.2,
+      "risk_class": "sedang",
+      "rank": 267
+    },
+    "SERAM BAGIAN TIMUR": {
+      "province_name": "MALUKU",
+      "score": 125.19,
+      "risk_class": "sedang",
+      "rank": 268
+    },
+    "ACEH TAMIANG": {
+      "province_name": "ACEH",
+      "score": 125.06,
+      "risk_class": "sedang",
+      "rank": 269
+    },
+    "SUMBAWA BARAT": {
+      "province_name": "NUSA TENGGARA BARAT",
+      "score": 125.05,
+      "risk_class": "sedang",
+      "rank": 270
+    },
+    "KOTA SOLOK": {
+      "province_name": "SUMATERA BARAT",
+      "score": 124.92,
+      "risk_class": "sedang",
+      "rank": 271
+    },
+    "KOTAWARINGIN TIMUR": {
+      "province_name": "KALIMANTAN TENGAH",
+      "score": 124.85,
+      "risk_class": "sedang",
+      "rank": 272
+    },
+    "KOTA JAMBI": {
+      "province_name": "JAMBI",
+      "score": 124.67,
+      "risk_class": "sedang",
+      "rank": 273
+    },
+    "INDRAGIRI HULU": {
+      "province_name": "RIAU",
+      "score": 124.65,
+      "risk_class": "sedang",
+      "rank": 274
+    },
+    "KOTA LUBUKLINGGAU": {
+      "province_name": "SUMATERA SELATAN",
+      "score": 124.55,
+      "risk_class": "sedang",
+      "rank": 275
+    },
+    "FLORES TIMUR": {
+      "province_name": "NUSA TENGGARA TIMUR",
+      "score": 124.47,
+      "risk_class": "sedang",
+      "rank": 276
+    },
+    "KLUNGKUNG": {
+      "province_name": "BALI",
+      "score": 124.33,
+      "risk_class": "sedang",
+      "rank": 277
+    },
+    "SERDANG BEDAGAI": {
+      "province_name": "SUMATERA UTARA",
+      "score": 124,
+      "risk_class": "sedang",
+      "rank": 278
+    },
+    "SINTANG": {
+      "province_name": "KALIMANTAN BARAT",
+      "score": 123.96,
+      "risk_class": "sedang",
+      "rank": 279
+    },
+    "GOWA": {
+      "province_name": "SULAWESI SELATAN",
+      "score": 123.85,
+      "risk_class": "sedang",
+      "rank": 280
+    },
+    "DOGIYAI": {
+      "province_name": "PAPUA TENGAH",
+      "score": 123.6,
+      "risk_class": "sedang",
+      "rank": 281
+    },
+    "SOLOK SELATAN": {
+      "province_name": "SUMATERA BARAT",
+      "score": 123.31,
+      "risk_class": "sedang",
+      "rank": 282
+    },
+    "SERANG": {
+      "province_name": "BANTEN",
+      "score": 123.3,
+      "risk_class": "sedang",
+      "rank": 283
+    },
+    "ASMAT": {
+      "province_name": "PAPUA SELATAN",
+      "score": 123.2,
+      "risk_class": "sedang",
+      "rank": 284
+    },
+    "BINTAN": {
+      "province_name": "KEPULAUAN RIAU",
+      "score": 123.17,
+      "risk_class": "sedang",
+      "rank": 285
+    },
+    "PULAU MOROTAI": {
+      "province_name": "MALUKU UTARA",
+      "score": 123.02,
+      "risk_class": "sedang",
+      "rank": 286
+    },
+    "GIANYAR": {
+      "province_name": "BALI",
+      "score": 122.96,
+      "risk_class": "sedang",
+      "rank": 287
+    },
+    "SUKAMARA": {
+      "province_name": "KALIMANTAN TENGAH",
+      "score": 122.61,
+      "risk_class": "sedang",
+      "rank": 288
+    },
+    "KOTA PADANGSIDIMPUAN": {
+      "province_name": "SUMATERA UTARA",
+      "score": 122.57,
+      "risk_class": "sedang",
+      "rank": 289
+    },
+    "NGADA": {
+      "province_name": "NUSA TENGGARA TIMUR",
+      "score": 122.18,
+      "risk_class": "sedang",
+      "rank": 290
+    },
+    "TABANAN": {
+      "province_name": "BALI",
+      "score": 122.13,
+      "risk_class": "sedang",
+      "rank": 291
+    },
+    "KAIMANA": {
+      "province_name": "PAPUA BARAT",
+      "score": 122,
+      "risk_class": "sedang",
+      "rank": 292
+    },
+    "PASURUAN": {
+      "province_name": "JAWA TIMUR",
+      "score": 121.72,
+      "risk_class": "sedang",
+      "rank": 293
+    },
+    "KEBUMEN": {
+      "province_name": "JAWA TENGAH",
+      "score": 121.38,
+      "risk_class": "sedang",
+      "rank": 294
+    },
+    "DELI SERDANG": {
+      "province_name": "SUMATERA UTARA",
+      "score": 121.26,
+      "risk_class": "sedang",
+      "rank": 295
+    },
+    "POSO": {
+      "province_name": "SULAWESI TENGAH",
+      "score": 120.9,
+      "risk_class": "sedang",
+      "rank": 296
+    },
+    "MADIUN": {
+      "province_name": "JAWA TIMUR",
+      "score": 120.74,
+      "risk_class": "sedang",
+      "rank": 297
+    },
+    "SUMBA TIMUR": {
+      "province_name": "NUSA TENGGARA TIMUR",
+      "score": 120.66,
+      "risk_class": "sedang",
+      "rank": 298
+    },
+    "LUMAJANG": {
+      "province_name": "JAWA TIMUR",
+      "score": 120.45,
+      "risk_class": "sedang",
+      "rank": 299
+    },
+    "SUMBA BARAT": {
+      "province_name": "NUSA TENGGARA TIMUR",
+      "score": 120.42,
+      "risk_class": "sedang",
+      "rank": 300
+    },
+    "BATANGHARI": {
+      "province_name": "JAMBI",
+      "score": 120.4,
+      "risk_class": "sedang",
+      "rank": 301
+    },
+    "KARIMUN": {
+      "province_name": "KEPULAUAN RIAU",
+      "score": 120.4,
+      "risk_class": "sedang",
+      "rank": 302
+    },
+    "TANGGAMUS": {
+      "province_name": "LAMPUNG",
+      "score": 120.21,
+      "risk_class": "sedang",
+      "rank": 303
+    },
+    "PURBALINGGA": {
+      "province_name": "JAWA TENGAH",
+      "score": 120.19,
+      "risk_class": "sedang",
+      "rank": 304
+    },
+    "KOTA SURABAYA": {
+      "province_name": "JAWA TIMUR",
+      "score": 119.97,
+      "risk_class": "sedang",
+      "rank": 305
+    },
+    "SEKADAU": {
+      "province_name": "KALIMANTAN BARAT",
+      "score": 119.85,
+      "risk_class": "sedang",
+      "rank": 306
+    },
+    "BENGKAYANG": {
+      "province_name": "KALIMANTAN BARAT",
+      "score": 119.55,
+      "risk_class": "sedang",
+      "rank": 307
+    },
+    "PACITAN": {
+      "province_name": "JAWA TIMUR",
+      "score": 119.49,
+      "risk_class": "sedang",
+      "rank": 308
+    },
+    "JEPARA": {
+      "province_name": "JAWA TENGAH",
+      "score": 119.49,
+      "risk_class": "sedang",
+      "rank": 309
+    },
+    "HULU SUNGAI SELATAN": {
+      "province_name": "KALIMANTAN SELATAN",
+      "score": 119.36,
+      "risk_class": "sedang",
+      "rank": 310
+    },
+    "KOTA SUNGAI PENUH": {
+      "province_name": "JAMBI",
+      "score": 119.33,
+      "risk_class": "sedang",
+      "rank": 311
+    },
+    "LIMA PULUH KOTA": {
+      "province_name": "SUMATERA BARAT",
+      "score": 119.2,
+      "risk_class": "sedang",
+      "rank": 312
+    },
+    "SIDENRENG RAPPANG": {
+      "province_name": "SULAWESI SELATAN",
+      "score": 119.2,
+      "risk_class": "sedang",
+      "rank": 313
+    },
+    "KUTAI KARTANEGARA": {
+      "province_name": "KALIMANTAN TIMUR",
+      "score": 118.8,
+      "risk_class": "sedang",
+      "rank": 314
+    },
+    "MINAHASA UTARA": {
+      "province_name": "SULAWESI UTARA",
+      "score": 118.77,
+      "risk_class": "sedang",
+      "rank": 315
+    },
+    "TAMBRAUW": {
+      "province_name": "PAPUA BARAT DAYA",
+      "score": 118.4,
+      "risk_class": "sedang",
+      "rank": 316
+    },
+    "SERUYAN": {
+      "province_name": "KALIMANTAN TENGAH",
+      "score": 118.35,
+      "risk_class": "sedang",
+      "rank": 317
+    },
+    "BANJAR": {
+      "province_name": "KALIMANTAN SELATAN",
+      "score": 118.31,
+      "risk_class": "sedang",
+      "rank": 318
+    },
+    "TANAH BUMBU": {
+      "province_name": "KALIMANTAN SELATAN",
+      "score": 118.27,
+      "risk_class": "sedang",
+      "rank": 319
+    },
+    "BANYUWANGI": {
+      "province_name": "JAWA TIMUR",
+      "score": 117.51,
+      "risk_class": "sedang",
+      "rank": 320
+    },
+    "KOTA MADIUN": {
+      "province_name": "JAWA TIMUR",
+      "score": 117.45,
+      "risk_class": "sedang",
+      "rank": 321
+    },
+    "BANGLI": {
+      "province_name": "BALI",
+      "score": 117.37,
+      "risk_class": "sedang",
+      "rank": 322
+    },
+    "PUNCAK JAYA": {
+      "province_name": "PAPUA TENGAH",
+      "score": 117.2,
+      "risk_class": "sedang",
+      "rank": 323
+    },
+    "BANDUNG": {
+      "province_name": "JAWA BARAT",
+      "score": 117.13,
+      "risk_class": "sedang",
+      "rank": 324
+    },
+    "MURUNG RAYA": {
+      "province_name": "KALIMANTAN TENGAH",
+      "score": 116.89,
+      "risk_class": "sedang",
+      "rank": 325
+    },
+    "PANIAI": {
+      "province_name": "PAPUA TENGAH",
+      "score": 116.8,
+      "risk_class": "sedang",
+      "rank": 326
+    },
+    "KOTA BONTANG": {
+      "province_name": "KALIMANTAN TIMUR",
+      "score": 116.57,
+      "risk_class": "sedang",
+      "rank": 327
+    },
+    "KOTA PALU": {
+      "province_name": "SULAWESI TENGAH",
+      "score": 116.55,
+      "risk_class": "sedang",
+      "rank": 328
+    },
+    "HULU SUNGAI TENGAH": {
+      "province_name": "KALIMANTAN SELATAN",
+      "score": 116.35,
+      "risk_class": "sedang",
+      "rank": 329
+    },
+    "KOTA BANJAR": {
+      "province_name": "JAWA BARAT",
+      "score": 116.26,
+      "risk_class": "sedang",
+      "rank": 330
+    },
+    "ACEH TENGAH": {
+      "province_name": "ACEH",
+      "score": 116.18,
+      "risk_class": "sedang",
+      "rank": 331
+    },
+    "DAIRI": {
+      "province_name": "SUMATERA UTARA",
+      "score": 116,
+      "risk_class": "sedang",
+      "rank": 332
+    },
+    "MUSI BANYUASIN": {
+      "province_name": "SUMATERA SELATAN",
+      "score": 115.84,
+      "risk_class": "sedang",
+      "rank": 333
+    },
+    "MOJOKERTO": {
+      "province_name": "JAWA TIMUR",
+      "score": 115.53,
+      "risk_class": "sedang",
+      "rank": 334
+    },
+    "TAPANULI UTARA": {
+      "province_name": "SUMATERA UTARA",
+      "score": 115.33,
+      "risk_class": "sedang",
+      "rank": 335
+    },
+    "BONE BOLANGO": {
+      "province_name": "GORONTALO",
+      "score": 115.21,
+      "risk_class": "sedang",
+      "rank": 336
+    },
+    "JAYAWIJAYA": {
+      "province_name": "PAPUA PEGUNUNGAN",
+      "score": 115.2,
+      "risk_class": "sedang",
+      "rank": 337
+    },
+    "LANDAK": {
+      "province_name": "KALIMANTAN BARAT",
+      "score": 115.11,
+      "risk_class": "sedang",
+      "rank": 338
+    },
+    "KOTA LANGSA": {
+      "province_name": "ACEH",
+      "score": 115.04,
+      "risk_class": "sedang",
+      "rank": 339
+    },
+    "TULANG BAWANG": {
+      "province_name": "LAMPUNG",
+      "score": 114.44,
+      "risk_class": "sedang",
+      "rank": 340
+    },
+    "BOLAANG MONGONDOW TIMUR": {
+      "province_name": "SULAWESI UTARA",
+      "score": 114.26,
+      "risk_class": "sedang",
+      "rank": 341
+    },
+    "REMBANG": {
+      "province_name": "JAWA TENGAH",
+      "score": 114.24,
+      "risk_class": "sedang",
+      "rank": 342
+    },
+    "KOTA SAWAHLUNTO": {
+      "province_name": "SUMATERA BARAT",
+      "score": 114.22,
+      "risk_class": "sedang",
+      "rank": 343
+    },
+    "PURWOREJO": {
+      "province_name": "JAWA TENGAH",
+      "score": 114.09,
+      "risk_class": "sedang",
+      "rank": 344
+    },
+    "SAMOSIR": {
+      "province_name": "SUMATERA UTARA",
+      "score": 114,
+      "risk_class": "sedang",
+      "rank": 345
+    },
+    "TOLIKARA": {
+      "province_name": "PAPUA PEGUNUNGAN",
+      "score": 114,
+      "risk_class": "sedang",
+      "rank": 346
+    },
+    "DOMPU": {
+      "province_name": "NUSA TENGGARA BARAT",
+      "score": 113.94,
+      "risk_class": "sedang",
+      "rank": 347
+    },
+    "OGAN ILIR": {
+      "province_name": "SUMATERA SELATAN",
+      "score": 113.85,
+      "risk_class": "sedang",
+      "rank": 348
+    },
+    "TEGAL": {
+      "province_name": "JAWA TENGAH",
+      "score": 113.79,
+      "risk_class": "sedang",
+      "rank": 349
+    },
+    "KOTA SABANG": {
+      "province_name": "ACEH",
+      "score": 113.73,
+      "risk_class": "sedang",
+      "rank": 350
+    },
+    "KOTA MAKASSAR": {
+      "province_name": "SULAWESI SELATAN",
+      "score": 113.71,
+      "risk_class": "sedang",
+      "rank": 351
+    },
+    "BARITO SELATAN": {
+      "province_name": "KALIMANTAN TENGAH",
+      "score": 113.37,
+      "risk_class": "sedang",
+      "rank": 352
+    },
+    "BOALEMO": {
+      "province_name": "GORONTALO",
+      "score": 113.32,
+      "risk_class": "sedang",
+      "rank": 353
+    },
+    "KOTA PADANG PANJANG": {
+      "province_name": "SUMATERA BARAT",
+      "score": 113.2,
+      "risk_class": "sedang",
+      "rank": 354
+    },
+    "MESUJI": {
+      "province_name": "LAMPUNG",
+      "score": 113.03,
+      "risk_class": "sedang",
+      "rank": 355
+    },
+    "LOMBOK TIMUR": {
+      "province_name": "NUSA TENGGARA BARAT",
+      "score": 113.01,
+      "risk_class": "sedang",
+      "rank": 356
+    },
+    "ACEH TENGGARA": {
+      "province_name": "ACEH",
+      "score": 112.89,
+      "risk_class": "sedang",
+      "rank": 357
+    },
+    "TULANG BAWANG BARAT": {
+      "province_name": "LAMPUNG",
+      "score": 112.66,
+      "risk_class": "sedang",
+      "rank": 358
+    },
+    "NATUNA": {
+      "province_name": "KEPULAUAN RIAU",
+      "score": 112.4,
+      "risk_class": "sedang",
+      "rank": 359
+    },
+    "REJANG LEBONG": {
+      "province_name": "BENGKULU",
+      "score": 112.35,
+      "risk_class": "sedang",
+      "rank": 360
+    },
+    "KOTA CIREBON": {
+      "province_name": "JAWA BARAT",
+      "score": 112.32,
+      "risk_class": "sedang",
+      "rank": 361
+    },
+    "BLORA": {
+      "province_name": "JAWA TENGAH",
+      "score": 112.03,
+      "risk_class": "sedang",
+      "rank": 362
+    },
+    "OGAN KOMERING ULU TIMUR": {
+      "province_name": "SUMATERA SELATAN",
+      "score": 111.92,
+      "risk_class": "sedang",
+      "rank": 363
+    },
+    "SIAK": {
+      "province_name": "RIAU",
+      "score": 111.82,
+      "risk_class": "sedang",
+      "rank": 364
+    },
+    "BANGKALAN": {
+      "province_name": "JAWA TIMUR",
+      "score": 111.71,
+      "risk_class": "sedang",
+      "rank": 365
+    },
+    "KOTA BEKASI": {
+      "province_name": "JAWA BARAT",
+      "score": 111.58,
+      "risk_class": "sedang",
+      "rank": 366
+    },
+    "KOTA TOMOHON": {
+      "province_name": "SULAWESI UTARA",
+      "score": 111.55,
+      "risk_class": "sedang",
+      "rank": 367
+    },
+    "SUMBA TENGAH": {
+      "province_name": "NUSA TENGGARA TIMUR",
+      "score": 111.45,
+      "risk_class": "sedang",
+      "rank": 368
+    },
+    "KOTA CILEGON": {
+      "province_name": "BANTEN",
+      "score": 111.01,
+      "risk_class": "sedang",
+      "rank": 369
+    },
+    "KARANGASEM": {
+      "province_name": "BALI",
+      "score": 110.78,
+      "risk_class": "sedang",
+      "rank": 370
+    },
+    "KOTA PEKALONGAN": {
+      "province_name": "JAWA TENGAH",
+      "score": 110.42,
+      "risk_class": "sedang",
+      "rank": 371
+    },
+    "KARO": {
+      "province_name": "SUMATERA UTARA",
+      "score": 110.22,
+      "risk_class": "sedang",
+      "rank": 372
+    },
+    "TRENGGALEK": {
+      "province_name": "JAWA TIMUR",
+      "score": 109.65,
+      "risk_class": "sedang",
+      "rank": 373
+    },
+    "BANYUMAS": {
+      "province_name": "JAWA TENGAH",
+      "score": 109.01,
+      "risk_class": "sedang",
+      "rank": 374
+    },
+    "ROTE NDAO": {
+      "province_name": "NUSA TENGGARA TIMUR",
+      "score": 108.99,
+      "risk_class": "sedang",
+      "rank": 375
+    },
+    "MAJALENGKA": {
+      "province_name": "JAWA BARAT",
+      "score": 108.99,
+      "risk_class": "sedang",
+      "rank": 376
+    },
+    "BENER MERIAH": {
+      "province_name": "ACEH",
+      "score": 108.97,
+      "risk_class": "sedang",
+      "rank": 377
+    },
+    "KOTA BATAM": {
+      "province_name": "KEPULAUAN RIAU",
+      "score": 108.89,
+      "risk_class": "sedang",
+      "rank": 378
+    },
+    "NGAWI": {
+      "province_name": "JAWA TIMUR",
+      "score": 108.61,
+      "risk_class": "sedang",
+      "rank": 379
+    },
+    "KOTA TANJUNGPINANG": {
+      "province_name": "KEPULAUAN RIAU",
+      "score": 108.4,
+      "risk_class": "sedang",
+      "rank": 380
+    },
+    "DEIYAI": {
+      "province_name": "PAPUA TENGAH",
+      "score": 108.4,
+      "risk_class": "sedang",
+      "rank": 381
+    },
+    "BANDUNG BARAT": {
+      "province_name": "JAWA BARAT",
+      "score": 108.28,
+      "risk_class": "sedang",
+      "rank": 382
+    },
+    "KOTA BLITAR": {
+      "province_name": "JAWA TIMUR",
+      "score": 108.01,
+      "risk_class": "sedang",
+      "rank": 383
+    },
+    "SANGGAU": {
+      "province_name": "KALIMANTAN BARAT",
+      "score": 107.81,
+      "risk_class": "sedang",
+      "rank": 384
+    },
+    "BARITO TIMUR": {
+      "province_name": "KALIMANTAN TENGAH",
+      "score": 107.61,
+      "risk_class": "sedang",
+      "rank": 385
+    },
+    "KOTA TANJUNG BALAI": {
+      "province_name": "SUMATERA UTARA",
+      "score": 107.26,
+      "risk_class": "sedang",
+      "rank": 386
+    },
+    "LOMBOK BARAT": {
+      "province_name": "NUSA TENGGARA BARAT",
+      "score": 107.22,
+      "risk_class": "sedang",
+      "rank": 387
+    },
+    "TOBA SAMOSIR": {
+      "province_name": "SUMATERA UTARA",
+      "score": 107.2,
+      "risk_class": "sedang",
+      "rank": 388
+    },
+    "PURWAKARTA": {
+      "province_name": "JAWA BARAT",
+      "score": 107.01,
+      "risk_class": "sedang",
+      "rank": 389
+    },
+    "KOTA PASURUAN": {
+      "province_name": "JAWA TIMUR",
+      "score": 106.87,
+      "risk_class": "sedang",
+      "rank": 390
+    },
+    "SIJUNJUNG": {
+      "province_name": "SUMATERA BARAT",
+      "score": 106.73,
+      "risk_class": "sedang",
+      "rank": 391
+    },
+    "TAPIN": {
+      "province_name": "KALIMANTAN SELATAN",
+      "score": 106.7,
+      "risk_class": "sedang",
+      "rank": 392
+    },
+    "BEKASI": {
+      "province_name": "JAWA BARAT",
+      "score": 106.39,
+      "risk_class": "sedang",
+      "rank": 393
+    },
+    "LAMPUNG TENGAH": {
+      "province_name": "LAMPUNG",
+      "score": 106.14,
+      "risk_class": "sedang",
+      "rank": 394
+    },
+    "BONDOWOSO": {
+      "province_name": "JAWA TIMUR",
+      "score": 106.13,
+      "risk_class": "sedang",
+      "rank": 395
+    },
+    "BANTAENG": {
+      "province_name": "SULAWESI SELATAN",
+      "score": 105.96,
+      "risk_class": "sedang",
+      "rank": 396
+    },
+    "KOTA BANDA ACEH": {
+      "province_name": "ACEH",
+      "score": 105.8,
+      "risk_class": "sedang",
+      "rank": 397
+    },
+    "TEMANGGUNG": {
+      "province_name": "JAWA TENGAH",
+      "score": 105.76,
+      "risk_class": "sedang",
+      "rank": 398
+    },
+    "CIAMIS": {
+      "province_name": "JAWA BARAT",
+      "score": 105.56,
+      "risk_class": "sedang",
+      "rank": 399
+    },
+    "PEMALANG": {
+      "province_name": "JAWA TENGAH",
+      "score": 105.46,
+      "risk_class": "sedang",
+      "rank": 400
+    },
+    "PAKPAK BHARAT": {
+      "province_name": "SUMATERA UTARA",
+      "score": 105.26,
+      "risk_class": "sedang",
+      "rank": 401
+    },
+    "FAKFAK": {
+      "province_name": "PAPUA BARAT",
+      "score": 105.2,
+      "risk_class": "sedang",
+      "rank": 402
+    },
+    "GRESIK": {
+      "province_name": "JAWA TIMUR",
+      "score": 105.07,
+      "risk_class": "sedang",
+      "rank": 403
+    },
+    "KOTA PROBOLINGGO": {
+      "province_name": "JAWA TIMUR",
+      "score": 105.01,
+      "risk_class": "sedang",
+      "rank": 404
+    },
+    "KOTA PALANGKARAYA": {
+      "province_name": "KALIMANTAN TENGAH",
+      "score": 104.85,
+      "risk_class": "sedang",
+      "rank": 405
+    },
+    "KOTA PAYAKUMBUH": {
+      "province_name": "SUMATERA BARAT",
+      "score": 104.8,
+      "risk_class": "sedang",
+      "rank": 406
+    },
+    "KEDIRI": {
+      "province_name": "JAWA TIMUR",
+      "score": 104.5,
+      "risk_class": "sedang",
+      "rank": 407
+    },
+    "PONOROGO": {
+      "province_name": "JAWA TIMUR",
+      "score": 104.31,
+      "risk_class": "sedang",
+      "rank": 408
+    },
+    "BALANGAN": {
+      "province_name": "KALIMANTAN SELATAN",
+      "score": 104.24,
+      "risk_class": "sedang",
+      "rank": 409
+    },
+    "KOTA METRO": {
+      "province_name": "LAMPUNG",
+      "score": 104.07,
+      "risk_class": "sedang",
+      "rank": 410
+    },
+    "KOTA JAYAPURA": {
+      "province_name": "PAPUA",
+      "score": 103.94,
+      "risk_class": "sedang",
+      "rank": 411
+    },
+    "KOTA PANGKALPINANG": {
+      "province_name": "KEPULAUAN BANGKA BELITUNG",
+      "score": 103.33,
+      "risk_class": "sedang",
+      "rank": 412
+    },
+    "BANJARNEGARA": {
+      "province_name": "JAWA TENGAH",
+      "score": 103.28,
+      "risk_class": "sedang",
+      "rank": 413
+    },
+    "KOTA BINJAI": {
+      "province_name": "SUMATERA UTARA",
+      "score": 103.2,
+      "risk_class": "sedang",
+      "rank": 414
+    },
+    "SRAGEN": {
+      "province_name": "JAWA TENGAH",
+      "score": 102.93,
+      "risk_class": "sedang",
+      "rank": 415
+    },
+    "KOTA BANJARMASIN": {
+      "province_name": "KALIMANTAN SELATAN",
+      "score": 102.77,
+      "risk_class": "sedang",
+      "rank": 416
+    },
+    "SABU RAIJUA": {
+      "province_name": "NUSA TENGGARA TIMUR",
+      "score": 102.4,
+      "risk_class": "sedang",
+      "rank": 417
+    },
+    "SAMPANG": {
+      "province_name": "JAWA TIMUR",
+      "score": 102.39,
+      "risk_class": "sedang",
+      "rank": 418
+    },
+    "BOGOR": {
+      "province_name": "JAWA BARAT",
+      "score": 101.72,
+      "risk_class": "sedang",
+      "rank": 419
+    },
+    "KOTA BALIKPAPAN": {
+      "province_name": "KALIMANTAN TIMUR",
+      "score": 101.43,
+      "risk_class": "sedang",
+      "rank": 420
+    },
+    "BARITO UTARA": {
+      "province_name": "KALIMANTAN TENGAH",
+      "score": 100.95,
+      "risk_class": "sedang",
+      "rank": 421
+    },
+    "LINGGA": {
+      "province_name": "KEPULAUAN RIAU",
+      "score": 100.92,
+      "risk_class": "sedang",
+      "rank": 422
+    },
+    "SITUBONDO": {
+      "province_name": "JAWA TIMUR",
+      "score": 100.76,
+      "risk_class": "sedang",
+      "rank": 423
+    },
+    "OGAN KOMERING ULU SELATAN": {
+      "province_name": "SUMATERA SELATAN",
+      "score": 100.6,
+      "risk_class": "sedang",
+      "rank": 424
+    },
+    "KOTAWARINGIN BARAT": {
+      "province_name": "KALIMANTAN TENGAH",
+      "score": 100.45,
+      "risk_class": "sedang",
+      "rank": 425
+    },
+    "KEPULAUAN TALAUD": {
+      "province_name": "SULAWESI UTARA",
+      "score": 100.15,
+      "risk_class": "sedang",
+      "rank": 426
+    },
+    "PUNCAK": {
+      "province_name": "PAPUA TENGAH",
+      "score": 99.6,
+      "risk_class": "sedang",
+      "rank": 427
+    },
+    "LEBONG": {
+      "province_name": "BENGKULU",
+      "score": 99.33,
+      "risk_class": "sedang",
+      "rank": 428
+    },
+    "INDRAMAYU": {
+      "province_name": "JAWA BARAT",
+      "score": 99.21,
+      "risk_class": "sedang",
+      "rank": 429
+    },
+    "LOMBOK UTARA": {
+      "province_name": "NUSA TENGGARA BARAT",
+      "score": 99.16,
+      "risk_class": "sedang",
+      "rank": 430
+    },
+    "KOTA AMBON": {
+      "province_name": "MALUKU",
+      "score": 99.07,
+      "risk_class": "sedang",
+      "rank": 431
+    },
+    "KOTA DUMAI": {
+      "province_name": "RIAU",
+      "score": 98.91,
+      "risk_class": "sedang",
+      "rank": 432
+    },
+    "GAYO LUES": {
+      "province_name": "ACEH",
+      "score": 98.4,
+      "risk_class": "sedang",
+      "rank": 433
+    },
+    "MAGETAN": {
+      "province_name": "JAWA TIMUR",
+      "score": 98.12,
+      "risk_class": "sedang",
+      "rank": 434
+    },
+    "CILACAP": {
+      "province_name": "JAWA TENGAH",
+      "score": 97.79,
+      "risk_class": "sedang",
+      "rank": 435
+    },
+    "HULU SUNGAI UTARA": {
+      "province_name": "KALIMANTAN SELATAN",
+      "score": 97.69,
+      "risk_class": "sedang",
+      "rank": 436
+    },
+    "MAGELANG": {
+      "province_name": "JAWA TENGAH",
+      "score": 97.42,
+      "risk_class": "sedang",
+      "rank": 437
+    },
+    "KOTA TASIKMALAYA": {
+      "province_name": "JAWA BARAT",
+      "score": 97.13,
+      "risk_class": "sedang",
+      "rank": 438
+    },
+    "KOTA KUPANG": {
+      "province_name": "NUSA TENGGARA TIMUR",
+      "score": 96.65,
+      "risk_class": "sedang",
+      "rank": 439
+    },
+    "NDUGA": {
+      "province_name": "PAPUA PEGUNUNGAN",
+      "score": 96.4,
+      "risk_class": "sedang",
+      "rank": 440
+    },
+    "KOTA BITUNG": {
+      "province_name": "SULAWESI UTARA",
+      "score": 96.25,
+      "risk_class": "sedang",
+      "rank": 441
+    },
+    "KOTA GORONTALO": {
+      "province_name": "GORONTALO",
+      "score": 96.09,
+      "risk_class": "sedang",
+      "rank": 442
+    },
+    "KOTA TANGERANG": {
+      "province_name": "BANTEN",
+      "score": 95.74,
+      "risk_class": "sedang",
+      "rank": 443
+    },
+    "YALIMO": {
+      "province_name": "PAPUA PEGUNUNGAN",
+      "score": 95.6,
+      "risk_class": "sedang",
+      "rank": 444
+    },
+    "WAY KANAN": {
+      "province_name": "LAMPUNG",
+      "score": 94.92,
+      "risk_class": "sedang",
+      "rank": 445
+    },
+    "BADUNG": {
+      "province_name": "BALI",
+      "score": 94.74,
+      "risk_class": "sedang",
+      "rank": 446
+    },
+    "BOYOLALI": {
+      "province_name": "JAWA TENGAH",
+      "score": 94.67,
+      "risk_class": "sedang",
+      "rank": 447
+    },
+    "GUNUNGKIDUL": {
+      "province_name": "DAERAH ISTIMEWA YOGYAKARTA",
+      "score": 94.43,
+      "risk_class": "sedang",
+      "rank": 448
+    },
+    "KOTA SEMARANG": {
+      "province_name": "JAWA TENGAH",
+      "score": 94.31,
+      "risk_class": "sedang",
+      "rank": 449
+    },
+    "KEPULAUAN YAPEN": {
+      "province_name": "PAPUA",
+      "score": 93.6,
+      "risk_class": "sedang",
+      "rank": 450
+    },
+    "PARIGI MOUTONG": {
+      "province_name": "SULAWESI TENGAH",
+      "score": 93.53,
+      "risk_class": "sedang",
+      "rank": 451
+    },
+    "KOTA MAGELANG": {
+      "province_name": "JAWA TENGAH",
+      "score": 93.35,
+      "risk_class": "sedang",
+      "rank": 452
+    },
+    "NGANJUK": {
+      "province_name": "JAWA TIMUR",
+      "score": 93.25,
+      "risk_class": "sedang",
+      "rank": 453
+    },
+    "SUPIORI": {
+      "province_name": "PAPUA",
+      "score": 92.4,
+      "risk_class": "sedang",
+      "rank": 454
+    },
+    "KOTA BANJARBARU": {
+      "province_name": "KALIMANTAN SELATAN",
+      "score": 91.98,
+      "risk_class": "sedang",
+      "rank": 455
+    },
+    "KOTA TERNATE": {
+      "province_name": "MALUKU UTARA",
+      "score": 91.97,
+      "risk_class": "sedang",
+      "rank": 456
+    },
+    "KOTA BANDUNG": {
+      "province_name": "JAWA BARAT",
+      "score": 91.95,
+      "risk_class": "sedang",
+      "rank": 457
+    },
+    "DEMAK": {
+      "province_name": "JAWA TENGAH",
+      "score": 91.76,
+      "risk_class": "sedang",
+      "rank": 458
+    },
+    "KOTA BIMA": {
+      "province_name": "NUSA TENGGARA BARAT",
+      "score": 91.74,
+      "risk_class": "sedang",
+      "rank": 459
+    },
+    "KOTA PEMATANGSIANTAR": {
+      "province_name": "SUMATERA UTARA",
+      "score": 91.2,
+      "risk_class": "sedang",
+      "rank": 460
+    },
+    "LANNY JAYA": {
+      "province_name": "PAPUA PEGUNUNGAN",
+      "score": 91.2,
+      "risk_class": "sedang",
+      "rank": 461
+    },
+    "KOTA TARAKAN": {
+      "province_name": "KALIMANTAN UTARA",
+      "score": 90.6,
+      "risk_class": "sedang",
+      "rank": 462
+    },
+    "KEPULAUAN ANAMBAS": {
+      "province_name": "KEPULAUAN RIAU",
+      "score": 90.5,
+      "risk_class": "sedang",
+      "rank": 463
+    },
+    "KOTA DENPASAR": {
+      "province_name": "BALI",
+      "score": 90.13,
+      "risk_class": "sedang",
+      "rank": 464
+    },
+    "KOTA TEBING TINGGI": {
+      "province_name": "SUMATERA UTARA",
+      "score": 90.05,
+      "risk_class": "sedang",
+      "rank": 465
+    },
+    "KEPAHIANG": {
+      "province_name": "BENGKULU",
+      "score": 89.52,
+      "risk_class": "sedang",
+      "rank": 466
+    },
+    "KOTA MATARAM": {
+      "province_name": "NUSA TENGGARA BARAT",
+      "score": 89.44,
+      "risk_class": "sedang",
+      "rank": 467
+    },
+    "PRINGSEWU": {
+      "province_name": "LAMPUNG",
+      "score": 88.82,
+      "risk_class": "sedang",
+      "rank": 468
+    },
+    "GORONTALO": {
+      "province_name": "GORONTALO",
+      "score": 88.8,
+      "risk_class": "sedang",
+      "rank": 469
+    },
+    "KOTA KENDARI": {
+      "province_name": "SULAWESI TENGGARA",
+      "score": 88.57,
+      "risk_class": "sedang",
+      "rank": 470
+    },
+    "MAYBRAT": {
+      "province_name": "PAPUA BARAT DAYA",
+      "score": 88,
+      "risk_class": "sedang",
+      "rank": 471
+    },
+    "KOTA SUBULUSSALAM": {
+      "province_name": "ACEH",
+      "score": 87.87,
+      "risk_class": "sedang",
+      "rank": 472
+    },
+    "SIDOARJO": {
+      "province_name": "JAWA TIMUR",
+      "score": 87.81,
+      "risk_class": "sedang",
+      "rank": 473
+    },
+    "KARANGANYAR": {
+      "province_name": "JAWA TENGAH",
+      "score": 87.71,
+      "risk_class": "sedang",
+      "rank": 474
+    },
+    "KOTA BATU": {
+      "province_name": "JAWA TIMUR",
+      "score": 87,
+      "risk_class": "sedang",
+      "rank": 475
+    },
+    "WONOGIRI": {
+      "province_name": "JAWA TENGAH",
+      "score": 86.79,
+      "risk_class": "sedang",
+      "rank": 476
+    },
+    "BOJONEGORO": {
+      "province_name": "JAWA TIMUR",
+      "score": 86.76,
+      "risk_class": "sedang",
+      "rank": 477
+    },
+    "KENDAL": {
+      "province_name": "JAWA TENGAH",
+      "score": 86.54,
+      "risk_class": "sedang",
+      "rank": 478
+    },
+    "BULELENG": {
+      "province_name": "BALI",
+      "score": 86.02,
+      "risk_class": "sedang",
+      "rank": 479
+    },
+    "LAMANDAU": {
+      "province_name": "KALIMANTAN TENGAH",
+      "score": 85.95,
+      "risk_class": "sedang",
+      "rank": 480
+    },
+    "GROBOGAN": {
+      "province_name": "JAWA TENGAH",
+      "score": 85.91,
+      "risk_class": "sedang",
+      "rank": 481
+    },
+    "KOTA SAMARINDA": {
+      "province_name": "KALIMANTAN TIMUR",
+      "score": 85.2,
+      "risk_class": "sedang",
+      "rank": 482
+    },
+    "KOTA KEDIRI": {
+      "province_name": "JAWA TIMUR",
+      "score": 84.67,
+      "risk_class": "sedang",
+      "rank": 483
+    },
+    "KOTA MEDAN": {
+      "province_name": "SUMATERA UTARA",
+      "score": 84.5,
+      "risk_class": "sedang",
+      "rank": 484
+    },
+    "KOTA TEGAL": {
+      "province_name": "JAWA TENGAH",
+      "score": 84.44,
+      "risk_class": "sedang",
+      "rank": 485
+    },
+    "KOTA PONTIANAK": {
+      "province_name": "KALIMANTAN BARAT",
+      "score": 84.19,
+      "risk_class": "sedang",
+      "rank": 486
+    },
+    "SEMARANG": {
+      "province_name": "JAWA TENGAH",
+      "score": 80.78,
+      "risk_class": "sedang",
+      "rank": 487
+    },
+    "SIMALUNGUN": {
+      "province_name": "SUMATERA UTARA",
+      "score": 80.07,
+      "risk_class": "sedang",
+      "rank": 488
+    },
+    "KUDUS": {
+      "province_name": "JAWA TENGAH",
+      "score": 79.75,
+      "risk_class": "sedang",
+      "rank": 489
+    },
+    "KLATEN": {
+      "province_name": "JAWA TENGAH",
+      "score": 78.56,
+      "risk_class": "sedang",
+      "rank": 490
+    },
+    "KOTA MALANG": {
+      "province_name": "JAWA TIMUR",
+      "score": 78.21,
+      "risk_class": "sedang",
+      "rank": 491
+    },
+    "KOTA SUKABUMI": {
+      "province_name": "JAWA BARAT",
+      "score": 77.56,
+      "risk_class": "sedang",
+      "rank": 492
+    },
+    "KOTA SALATIGA": {
+      "province_name": "JAWA TENGAH",
+      "score": 76.52,
+      "risk_class": "sedang",
+      "rank": 493
+    },
+    "KOTA MANADO": {
+      "province_name": "SULAWESI UTARA",
+      "score": 73.5,
+      "risk_class": "sedang",
+      "rank": 494
+    },
+    "SLEMAN": {
+      "province_name": "DAERAH ISTIMEWA YOGYAKARTA",
+      "score": 73.35,
+      "risk_class": "sedang",
+      "rank": 495
+    },
+    "KOTA DEPOK": {
+      "province_name": "JAWA BARAT",
+      "score": 72.28,
+      "risk_class": "sedang",
+      "rank": 496
+    },
+    "HALMAHERA TENGAH": {
+      "province_name": "MALUKU UTARA",
+      "score": 71.64,
+      "risk_class": "sedang",
+      "rank": 497
+    },
+    "JAKARTA TIMUR": {
+      "province_name": "DKI JAKARTA",
+      "score": 71.59,
+      "risk_class": "sedang",
+      "rank": 498
+    },
+    "JAKARTA UTARA": {
+      "province_name": "DKI JAKARTA",
+      "score": 68.89,
+      "risk_class": "sedang",
+      "rank": 499
+    },
+    "KOTA KOTAMOBAGU": {
+      "province_name": "SULAWESI UTARA",
+      "score": 68.28,
+      "risk_class": "sedang",
+      "rank": 500
+    },
+    "KOTA TANGERANG SELATAN": {
+      "province_name": "BANTEN",
+      "score": 68.1,
+      "risk_class": "sedang",
+      "rank": 501
+    },
+    "WONOSOBO": {
+      "province_name": "JAWA TENGAH",
+      "score": 67.98,
+      "risk_class": "sedang",
+      "rank": 502
+    },
+    "JAKARTA BARAT": {
+      "province_name": "DKI JAKARTA",
+      "score": 67.76,
+      "risk_class": "sedang",
+      "rank": 503
+    },
+    "INTAN JAYA": {
+      "province_name": "PAPUA TENGAH",
+      "score": 67.2,
+      "risk_class": "sedang",
+      "rank": 504
+    },
+    "KOTA CIMAHI": {
+      "province_name": "JAWA BARAT",
+      "score": 65.77,
+      "risk_class": "sedang",
+      "rank": 505
+    },
+    "KOTA YOGYAKARTA": {
+      "province_name": "DAERAH ISTIMEWA YOGYAKARTA",
+      "score": 64.22,
+      "risk_class": "sedang",
+      "rank": 506
+    },
+    "SUKOHARJO": {
+      "province_name": "JAWA TENGAH",
+      "score": 64.18,
+      "risk_class": "sedang",
+      "rank": 507
+    },
+    "KOTA BOGOR": {
+      "province_name": "JAWA BARAT",
+      "score": 58.03,
+      "risk_class": "sedang",
+      "rank": 508
+    },
+    "JAKARTA PUSAT": {
+      "province_name": "DKI JAKARTA",
+      "score": 54.25,
+      "risk_class": "sedang",
+      "rank": 509
+    },
+    "JAKARTA SELATAN": {
+      "province_name": "DKI JAKARTA",
+      "score": 49.75,
+      "risk_class": "sedang",
+      "rank": 510
+    },
+    "SIGI": {
+      "province_name": "SULAWESI TENGAH",
+      "score": 48.71,
+      "risk_class": "sedang",
+      "rank": 511
+    },
+    "MAMBERAMO TENGAH": {
+      "province_name": "PAPUA PEGUNUNGAN",
+      "score": 44.8,
+      "risk_class": "sedang",
+      "rank": 512
+    },
+    "KOTA SURAKARTA": {
+      "province_name": "JAWA TENGAH",
+      "score": 43.99,
+      "risk_class": "sedang",
+      "rank": 513
+    },
+    "KEPULAUAN SERIBU": {
+      "province_name": "DKI JAKARTA",
+      "score": 43.5,
+      "risk_class": "sedang",
+      "rank": 514
+    }
+  }
+}
+

@@ -10,6 +10,7 @@ use App\Http\Controllers\Web\NewsEducationController;
 use App\Http\Controllers\Web\NotificationController;
 use App\Http\Controllers\Web\OperationalDashboardController;
 use App\Http\Controllers\Web\ProfileController;
+use App\Http\Controllers\Web\ProvinceBoundaryController;
 use App\Http\Controllers\Web\RegistrationController;
 use App\Http\Controllers\Web\RiskMapController;
 use App\Http\Controllers\Web\SosController;
@@ -54,6 +55,8 @@ Route::get('/kontak-darurat', [EmergencyContactController::class, 'index'])
 
 Route::get('/peta-risiko', [RiskMapController::class, 'index'])
     ->name('risk-map.index');
+Route::get('/peta-risiko/batas-provinsi', [ProvinceBoundaryController::class, 'show'])
+    ->name('risk-map.provinces');
 
 Route::view('/home', 'home')
     ->middleware('auth')

@@ -1,19 +1,65 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import '../config/api_config.dart';
 import '../guest_access_page.dart';
 import '../notifications/notification_page.dart';
 import '../profile/profile_page.dart';
 import '../sos/sos_activation_page.dart';
 import '../widgets/app_bottom_navigation.dart';
+import 'risk_map_service.dart';
 
-class RiskMapPage extends StatelessWidget {
+class RiskMapPage extends StatefulWidget {
   const RiskMapPage({this.guestMode = false, super.key});
 
   final bool guestMode;
 
+  @override
+  State<RiskMapPage> createState() => _RiskMapPageState();
+}
+
+class _RiskMapPageState extends State<RiskMapPage> {
   static const Color _pink = Color(0xFFFFEEF1);
+
+  final RiskMapService _service = RiskMapService();
+  List<RiskMapLayer> _layers = const [];
+  String _defaultLayerId = 'banjir';
+  String? _configurationError;
+  bool _isLoadingConfiguration = true;
+  int _platformViewRevision = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadLayerCatalog();
+  }
+
+  Future<void> _loadLayerCatalog() async {
+    setState(() {
+      _isLoadingConfiguration = true;
+      _configurationError = null;
+    });
+
+    try {
+      final catalog = await _service.fetchCatalog();
+      if (!mounted) return;
+      setState(() {
+        _layers = catalog.layers;
+        _defaultLayerId = catalog.defaultLayerId;
+        _platformViewRevision++;
+        _isLoadingConfiguration = false;
+      });
+    } on RiskMapServiceException catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _configurationError = error.message;
+        _isLoadingConfiguration = false;
+        _platformViewRevision++;
+      });
+    }
+  }
 
   void _selectDestination(BuildContext context, AppDestination destination) {
     switch (destination) {
@@ -23,29 +69,29 @@ class RiskMapPage extends StatelessWidget {
       case AppDestination.map:
         break;
       case AppDestination.profile:
-        if (guestMode) {
+        if (widget.guestMode) {
           _openGuestSection(context, destination);
           break;
         }
         Navigator.of(context)
-            .push(MaterialPageRoute<void>(builder: (_) => const ProfilePage()));
+            .push(NoTransitionPageRoute<void>(builder: (_) => const ProfilePage()));
         break;
       case AppDestination.sos:
-        if (guestMode) {
+        if (widget.guestMode) {
           _openGuestSection(context, destination);
           break;
         }
         Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => const SosActivationPage()),
+          NoTransitionPageRoute<void>(builder: (_) => const SosActivationPage()),
         );
         break;
       case AppDestination.notifications:
-        if (guestMode) {
+        if (widget.guestMode) {
           _openGuestSection(context, destination);
           break;
         }
         Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => const NotificationPage()),
+          NoTransitionPageRoute<void>(builder: (_) => const NotificationPage()),
         );
         break;
     }
@@ -99,7 +145,7 @@ class RiskMapPage extends StatelessWidget {
               ),
               SizedBox(height: 8),
               Text(
-                'Basemap memakai OpenStreetMap. Layer risiko dan legenda berasal dari layanan ImageServer InaRISK/BNPB yang sama dengan website.',
+              'Peta menyediakan IRBI administratif kabupaten/kota 2024 dan 2025 serta layer risiko spasial InaRISK/BNPB pada pilihan terpisah. Nilai IRBI mewakili wilayah administrasi, bukan titik GPS.',
               ),
               SizedBox(height: 12),
               Text(
@@ -122,9 +168,22 @@ class RiskMapPage extends StatelessWidget {
           children: [
             Positioned.fill(
               child: Platform.isAndroid
-                  ? const AndroidView(
+                  ? AndroidView(
+                      key: ValueKey<int>(_platformViewRevision),
                       viewType: 'sigap/risk-map',
                       layoutDirection: TextDirection.ltr,
+                      creationParams: {
+                        'risk_layers': _layers
+                            .map((layer) => layer.toPlatformMap())
+                            .toList(growable: false),
+                        'default_layer': _defaultLayerId,
+                        'configuration_error': _configurationError != null,
+                        'irbi_data_url': ApiConfig.irbiDistrictMap,
+                        'webview_base_url': Uri.parse(ApiConfig.baseUrl)
+                            .replace(path: '/', query: null, fragment: null)
+                            .toString(),
+                      },
+                      creationParamsCodec: const StandardMessageCodec(),
                     )
                   : const ColoredBox(
                       color: Color(0xFFE8E7E5),
@@ -136,6 +195,13 @@ class RiskMapPage extends StatelessWidget {
                       ),
                     ),
             ),
+            if (_isLoadingConfiguration || _configurationError != null)
+              Positioned(
+                top: 78,
+                left: 16,
+                right: 16,
+                child: _configurationStatusCard(),
+              ),
             Positioned(
               top: 12,
               left: 16,
@@ -198,12 +264,6 @@ class RiskMapPage extends StatelessWidget {
                 ],
               ),
             ),
-            Positioned(
-              left: 12,
-              right: 12,
-              bottom: 12,
-              child: _riskLegendCard(),
-            ),
           ],
         ),
       ),
@@ -214,91 +274,44 @@ class RiskMapPage extends StatelessWidget {
     );
   }
 
-  Widget _riskLegendCard() {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x1F000000),
-            blurRadius: 8,
-            offset: Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Text(
-            'Legenda Zona Risiko SIGAP BENCANA',
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 16,
-            runSpacing: 10,
-            children: const [
-              _RiskLegendItem(color: Color(0xFFDC2626), label: 'Risiko tinggi'),
-              _RiskLegendItem(color: Color(0xFFF59E0B), label: 'Risiko sedang'),
-              _RiskLegendItem(color: Color(0xFF059669), label: 'Risiko rendah'),
-              _RiskLegendItem(
-                color: Color(0xFF64748B),
-                label: 'Tingkat lain/tidak dikenali',
+  Widget _configurationStatusCard() {
+    final hasError = _configurationError != null;
+    return Material(
+      color: Colors.white,
+      elevation: 3,
+      borderRadius: BorderRadius.circular(10),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                hasError
+                    ? 'Layer InaRISK spasial gagal dimuat. IRBI kabupaten/kota tetap dapat dicoba; OpenStreetMap tetap tersedia.'
+                    : 'Memuat konfigurasi layer InaRISK…',
+                style: TextStyle(
+                  color: hasError ? const Color(0xFFB00020) : Colors.black87,
+                  fontSize: 12,
+                ),
               ),
-              _RiskLegendItem(
-                color: Color(0xFF64748B),
-                label: 'Radius perkiraan bila tersedia',
-                outlined: true,
+            ),
+            if (hasError) ...[
+              const SizedBox(width: 8),
+              TextButton(
+                onPressed: _loadLayerCatalog,
+                child: const Text('Coba lagi'),
+              ),
+            ] else ...[
+              const SizedBox(width: 8),
+              const SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(strokeWidth: 2),
               ),
             ],
-          ),
-          const SizedBox(height: 10),
-          const Text(
-            'Simbol dan warna membantu membedakan kategori; radius bukan batas wilayah resmi.',
-            style: TextStyle(fontSize: 10, color: Color(0xFF6B7280)),
-          ),
-        ],
+          ],
+        ),
       ),
-    );
-  }
-}
-
-class _RiskLegendItem extends StatelessWidget {
-  const _RiskLegendItem({
-    required this.color,
-    required this.label,
-    this.outlined = false,
-  });
-
-  final Color color;
-  final String label;
-  final bool outlined;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 12,
-          height: 12,
-          decoration: BoxDecoration(
-            color: outlined ? Colors.white : color,
-            shape: BoxShape.circle,
-            border: outlined ? Border.all(color: color, width: 2) : null,
-          ),
-        ),
-        const SizedBox(width: 7),
-        Flexible(
-          child: Text(
-            label,
-            style: const TextStyle(fontSize: 12, color: Color(0xFF374151)),
-          ),
-        ),
-      ],
     );
   }
 }

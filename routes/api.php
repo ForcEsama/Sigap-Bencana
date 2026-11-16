@@ -8,10 +8,12 @@ use App\Http\Controllers\Api\EarlyWarningController;
 use App\Http\Controllers\Api\EmergencyContactController;
 use App\Http\Controllers\Api\EvacuationPostController;
 use App\Http\Controllers\Api\FieldTaskController;
+use App\Http\Controllers\Api\IrbiDistrictMapController;
 use App\Http\Controllers\Api\MobileContentController;
 use App\Http\Controllers\Api\NewsController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\ProfileController;
+use App\Http\Controllers\Api\RiskMapConfigurationController;
 use App\Http\Controllers\Api\SosRequestController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -35,6 +37,10 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         ->name('emergency-contacts.index');
     Route::get('/evacuation-posts', [EvacuationPostController::class, 'index'])
         ->name('evacuation-posts.index');
+    Route::get('/map/risk-layers', [RiskMapConfigurationController::class, 'index'])
+        ->name('map.risk-layers.index');
+    Route::get('/map/irbi-districts', [IrbiDistrictMapController::class, 'index'])
+        ->name('map.irbi-districts.index');
 });
 
 // Autentikasi publik

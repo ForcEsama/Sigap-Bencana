@@ -34,14 +34,14 @@ class GuestAccessPage extends StatelessWidget {
         break;
       case AppDestination.map:
         Navigator.of(context).push(
-          MaterialPageRoute<void>(
+          NoTransitionPageRoute<void>(
             builder: (_) => const RiskMapPage(guestMode: true),
           ),
         );
         break;
       case AppDestination.sos:
         Navigator.of(context).push(
-          MaterialPageRoute<void>(
+          NoTransitionPageRoute<void>(
             builder: (_) => const GuestAccessPage(
               title: 'SOS',
               description:
@@ -54,7 +54,7 @@ class GuestAccessPage extends StatelessWidget {
         break;
       case AppDestination.notifications:
         Navigator.of(context).push(
-          MaterialPageRoute<void>(
+          NoTransitionPageRoute<void>(
             builder: (_) => const GuestAccessPage(
               title: 'Notifikasi',
               description:
@@ -67,7 +67,7 @@ class GuestAccessPage extends StatelessWidget {
         break;
       case AppDestination.profile:
         Navigator.of(context).push(
-          MaterialPageRoute<void>(
+          NoTransitionPageRoute<void>(
             builder: (_) => const GuestAccessPage(
               title: 'Profil',
               description:
