@@ -1,0 +1,82 @@
+<?php
+
+return [
+    'admin_demo_toggle_enabled' => (bool) env('EVACUATION_DEMO_TOGGLE_ENABLED', true),
+
+    /*
+     * Fictional fixture locations for presentations. These values are never
+     * persisted and must not be presented as official evacuation destinations.
+     */
+    'demo_locations' => [
+        [
+            'slug' => 'skenario-barat-01',
+            'name' => 'Titik Skenario Barat 01',
+            'category' => 'Tempat evakuasi sementara (simulasi)',
+            'category_key' => 'shelter',
+            'region' => 'Kawasan Skenario Barat',
+            'address' => 'Alamat skenario, Kawasan Skenario Barat',
+            'description' => 'Contoh lokasi untuk memperagakan pencarian, detail, dan peta. Bukan lokasi nyata.',
+            'latitude' => -0.92,
+            'longitude' => 100.36,
+            'capacity' => 240,
+            'facilities' => ['Ruang istirahat (simulasi)', 'Air bersih (simulasi)', 'Aksesibilitas (simulasi)'],
+            'contact' => null,
+        ],
+        [
+            'slug' => 'skenario-barat-02',
+            'name' => 'Titik Skenario Barat 02',
+            'category' => 'Titik kumpul (simulasi)',
+            'category_key' => 'assembly',
+            'region' => 'Kawasan Skenario Barat',
+            'address' => 'Alamat skenario, Kawasan Skenario Barat',
+            'description' => 'Contoh titik kumpul untuk demonstrasi antarmuka. Bukan lokasi atau arahan evakuasi.',
+            'latitude' => -0.88,
+            'longitude' => 100.42,
+            'capacity' => 120,
+            'facilities' => ['Area terbuka (simulasi)', 'Papan informasi (simulasi)'],
+            'contact' => null,
+        ],
+        [
+            'slug' => 'skenario-tengah-01',
+            'name' => 'Titik Skenario Tengah 01',
+            'category' => 'Pos layanan (simulasi)',
+            'category_key' => 'service',
+            'region' => 'Kawasan Skenario Tengah',
+            'address' => 'Alamat skenario, Kawasan Skenario Tengah',
+            'description' => 'Contoh pos layanan dalam skenario presentasi. Informasi kontak operasional tidak tersedia.',
+            'latitude' => -2.17,
+            'longitude' => 113.91,
+            'capacity' => 180,
+            'facilities' => ['Pusat informasi (simulasi)', 'Perlengkapan dasar (simulasi)'],
+            'contact' => null,
+        ],
+        [
+            'slug' => 'skenario-timur-01',
+            'name' => 'Titik Skenario Timur 01',
+            'category' => 'Tempat evakuasi sementara (simulasi)',
+            'category_key' => 'shelter',
+            'region' => 'Kawasan Skenario Timur',
+            'address' => 'Alamat skenario, Kawasan Skenario Timur',
+            'description' => 'Contoh tempat evakuasi sementara untuk demonstrasi peta. Bukan tujuan evakuasi resmi.',
+            'latitude' => -5.14,
+            'longitude' => 119.41,
+            'capacity' => 320,
+            'facilities' => ['Ruang berkumpul (simulasi)', 'Air bersih (simulasi)', 'Toilet (simulasi)'],
+            'contact' => null,
+        ],
+        [
+            'slug' => 'skenario-tenggara-01',
+            'name' => 'Titik Skenario Tenggara 01',
+            'category' => 'Titik kumpul (simulasi)',
+            'category_key' => 'assembly',
+            'region' => 'Kawasan Skenario Tenggara',
+            'address' => 'Alamat skenario, Kawasan Skenario Tenggara',
+            'description' => 'Contoh titik kumpul untuk memperagakan filter wilayah dan rute peta.',
+            'latitude' => -8.65,
+            'longitude' => 115.21,
+            'capacity' => 90,
+            'facilities' => ['Area berkumpul (simulasi)', 'Papan informasi (simulasi)'],
+            'contact' => null,
+        ],
+    ],
+];

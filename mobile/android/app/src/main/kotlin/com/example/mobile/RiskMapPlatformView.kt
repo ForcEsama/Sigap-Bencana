@@ -1,8 +1,11 @@
 package com.example.mobile
 
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import android.util.Base64
 import android.view.View
+import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
@@ -10,18 +13,31 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import org.json.JSONArray
 import org.json.JSONObject
+import io.flutter.plugin.common.BinaryMessenger
+import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugin.common.StandardMessageCodec
 import io.flutter.plugin.platform.PlatformView
 import io.flutter.plugin.platform.PlatformViewFactory
 
-class RiskMapViewFactory : PlatformViewFactory(StandardMessageCodec.INSTANCE) {
+class RiskMapViewFactory(
+    private val messenger: BinaryMessenger,
+) : PlatformViewFactory(StandardMessageCodec.INSTANCE) {
     override fun create(context: Context, viewId: Int, args: Any?): PlatformView {
-        return RiskMapPlatformView(context, args as? Map<*, *>)
+        return RiskMapPlatformView(context, args as? Map<*, *>, messenger, viewId)
     }
 }
 
-class RiskMapPlatformView(context: Context, creationParams: Map<*, *>?) : PlatformView {
+class RiskMapPlatformView(
+    context: Context,
+    creationParams: Map<*, *>?,
+    messenger: BinaryMessenger,
+    viewId: Int,
+) : PlatformView {
     private val context = context
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val methodChannel = MethodChannel(messenger, "sigap/risk-map/$viewId")
+    @Volatile private var mapReadyReported = false
+    @Volatile private var isDisposed = false
     private val riskLayers = (creationParams?.get("risk_layers") as? List<*>)
         .orEmpty()
         .filterIsInstance<Map<*, *>>()
@@ -36,11 +52,17 @@ class RiskMapPlatformView(context: Context, creationParams: Map<*, *>?) : Platfo
         settings.domStorageEnabled = false
         settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
         webChromeClient = WebChromeClient()
+        addJavascriptInterface(MapJavascriptBridge(), "SigapMapBridge")
         webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(
                 view: WebView,
                 request: WebResourceRequest,
             ): Boolean = true
+
+            override fun onPageFinished(view: WebView, url: String) {
+                super.onPageFinished(view, url)
+                mainHandler.postDelayed({ reportMapReady() }, 8000L)
+            }
         }
         loadDataWithBaseURL(
             webViewBaseUrl,
@@ -51,11 +73,62 @@ class RiskMapPlatformView(context: Context, creationParams: Map<*, *>?) : Platfo
         )
     }
 
+    init {
+        methodChannel.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "showMapControls" -> {
+                    webView.evaluateJavascript("document.body.classList.add('controls-ready')", null)
+                    result.success(null)
+                }
+                "requestMapReady" -> result.success(mapReadyReported)
+                else -> result.notImplemented()
+            }
+        }
+    }
+
     override fun getView(): View = webView
 
     override fun dispose() {
+        isDisposed = true
+        mainHandler.removeCallbacksAndMessages(null)
+        methodChannel.setMethodCallHandler(null)
         webView.stopLoading()
+        webView.removeJavascriptInterface("SigapMapBridge")
         webView.destroy()
+    }
+
+    private fun reportMapReady() {
+        if (isDisposed || mapReadyReported) return
+        mapReadyReported = true
+        methodChannel.invokeMethod("mapInitialized", null)
+    }
+
+    private inner class MapJavascriptBridge {
+        @JavascriptInterface
+        fun onMapInitialized() {
+            mainHandler.post { reportMapReady() }
+        }
+
+        @JavascriptInterface
+        fun onFilterVisibilityChanged(isOpen: Boolean) {
+            mainHandler.post {
+                methodChannel.invokeMethod("filterVisibilityChanged", isOpen)
+            }
+        }
+
+        @JavascriptInterface
+        fun onMapModeChanged(mode: String) {
+            mainHandler.post {
+                methodChannel.invokeMethod("mapModeChanged", mode)
+            }
+        }
+
+        @JavascriptInterface
+        fun onInaRISKLoadFailed() {
+            mainHandler.post {
+                methodChannel.invokeMethod("inaRISKLoadFailed", null)
+            }
+        }
     }
 
     private fun buildMapHtml(): String {
@@ -118,6 +191,8 @@ class RiskMapPlatformView(context: Context, creationParams: Map<*, *>?) : Platfo
     .panel { position: absolute; z-index: 1100; left: 12px; right: 12px; padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,.98); box-shadow: 0 2px 10px #0003; color: #222; font: 12px/1.4 Poppins, sans-serif; }
     #filter-toggle { position: absolute; z-index: 1200; top: 132px; right: 20px; display: grid; width: 50px; height: 50px; place-items: center; border: 1px solid #ddd; border-radius: 50%; background: rgba(255,255,255,.98); box-shadow: 0 2px 8px #0003; color: #222; }
     #map-modes { position: absolute; z-index: 1150; top: 76px; left: 16px; right: 82px; display: flex; gap: 6px; }
+    #filter-toggle, #map-modes { visibility: hidden; opacity: 0; }
+    body.controls-ready #filter-toggle, body.controls-ready #map-modes { visibility: visible; opacity: 1; }
     .map-mode { min-width: 0; padding: 9px 12px; border: 1px solid #ddd; border-radius: 9px; background: #fff; color: #333; font: 600 12px Poppins, sans-serif; box-shadow: 0 2px 8px #0002; }
     .map-mode.active { border-color: #d2002f; background: #d2002f; color: #fff; }
     #filter-toggle svg { width: 25px; height: 25px; }
@@ -249,6 +324,7 @@ class RiskMapPlatformView(context: Context, creationParams: Map<*, *>?) : Platfo
     const irbiDataUrl = __IRBI_DATA_URL__;
     let activeLayer = null;
     let activeMetadata = null;
+    let inariskFailureNotified = false;
     let requestVersion = 0;
     let activeMode = 'irbi';
     let activeMapType = 'default';
@@ -284,12 +360,20 @@ class RiskMapPlatformView(context: Context, creationParams: Map<*, *>?) : Platfo
       filterPanel.classList.add('open');
       filterBackdrop.classList.add('open');
       filterToggle.setAttribute('aria-expanded', 'true');
+      if (window.SigapMapBridge) window.SigapMapBridge.onFilterVisibilityChanged(true);
     }
 
     function closeFilterPanel() {
       filterPanel.classList.remove('open');
       filterBackdrop.classList.remove('open');
       filterToggle.setAttribute('aria-expanded', 'false');
+      if (window.SigapMapBridge) window.SigapMapBridge.onFilterVisibilityChanged(false);
+    }
+
+    function reportInaRISKLoadFailure() {
+      if (inariskFailureNotified) return;
+      inariskFailureNotified = true;
+      if (window.SigapMapBridge) window.SigapMapBridge.onInaRISKLoadFailed();
     }
 
     function renderIrbiDetailsList() {
@@ -442,6 +526,7 @@ class RiskMapPlatformView(context: Context, creationParams: Map<*, *>?) : Platfo
       const layer = riskLayers.find(function (item) { return item.key === layerKey; });
       const version = ++requestVersion;
       if (!layer) return;
+      inariskFailureNotified = false;
       if (activeLayer) {
         map.removeLayer(activeLayer);
         activeLayer = null;
@@ -484,6 +569,7 @@ class RiskMapPlatformView(context: Context, creationParams: Map<*, *>?) : Platfo
           if (version !== requestVersion) return;
           status.textContent = 'Layer ' + layer.label + ' gagal dimuat dari BNPB. OpenStreetMap tetap tersedia.';
           status.className = 'error';
+          reportInaRISKLoadFailure();
         });
         activeLayer.addTo(map);
         loadLegend(layer, version);
@@ -493,6 +579,7 @@ class RiskMapPlatformView(context: Context, creationParams: Map<*, *>?) : Platfo
         status.className = 'error';
         legendTitle.textContent = 'Legenda resmi — ' + layer.label;
         legendContent.textContent = layer.legend_fallback;
+        reportInaRISKLoadFailure();
       });
     }
 
@@ -623,6 +710,7 @@ class RiskMapPlatformView(context: Context, creationParams: Map<*, *>?) : Platfo
       const isIrbi = mode === 'irbi';
       document.getElementById('irbi-mode').classList.toggle('active', isIrbi);
       document.getElementById('inarisk-mode').classList.toggle('active', !isIrbi);
+      if (window.SigapMapBridge) window.SigapMapBridge.onMapModeChanged(mode);
       updateFilterSections();
       title.textContent = isIrbi ? 'IRBI Kabupaten/Kota ' + irbiYear : title.textContent;
       if (isIrbi) {
@@ -642,7 +730,11 @@ class RiskMapPlatformView(context: Context, creationParams: Map<*, *>?) : Platfo
         if (irbiLayer && map.hasLayer(irbiLayer)) map.removeLayer(irbiLayer);
         if (inariskView) map.setView(inariskView.center, inariskView.zoom, { animate: false });
         else map.setView([-2, 118], 4, { animate: false });
-        if (riskLayers.length > 0 && !configurationError) selectRiskLayer(filter.value || defaultLayer);
+        if (riskLayers.length > 0 && !configurationError) {
+          selectRiskLayer(filter.value || defaultLayer);
+        } else {
+          reportInaRISKLoadFailure();
+        }
       }
     }
     document.getElementById('irbi-mode').addEventListener('click', function () { selectMapMode('irbi'); });
@@ -676,6 +768,7 @@ class RiskMapPlatformView(context: Context, creationParams: Map<*, *>?) : Platfo
     updateFilterSections();
     title.textContent = 'IRBI Kabupaten/Kota ' + irbiYear;
     updateIrbiLegend();
+    if (window.SigapMapBridge) window.SigapMapBridge.onMapInitialized();
     loadIrbiDistricts();
   </script>
 </body>

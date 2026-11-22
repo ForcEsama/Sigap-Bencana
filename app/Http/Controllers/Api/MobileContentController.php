@@ -11,7 +11,6 @@ use App\Services\BmkgFeltEarthquakeService;
 use App\Services\BmkgNowcastService;
 use App\Services\BnpbWeeklyIncidentService;
 use App\Services\NewsEducationService;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -67,7 +66,9 @@ class MobileContentController extends Controller
 
     public function warnings(): JsonResponse
     {
-        $databaseWarnings = $this->activeWarningsQuery()
+        $databaseWarnings = EarlyWarning::query()
+            ->active()
+            ->with('sourceMetadata')
             ->orderByDesc(EarlyWarningSource::query()
                 ->select('source_published_at')
                 ->whereColumn('early_warning_id', 'early_warnings.id'))
@@ -170,21 +171,6 @@ class MobileContentController extends Controller
             'is_simulation' => (bool) ($article['is_simulation'] ?? false),
             'published_at' => $article['published_at'],
         ];
-    }
-
-    private function activeWarningsQuery(): Builder
-    {
-        return EarlyWarning::query()
-            ->where('status', 'published')
-            ->whereNotNull('source')
-            ->where('expires_at', '>', Carbon::now())
-            ->whereHas('sourceMetadata', function (Builder $query): void {
-                $query->whereNotNull('source_url')->where('source_url', '<>', '');
-            })
-            ->with('sourceMetadata')
-            ->where(function (Builder $query): void {
-                $query->whereNull('starts_at')->orWhere('starts_at', '<=', Carbon::now());
-            });
     }
 
     /** @param array<string, mixed> $feed

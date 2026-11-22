@@ -476,11 +476,11 @@ class _ReportFormPageState extends State<ReportFormPage> {
                         color: Colors.white,
                       ),
                     )
-              : Text(
-                  widget.guestMode
-                      ? 'Masuk untuk mengirim laporan'
-                      : 'Kirim Laporan',
-                ),
+                  : Text(
+                      widget.guestMode
+                          ? 'Masuk untuk mengirim laporan'
+                          : 'Kirim Laporan',
+                    ),
             ),
           ],
         ),

@@ -1,10 +1,6 @@
-
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 
-import 'config/api_config.dart';
+import 'services/auth_service.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -53,67 +49,29 @@ class _RegisterPageState extends State<RegisterPage> {
     setState(() => _isLoading = true);
 
     try {
-      final response = await http
-          .post(
-            Uri.parse(ApiConfig.register),
-            headers: {
-              'Accept': 'application/json',
-              'Content-Type': 'application/json',
-            },
-            body: jsonEncode({
-              'name': _nameController.text.trim(),
-              'email': _emailController.text.trim(),
-              'phone': _phoneController.text.trim(),
-              'password': _passwordController.text,
-              'password_confirmation':
-                  _confirmPasswordController.text,
-            }),
-          )
-          .timeout(const Duration(seconds: 20));
-
-      final dynamic decoded = jsonDecode(response.body);
-      final Map<String, dynamic> data =
-          decoded is Map<String, dynamic> ? decoded : {};
-
-      debugPrint('Register status: ${response.statusCode}');
+      final message = await AuthService.register(
+        name: _nameController.text,
+        email: _emailController.text,
+        phone: _phoneController.text,
+        password: _passwordController.text,
+        passwordConfirmation: _confirmPasswordController.text,
+      );
 
       if (!mounted) return;
 
-      if (response.statusCode == 200 || response.statusCode == 201) {
-        _showMessage(
-          data['message']?.toString() ??
-              'Registrasi berhasil! Silakan masuk.',
-        );
+      _showMessage(message);
+      await Future.delayed(const Duration(milliseconds: 700));
 
-        await Future.delayed(const Duration(milliseconds: 700));
+      if (!mounted) return;
 
-        if (!mounted) return;
-
-        Navigator.pop(context, true);
-      } else {
-        final errors = data['errors'];
-
-        if (errors is Map && errors.isNotEmpty) {
-          final firstError = errors.values.first;
-          final message = firstError is List && firstError.isNotEmpty
-              ? firstError.first.toString()
-              : firstError.toString();
-
-          _showMessage(message);
-        } else {
-          _showMessage(
-            data['message']?.toString() ??
-                'Registrasi gagal. Periksa kembali data kamu.',
-          );
-        }
-      }
-    } catch (e) {
-      debugPrint('Register error: $e');
-
+      Navigator.pop(context, true);
+    } on AuthServiceException catch (error) {
       if (mounted) {
-        _showMessage(
-          'Tidak dapat menghubungi server. Periksa koneksi kamu.',
-        );
+        _showMessage(error.message);
+      }
+    } catch (_) {
+      if (mounted) {
+        _showMessage('Registrasi gagal. Periksa koneksi dan coba lagi.');
       }
     } finally {
       if (mounted) {
@@ -123,12 +81,8 @@ class _RegisterPageState extends State<RegisterPage> {
   }
 
   void _showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: red,
-      ),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message), backgroundColor: red));
   }
 
   Widget _buildInput({
@@ -150,15 +104,8 @@ class _RegisterPageState extends State<RegisterPage> {
         style: const TextStyle(fontSize: 11),
         decoration: InputDecoration(
           hintText: hint,
-          hintStyle: const TextStyle(
-            fontSize: 10,
-            color: Color(0xFF77717A),
-          ),
-          prefixIcon: Icon(
-            icon,
-            size: 16,
-            color: const Color(0xFF5E5861),
-          ),
+          hintStyle: const TextStyle(fontSize: 10, color: Color(0xFF77717A)),
+          prefixIcon: Icon(icon, size: 16, color: const Color(0xFF5E5861)),
           suffixIcon: suffixIcon,
           filled: true,
           fillColor: Colors.white,
@@ -168,15 +115,11 @@ class _RegisterPageState extends State<RegisterPage> {
           ),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(4),
-            borderSide: const BorderSide(
-              color: Color(0xFFD4C7CA),
-            ),
+            borderSide: const BorderSide(color: Color(0xFFD4C7CA)),
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(4),
-            borderSide: const BorderSide(
-              color: Color(0xFFD4C7CA),
-            ),
+            borderSide: const BorderSide(color: Color(0xFFD4C7CA)),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(4),
@@ -208,10 +151,7 @@ class _RegisterPageState extends State<RegisterPage> {
                       alignment: Alignment.centerLeft,
                       child: IconButton(
                         onPressed: () => Navigator.pop(context),
-                        icon: const Icon(
-                          Icons.arrow_back,
-                          size: 19,
-                        ),
+                        icon: const Icon(Icons.arrow_back, size: 19),
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(
                           minWidth: 28,
@@ -235,10 +175,7 @@ class _RegisterPageState extends State<RegisterPage> {
                     const Text(
                       'Buat akun untuk mengakses semua fitur\n'
                       'SIGAP Bencana.',
-                      style: TextStyle(
-                        fontSize: 10,
-                        height: 1.45,
-                      ),
+                      style: TextStyle(fontSize: 10, height: 1.45),
                     ),
 
                     const SizedBox(height: 13),
@@ -252,8 +189,7 @@ class _RegisterPageState extends State<RegisterPage> {
                             hint: 'Nama Lengkap',
                             icon: Icons.person_outline,
                             validator: (value) {
-                              if (value == null ||
-                                  value.trim().isEmpty) {
+                              if (value == null || value.trim().isEmpty) {
                                 return 'Nama lengkap wajib diisi.';
                               }
                               return null;
@@ -271,9 +207,8 @@ class _RegisterPageState extends State<RegisterPage> {
                               if (value == null || value.trim().isEmpty) {
                                 return 'Email wajib diisi.';
                               }
-                              if (!RegExp(
-                                r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
-                              ).hasMatch(value.trim())) {
+                              if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                                  .hasMatch(value.trim())) {
                                 return 'Format email tidak valid.';
                               }
                               return null;
@@ -300,8 +235,7 @@ class _RegisterPageState extends State<RegisterPage> {
                               visualDensity: VisualDensity.compact,
                               onPressed: () {
                                 setState(() {
-                                  _obscurePassword =
-                                      !_obscurePassword;
+                                  _obscurePassword = !_obscurePassword;
                                 });
                               },
                               icon: Icon(
@@ -333,8 +267,7 @@ class _RegisterPageState extends State<RegisterPage> {
                               visualDensity: VisualDensity.compact,
                               onPressed: () {
                                 setState(() {
-                                  _obscureConfirmation =
-                                      !_obscureConfirmation;
+                                  _obscureConfirmation = !_obscureConfirmation;
                                 });
                               },
                               icon: Icon(
@@ -395,9 +328,7 @@ class _RegisterPageState extends State<RegisterPage> {
                                   color: Colors.black,
                                 ),
                                 children: [
-                                  TextSpan(
-                                    text: 'Saya setuju dengan ',
-                                  ),
+                                  TextSpan(text: 'Saya setuju dengan '),
                                   TextSpan(
                                     text: 'Syarat & Ketentuan',
                                     style: TextStyle(
@@ -430,8 +361,7 @@ class _RegisterPageState extends State<RegisterPage> {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: red,
                           foregroundColor: Colors.white,
-                          disabledBackgroundColor:
-                              const Color(0xFFDD8094),
+                          disabledBackgroundColor: const Color(0xFFDD8094),
                           elevation: 0,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(4),

@@ -54,28 +54,31 @@ void main() {
     },
   );
 
-  test('matches province warnings when the GPS address includes a postal code', () {
-    final warning = DisasterWarning(
-      id: 1,
-      title: 'Hujan lebat di Sumatera Barat',
-      disasterType: 'Hujan Lebat dan Petir',
-      description: 'Peringatan resmi BMKG.',
-      severity: 'Moderate',
-      urgency: 'Immediate',
-      affectedArea: 'Sumatera Barat',
-      source: 'BMKG',
-      sourceUrl: 'https://www.bmkg.go.id/alerts/nowcast/id/test_alert.xml',
-      status: 'published',
-      startsAt: DateTime(2026, 10, 26, 1),
-      expiresAt: DateTime(2026, 10, 26, 4),
-    );
+  test(
+    'matches province warnings when the GPS address includes a postal code',
+    () {
+      final warning = DisasterWarning(
+        id: 1,
+        title: 'Hujan lebat di Sumatera Barat',
+        disasterType: 'Hujan Lebat dan Petir',
+        description: 'Peringatan resmi BMKG.',
+        severity: 'Moderate',
+        urgency: 'Immediate',
+        affectedArea: 'Sumatera Barat',
+        source: 'BMKG',
+        sourceUrl: 'https://www.bmkg.go.id/alerts/nowcast/id/test_alert.xml',
+        status: 'published',
+        startsAt: DateTime(2026, 10, 26, 1),
+        expiresAt: DateTime(2026, 10, 26, 4),
+      );
 
-    expect(
-      warning.affectsAdministrativeAddress(
-        'Jl. Kijang III No.3, Air Tawar Barat, Padang Utara, '
-        'Kota Padang, Sumatera Barat 25173, Indonesia',
-      ),
-      isTrue,
-    );
-  });
+      expect(
+        warning.affectsAdministrativeAddress(
+          'Jl. Kijang III No.3, Air Tawar Barat, Padang Utara, '
+          'Kota Padang, Sumatera Barat 25173, Indonesia',
+        ),
+        isTrue,
+      );
+    },
+  );
 }

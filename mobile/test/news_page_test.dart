@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -72,8 +73,8 @@ void main() {
       );
 
       expect(requestedCategories, [null, 'berita', 'edukasi']);
-      expect(all.map((article) => article.id), [20, 6, 5, 4]);
-      expect(education.map((article) => article.id), [6, 5, 4]);
+      expect(all.map((article) => article.id), ['20', '6', '5', '4']);
+      expect(education.map((article) => article.id), ['6', '5', '4']);
       expect(education.first.category, 'Edukasi');
       expect(education.first.source, articles.first['source']);
       expect(latest.first.title, latestArticle['title']);
@@ -83,6 +84,7 @@ void main() {
   testWidgets('education articles are rendered by the news page', (
     tester,
   ) async {
+    FlutterSecureStorage.setMockInitialValues({});
     final client = MockClient((_) async {
       return http.Response(
         jsonEncode({'data': articles}),

@@ -25,12 +25,14 @@ class EvacuationPostResource extends JsonResource
             && $latitude <= 90
             && $longitude >= -180
             && $longitude <= 180;
+        $metadata = $post->relationLoaded('metadata') ? $post->metadata : null;
 
         return [
             'id' => $post->id,
             'record_type' => 'evacuation_post',
             'is_planning_candidate' => false,
             'name' => $post->name,
+            'category' => $post->category,
             'description' => $post->description,
             'address' => $post->address,
             'latitude' => $hasValidCoordinates ? $latitude : null,
@@ -42,6 +44,18 @@ class EvacuationPostResource extends JsonResource
             'contact_person' => $post->contact_person,
             'contact_phone' => $post->contact_phone,
             'status' => $post->status,
+            'distance_km' => $post->getAttribute('distance_km'),
+            'administrative_area' => $metadata === null ? null : [
+                'district_code' => $metadata->district_code,
+                'district_name' => $metadata->district_name,
+                'province_name' => $metadata->province_name,
+            ],
+            'source' => $metadata === null ? null : [
+                'name' => $metadata->source_name,
+                'url' => $metadata->source_url,
+                'document' => $metadata->source_document,
+                'page' => $metadata->source_page,
+            ],
         ];
     }
 }

@@ -39,4 +39,10 @@ return [
         'sync_author_id' => env('NEWS_SYNC_AUTHOR_ID'),
     ],
 
+    'routing' => [
+        'provider' => env('ROUTING_PROVIDER'),
+        'base_url' => env('ROUTING_BASE_URL'),
+        'timeout' => env('ROUTING_TIMEOUT', 8),
+    ],
+
 ];

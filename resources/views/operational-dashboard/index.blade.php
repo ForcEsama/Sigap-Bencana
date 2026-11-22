@@ -21,9 +21,10 @@
 
     <div class="min-w-0 flex-1">
     <main class="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-8">
+        @include('components.operational-user-header')
         <div class="lg:hidden">
             <button type="button" onclick="toggleMenu()" aria-label="Buka menu" class="inline-flex items-center gap-2 rounded-lg border border-rose-200 bg-white px-3 py-2 text-sm font-medium text-gray-800 shadow-sm">
-                <i class="fa-solid fa-bars" aria-hidden="true"></i> Menu
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg> Menu
             </button>
         </div>
         @if (session('success'))

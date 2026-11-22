@@ -1,9 +1,5 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 
-import 'config/api_config.dart';
 import 'services/auth_service.dart';
 
 import 'services/role_home_page.dart';
@@ -47,99 +43,38 @@ class _LoginPageState extends State<LoginPage> {
     setState(() => _isLoading = true);
 
     try {
-      final response = await http
-          .post(
-            Uri.parse(ApiConfig.login),
-            headers: {
-              'Accept': 'application/json',
-              'Content-Type': 'application/json',
-            },
-            body: jsonEncode({
-              'email': _identityController.text.trim(),
-              'password': _passwordController.text,
-            }),
-          )
-          .timeout(const Duration(seconds: 20));
-
-      debugPrint('Login status: ${response.statusCode}');
-
-      dynamic decoded;
-
-      try {
-        decoded = jsonDecode(response.body);
-      } catch (_) {
-        decoded = null;
-      }
-
-      final data = decoded is Map<String, dynamic>
-          ? decoded
-          : <String, dynamic>{};
+      final userData = await AuthService.login(
+        email: _identityController.text.trim(),
+        password: _passwordController.text,
+      );
 
       if (!mounted) return;
 
-      if (response.statusCode == 200) {
-        final token = data['token'];
+      _showMessage('Login berhasil! Selamat datang.');
+      await Future.delayed(const Duration(milliseconds: 700));
 
-        if (token == null || token.toString().isEmpty) {
-          _showMessage(
-            'Login berhasil, tetapi token tidak ditemukan dari server.',
-          );
-          return;
+      if (!mounted) return;
+
+      final role = userData['role']?.toString();
+      final destination = signedInPageForRole(role);
+      if (destination == null) {
+        await AuthService.clearSession();
+        if (mounted) {
+          _showMessage('Role akun tidak dikenali. Hubungi administrator.');
         }
-        final userData = data['user'];
-
-        if (userData is! Map<String, dynamic>) {
-          _showMessage('Data pengguna tidak ditemukan dari server.');
-          return;
-        }
-
-        await AuthService.saveSession(token: token.toString(), user: userData);
-        // Token dan data pengguna sudah disimpan secara aman.
-
-        _showMessage('Login berhasil! Selamat datang.');
-
-        debugPrint('Token autentikasi berhasil diterima.');
-
-        await Future.delayed(const Duration(milliseconds: 700));
-
-        if (!mounted) return;
-
-        final role = userData['role']?.toString();
-        final destination = signedInPageForRole(role);
-        if (destination == null) {
-          await AuthService.clearSession();
-          if (mounted) {
-            _showMessage('Role akun tidak dikenali. Hubungi administrator.');
-          }
-          return;
-        }
-        Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(builder: (_) => destination),
-          (route) => false,
-        );
-      } else {
-        final errors = data['errors'];
-
-        if (errors is Map && errors.isNotEmpty) {
-          final firstError = errors.values.first;
-          final message = firstError is List && firstError.isNotEmpty
-              ? firstError.first.toString()
-              : firstError.toString();
-
-          _showMessage(message);
-        } else {
-          _showMessage(
-            data['message']?.toString() ??
-                'Login gagal. Periksa email dan kata sandi.',
-          );
-        }
+        return;
       }
-    } catch (e, stackTrace) {
-      debugPrint('Login error: $e');
-      debugPrint('Stack trace: $stackTrace');
-
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => destination),
+        (route) => false,
+      );
+    } on AuthServiceException catch (error) {
       if (mounted) {
-        _showMessage('Error: $e');
+        _showMessage(error.message);
+      }
+    } catch (_) {
+      if (mounted) {
+        _showMessage('Login gagal. Periksa koneksi dan coba lagi.');
       }
     } finally {
       if (mounted) {
@@ -237,7 +172,7 @@ class _LoginPageState extends State<LoginPage> {
 
                 _input(
                   controller: _identityController,
-                  hint: 'Email atau Nomor Telepon',
+                  hint: 'Email',
                   icon: Icons.person_outline,
                   keyboardType: TextInputType.emailAddress,
                   validator: (value) {

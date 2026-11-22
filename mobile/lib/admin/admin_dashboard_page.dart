@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../services/auth_service.dart';
+import '../warnings/disaster_warning.dart';
+import '../warnings/warning_service.dart';
+import 'admin_evacuation_page.dart';
+import 'admin_extended_page.dart';
 import 'admin_operations_service.dart';
 
 class AdminDashboardPage extends StatefulWidget {
@@ -17,6 +21,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
   static const Color _red = Color(0xFFD50032);
 
   final AdminOperationsService _service = AdminOperationsService();
+  final WarningService _warningService = WarningService();
   final Map<int, int?> _reportAssignees = {};
   final Map<int, int?> _sosAssignees = {};
 
@@ -24,16 +29,24 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
   String? _error;
   bool _loading = true;
   bool _saving = false;
+  late Future<List<DisasterWarning>> _warningsFuture;
 
   @override
   void initState() {
     super.initState();
+    _warningsFuture = _warningService.fetchActiveWarnings();
     if (widget.offlineMode) {
       _loading = false;
       _error = 'Server sedang offline. Antrean operasional perlu koneksi untuk menampilkan status terbaru.';
     } else {
       _loadQueue();
     }
+  }
+
+  @override
+  void dispose() {
+    _service.close();
+    super.dispose();
   }
 
   Future<void> _loadQueue() async {
@@ -147,6 +160,54 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     await _perform(() => _service.rejectSos(sos.id, notes));
   }
 
+  Future<void> _updateReportHandling(
+    AdminReport report, {
+    required String status,
+  }) async {
+    final isResolved = status == 'resolved';
+    final notes = await _requestNotes(
+      title: isResolved ? 'Catatan penyelesaian laporan' : 'Catatan penanganan',
+      hint: isResolved
+          ? 'Tuliskan hasil penanganan'
+          : 'Tuliskan tindak lanjut yang dimulai',
+    );
+    if (notes == null || !mounted) return;
+    final confirmed =
+        await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: Text(
+              isResolved ? 'Selesaikan laporan?' : 'Mulai penanganan?',
+            ),
+            content: Text(
+              isResolved
+                  ? 'Laporan ${report.title} akan ditandai selesai.'
+                  : 'Laporan ${report.title} akan ditandai sedang ditangani.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('Batal'),
+              ),
+              FilledButton(
+                style: FilledButton.styleFrom(backgroundColor: _red),
+                onPressed: () => Navigator.pop(context, true),
+                child: const Text('Konfirmasi'),
+              ),
+            ],
+          ),
+        ) ??
+        false;
+    if (!confirmed || !mounted) return;
+    await _perform(
+      () => _service.updateReportHandling(
+        report.id,
+        status: status,
+        notes: notes,
+      ),
+    );
+  }
+
   Future<void> _logout() async {
     await AuthService.logout();
     if (mounted) {
@@ -232,6 +293,41 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
               style: const TextStyle(height: 1.4),
             ),
           ),
+          const SizedBox(height: 12),
+          _warningSummary(),
+          const SizedBox(height: 12),
+          _managementShortcut(),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: const Color(0xFFFFD5DC)),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.location_on_outlined, color: _red),
+                const SizedBox(width: 10),
+                const Expanded(
+                  child: Text(
+                    'Status, okupansi, dan riwayat operasional lokasi evakuasi.',
+                    style: TextStyle(fontSize: 12),
+                  ),
+                ),
+                IconButton.filled(
+                  tooltip: 'Buka operasional evakuasi',
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const AdminEvacuationPage(),
+                    ),
+                  ),
+                  style: IconButton.styleFrom(backgroundColor: _red),
+                  icon: const Icon(Icons.arrow_forward),
+                ),
+              ],
+            ),
+          ),
           const SizedBox(height: 18),
           _sectionTitle('Laporan kejadian', queue.reports.length),
           if (queue.reports.isEmpty)
@@ -252,6 +348,85 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
       ),
     );
   }
+
+  Widget _warningSummary() {
+    return FutureBuilder<List<DisasterWarning>>(
+      future: _warningsFuture,
+      builder: (context, snapshot) {
+        final warnings = snapshot.data;
+        final message = snapshot.hasError
+            ? 'Ringkasan peringatan belum dapat dimuat.'
+            : warnings == null
+            ? 'Memuat ringkasan peringatan…'
+            : warnings.isEmpty
+            ? 'Tidak ada peringatan atau catatan kejadian pada respons saat ini.'
+            : '${warnings.length} peringatan dan catatan kejadian tersedia.';
+        return Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: const Color(0xFFFFD5DC)),
+          ),
+          child: Row(
+            children: [
+              const Icon(Icons.warning_amber_rounded, color: _red),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Peringatan dan catatan kejadian',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    Text(message, style: const TextStyle(fontSize: 12)),
+                  ],
+                ),
+              ),
+              if (snapshot.hasError)
+                IconButton(
+                  onPressed: () => setState(() {
+                    _warningsFuture = _warningService.fetchActiveWarnings();
+                  }),
+                  tooltip: 'Coba muat ulang peringatan',
+                  icon: const Icon(Icons.refresh),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _managementShortcut() => Container(
+    padding: const EdgeInsets.all(14),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: const Color(0xFFFFD5DC)),
+    ),
+    child: Row(
+      children: [
+        const Icon(Icons.fact_check_outlined, color: _red),
+        const SizedBox(width: 10),
+        const Expanded(
+          child: Text(
+            'Review kandidat evakuasi dan kelola wilayah peringatan.',
+            style: TextStyle(fontSize: 12),
+          ),
+        ),
+        IconButton.filled(
+          tooltip: 'Buka review kandidat dan wilayah peringatan',
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const AdminExtendedPage()),
+          ),
+          style: IconButton.styleFrom(backgroundColor: _red),
+          icon: const Icon(Icons.arrow_forward),
+        ),
+      ],
+    ),
+  );
 
   Widget _sectionTitle(String title, int count) {
     return Padding(
@@ -284,6 +459,16 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
         Text('${report.disasterType} · ${report.reporter ?? 'Pelapor'}'),
         if (report.address?.isNotEmpty == true)
           Text('Lokasi: ${report.address}'),
+        if (report.latitude != null && report.longitude != null)
+          Text('Koordinat: ${report.latitude}, ${report.longitude}'),
+        if (report.description?.isNotEmpty == true) ...[
+          const SizedBox(height: 5),
+          Text(
+            report.description!,
+            maxLines: 4,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
         const SizedBox(height: 6),
         Text(
           'Verifikasi: ${report.verificationStatus} · Penanganan: ${report.handlingStatus}',
@@ -343,6 +528,33 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
               ),
             ),
           ),
+          if (report.handlingStatus == 'unhandled' ||
+              report.handlingStatus == 'in_progress') ...[
+            const SizedBox(height: 8),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: _saving
+                    ? null
+                    : () => _updateReportHandling(
+                        report,
+                        status: report.handlingStatus == 'unhandled'
+                            ? 'in_progress'
+                            : 'resolved',
+                      ),
+                icon: Icon(
+                  report.handlingStatus == 'unhandled'
+                      ? Icons.play_arrow_rounded
+                      : Icons.task_alt_rounded,
+                ),
+                label: Text(
+                  report.handlingStatus == 'unhandled'
+                      ? 'Mulai penanganan'
+                      : 'Selesaikan laporan',
+                ),
+              ),
+            ),
+          ],
         ],
       ],
     );
@@ -359,6 +571,12 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
         const SizedBox(height: 5),
         Text('${sos.disasterType} · ${sos.requester ?? 'Pemohon'}'),
         if (sos.address?.isNotEmpty == true) Text('Lokasi: ${sos.address}'),
+        if (sos.latitude != null && sos.longitude != null)
+          Text('Koordinat: ${sos.latitude}, ${sos.longitude}'),
+        if (sos.description?.isNotEmpty == true) ...[
+          const SizedBox(height: 5),
+          Text(sos.description!, maxLines: 4, overflow: TextOverflow.ellipsis),
+        ],
         const SizedBox(height: 6),
         Text(
           'Status: ${sos.status} · Petugas: ${sos.assignedOfficer ?? 'Belum ditugaskan'}',

@@ -41,7 +41,8 @@ void main() {
     expect(find.text('Permintaan SOS'), findsOneWidget);
     expect(find.text('SOS-000042'), findsOneWidget);
     expect(find.text('Gempa Bumi'), findsOneWidget);
-    expect(find.text('Laporan belum dapat dimuat.'), findsOneWidget);
+    expect(find.textContaining('Pembaruan laporan gagal:'), findsOneWidget);
+    expect(find.textContaining('Laporan belum dapat dimuat.'), findsOneWidget);
   });
 }
 

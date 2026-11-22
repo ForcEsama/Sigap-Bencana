@@ -1,17 +1,49 @@
-# mobile
+# SIGAP BENCANA Mobile
 
-A new Flutter project.
+Flutter client for the shared Laravel API. Set the API root with the
+`API_BASE_URL` Dart define; the value must include `/api`.
 
-## Getting Started
+## Android emulator (development)
 
-This project is a starting point for a Flutter application.
+The development fallback is `http://10.0.2.2:8000/api`, which uses the Android
+emulator host bridge. It is not the same address as `localhost` inside Android.
+If Laravel uses another port or host, pass the URL explicitly:
 
-A few resources to get you started if this is your first Flutter project:
+```powershell
+cd mobile
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api
+```
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+Debug builds allow cleartext HTTP through
+`android/app/src/debug/AndroidManifest.xml` only.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Physical Android device on a LAN (development)
+
+Use the Windows host's reachable LAN IPv4 address, not `localhost` and not the
+emulator bridge address. The phone and computer must be able to reach each
+other on the same network, and Laravel must listen on an interface the phone
+can reach. Choose the address and port for the current network and run:
+
+```powershell
+cd mobile
+flutter run --dart-define=API_BASE_URL=http://<HOST-LAN-IP>:8000/api
+```
+
+Replace `<HOST-LAN-IP>` with the developer machine's current LAN address. Do
+not commit a machine-specific IP. Local firewall or server binding may also
+need to permit the development connection; the app does not change those
+settings automatically.
+
+## Release build
+
+Release builds require HTTPS. `ApiConfig.validate()` rejects non-HTTPS API URLs
+in release mode; there is no global cleartext exception in the main manifest.
+
+```powershell
+cd mobile
+flutter build apk --release --dart-define=API_BASE_URL=https://<API-HOST>/api
+```
+
+Use the deployed HTTPS Laravel API host. Do not put credentials, tokens, or
+machine-specific secrets in the define. The define contains only the API base
+URL.

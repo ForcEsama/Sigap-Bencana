@@ -2,8 +2,11 @@
 
 use App\Http\Controllers\Web\DisasterAlertController;
 use App\Http\Controllers\Web\DisasterReportController;
+use App\Http\Controllers\Web\EarlyWarningRegionController;
 use App\Http\Controllers\Web\EmergencyContactController;
+use App\Http\Controllers\Web\EvacuationCandidateReviewController;
 use App\Http\Controllers\Web\EvacuationPostController;
+use App\Http\Controllers\Web\EvacuationPostManagementController;
 use App\Http\Controllers\Web\LoginController;
 use App\Http\Controllers\Web\MyDisasterReportsController;
 use App\Http\Controllers\Web\NewsEducationController;
@@ -66,6 +69,40 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard-operasional', [OperationalDashboardController::class, 'index'])
         ->middleware('operational-dashboard')
         ->name('operational.dashboard');
+    Route::get('/dashboard-operasional/peringatan-wilayah', [EarlyWarningRegionController::class, 'index'])
+        ->middleware('admin')
+        ->name('operational.warning-regions.index');
+    Route::middleware('admin')->prefix('/dashboard-operasional/tempat-evakuasi')->name('operational.evacuation-posts.')->group(function (): void {
+        Route::get('/', [EvacuationPostManagementController::class, 'index'])->name('index');
+        Route::get('/buat', [EvacuationPostManagementController::class, 'create'])->name('create');
+        Route::post('/', [EvacuationPostManagementController::class, 'store'])->name('store');
+        Route::get('/{evacuationPost}/edit', [EvacuationPostManagementController::class, 'edit'])->whereNumber('evacuationPost')->name('edit');
+        Route::post('/{evacuationPost}/proposal', [EvacuationPostManagementController::class, 'proposalStore'])->whereNumber('evacuationPost')->name('proposal');
+        Route::patch('/{evacuationPost}/status', [EvacuationPostManagementController::class, 'updateOperationalStatus'])->whereNumber('evacuationPost')->name('status');
+        Route::patch('/{evacuationPost}/occupancy', [EvacuationPostManagementController::class, 'updateOperationalOccupancy'])->whereNumber('evacuationPost')->name('occupancy');
+        Route::get('/{evacuationPost}/history', [EvacuationPostManagementController::class, 'operationalHistory'])->whereNumber('evacuationPost')->name('history');
+        Route::patch('/{evacuationPost}', [EvacuationPostManagementController::class, 'update'])->whereNumber('evacuationPost')->name('update');
+    });
+    Route::middleware('admin')->prefix('/dashboard-operasional/kandidat-evakuasi')->name('operational.evacuation-candidates.')->group(function (): void {
+        Route::get('/', [EvacuationCandidateReviewController::class, 'index'])->name('index');
+        Route::get('/{candidate}', [EvacuationCandidateReviewController::class, 'show'])->whereNumber('candidate')->name('show');
+        Route::post('/{candidate}/verify-coordinates', [EvacuationCandidateReviewController::class, 'verifyCoordinates'])->whereNumber('candidate')->name('verify-coordinates');
+        Route::post('/{candidate}/approve', [EvacuationCandidateReviewController::class, 'approve'])->whereNumber('candidate')->name('approve');
+        Route::post('/{candidate}/decision', [EvacuationCandidateReviewController::class, 'decide'])->whereNumber('candidate')->name('decision');
+        Route::get('/{candidate}/resubmit', [EvacuationPostManagementController::class, 'resubmissionForm'])->whereNumber('candidate')->name('resubmit-form');
+        Route::post('/{candidate}/resubmit', [EvacuationPostManagementController::class, 'resubmit'])->whereNumber('candidate')->name('resubmit');
+        Route::get('/{candidate}/proposal-resubmit', [EvacuationPostManagementController::class, 'proposalResubmissionForm'])->whereNumber('candidate')->name('proposal-resubmit-form');
+        Route::post('/{candidate}/proposal-resubmit', [EvacuationPostManagementController::class, 'proposalResubmit'])->whereNumber('candidate')->name('proposal-resubmit');
+    });
+    Route::post('/dashboard-operasional/peringatan/{earlyWarning}/wilayah', [EarlyWarningRegionController::class, 'store'])
+        ->whereNumber('earlyWarning')
+        ->middleware('admin')
+        ->name('operational.warning-regions.store');
+    Route::delete('/dashboard-operasional/peringatan/{earlyWarning}/wilayah/{districtCode}', [EarlyWarningRegionController::class, 'destroy'])
+        ->whereNumber('earlyWarning')
+        ->where('districtCode', '[A-Za-z0-9._-]+')
+        ->middleware('admin')
+        ->name('operational.warning-regions.destroy');
     Route::patch('/dashboard-operasional/reports/{reportId}/verification', [OperationalDashboardController::class, 'verifyReport'])
         ->whereNumber('reportId')->middleware('admin')->name('operational.reports.verify');
     Route::patch('/dashboard-operasional/reports/{reportId}/assignment', [OperationalDashboardController::class, 'assignReport'])

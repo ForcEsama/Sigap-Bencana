@@ -74,7 +74,9 @@ class _ProfilePageState extends State<ProfilePage> {
         break;
       case AppDestination.sos:
         Navigator.of(context).push(
-          NoTransitionPageRoute<void>(builder: (_) => const SosActivationPage()),
+          NoTransitionPageRoute<void>(
+            builder: (_) => const SosActivationPage(),
+          ),
         );
         break;
       case AppDestination.notifications:
@@ -423,7 +425,7 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFE8EB),
+        color: const Color.fromARGB(255, 255, 255, 255),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(

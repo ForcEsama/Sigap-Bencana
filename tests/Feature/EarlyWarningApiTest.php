@@ -4,7 +4,9 @@ namespace Tests\Feature;
 
 use App\Models\EarlyWarning;
 use App\Models\EarlyWarningSource;
+use App\Services\BmkgFeltEarthquakeService;
 use App\Services\BmkgNowcastService;
+use App\Services\BnpbWeeklyIncidentService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -57,6 +59,12 @@ class EarlyWarningApiTest extends TestCase
         ];
         $this->mock(BmkgNowcastService::class, function ($mock) use ($active, $expired): void {
             $mock->shouldReceive('warnings')->once()->andReturn(['items' => [$active, $expired]]);
+        });
+        $this->mock(BnpbWeeklyIncidentService::class, function ($mock): void {
+            $mock->shouldReceive('incidents')->once()->andReturn(['items' => []]);
+        });
+        $this->mock(BmkgFeltEarthquakeService::class, function ($mock): void {
+            $mock->shouldReceive('incidents')->once()->andReturn(['items' => []]);
         });
 
         $this->getJson('/api/v1/mobile/warnings')

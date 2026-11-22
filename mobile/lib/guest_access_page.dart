@@ -44,8 +44,7 @@ class GuestAccessPage extends StatelessWidget {
           NoTransitionPageRoute<void>(
             builder: (_) => const GuestAccessPage(
               title: 'SOS',
-              description:
-                  'Mode guest dapat mempelajari alur bantuan dan membuka kontak darurat. Login diperlukan untuk mengirim permintaan SOS dan melihat status akun.',
+              description: 'Mode guest dapat mempelajari alur bantuan dan membuka kontak darurat. Login diperlukan untuk mengirim permintaan SOS dan melihat status akun.',
               icon: Icons.sos,
               selectedDestination: AppDestination.sos,
             ),
@@ -57,8 +56,7 @@ class GuestAccessPage extends StatelessWidget {
           NoTransitionPageRoute<void>(
             builder: (_) => const GuestAccessPage(
               title: 'Notifikasi',
-              description:
-                  'Notifikasi aktivitas dan status laporan bersifat pribadi. Login untuk melihat notifikasi akun Anda.',
+              description: 'Notifikasi aktivitas dan status laporan bersifat pribadi. Login untuk melihat notifikasi akun Anda.',
               icon: Icons.notifications_outlined,
               selectedDestination: AppDestination.notifications,
             ),
@@ -70,8 +68,7 @@ class GuestAccessPage extends StatelessWidget {
           NoTransitionPageRoute<void>(
             builder: (_) => const GuestAccessPage(
               title: 'Profil',
-              description:
-                  'Data pribadi, lokasi tersimpan, dan preferensi hanya tersedia setelah login. Sebagai guest, Anda tetap dapat membuka informasi publik di bawah.',
+              description: 'Data pribadi, lokasi tersimpan, dan preferensi hanya tersedia setelah login. Sebagai guest, Anda tetap dapat membuka informasi publik di bawah.',
               icon: Icons.person_outline,
               selectedDestination: AppDestination.profile,
             ),
@@ -89,10 +86,7 @@ class GuestAccessPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _pink,
-      appBar: AppBar(
-        backgroundColor: _pink,
-        title: Text(title),
-      ),
+      appBar: AppBar(backgroundColor: _pink, title: Text(title)),
       body: ListView(
         padding: const EdgeInsets.all(18),
         children: [
@@ -132,9 +126,8 @@ class GuestAccessPage extends StatelessWidget {
                         label: const Text('Masuk untuk fitur akun'),
                       ),
                       TextButton(
-                        onPressed: () => Navigator.of(context).pushNamed(
-                          '/register',
-                        ),
+                        onPressed: () =>
+                            Navigator.of(context).pushNamed('/register'),
                         child: const Text('Belum punya akun? Daftar'),
                       ),
                     ],
@@ -184,9 +177,9 @@ class GuestAccessPage extends StatelessWidget {
             context,
             'Berita & Edukasi',
             Icons.newspaper_outlined,
-            () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const NewsPage()),
-            ),
+            () => Navigator.of(
+              context,
+            ).push(MaterialPageRoute<void>(builder: (_) => const NewsPage())),
           ),
           _publicLink(
             context,

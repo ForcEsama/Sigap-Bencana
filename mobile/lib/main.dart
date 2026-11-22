@@ -15,6 +15,7 @@ import 'profile/emergency_contact_directory_page.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  ApiConfig.validate();
 
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
@@ -36,29 +37,34 @@ Future<void> testApiConnection(BuildContext context) async {
 
   try {
     final response = await http
-        .get(Uri.parse(ApiConfig.user))
+        .get(
+          Uri.parse(ApiConfig.riskLayers),
+          headers: const {'Accept': 'application/json'},
+        )
         .timeout(const Duration(seconds: 10));
-
-    debugPrint('Status API: ${response.statusCode}');
 
     if (!context.mounted) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Status API: ${response.statusCode}'),
-        backgroundColor: response.statusCode == 401
+        content: Text(
+          response.statusCode == 200
+              ? 'Server Laravel berhasil dihubungi.'
+              : 'Server merespons dengan HTTP ${response.statusCode}.',
+        ),
+        backgroundColor: response.statusCode == 200
             ? Colors.green
             : Colors.blueGrey,
       ),
     );
-  } catch (e) {
-    debugPrint('Gagal menghubungi API: $e');
-
+  } catch (_) {
     if (!context.mounted) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Koneksi gagal: $e'),
+        content: const Text(
+          'Server tidak dapat dihubungi. Periksa alamat API dan koneksi jaringan.',
+        ),
         backgroundColor: Colors.red,
         duration: const Duration(seconds: 5),
       ),
@@ -140,6 +146,37 @@ class _SessionGateState extends State<SessionGate> {
 
     if (_status == SessionRestoreStatus.authenticated) {
       return _signedInPage(_savedRole);
+    }
+
+    if (_status == SessionRestoreStatus.accessDenied) {
+      return Scaffold(
+        backgroundColor: const Color(0xFFFFEEF1),
+        body: SafeArea(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.lock_outline, size: 42),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'Akun tidak diizinkan melanjutkan sesi. Silakan masuk kembali atau hubungi administrator.',
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 16),
+                  FilledButton(
+                    onPressed: () =>
+                        Navigator.of(context)
+                            .pushNamedAndRemoveUntil('/login', (_) => false),
+                    child: const Text('Masuk kembali'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
     }
 
     if (_status == SessionRestoreStatus.networkUnavailable &&

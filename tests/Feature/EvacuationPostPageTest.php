@@ -2,6 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\EvacuationPost;
+use App\Models\ExternalDataSource;
+use App\Models\ExternalEvacuationRecord;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -19,16 +22,47 @@ class EvacuationPostPageTest extends TestCase
             ->assertSee('Masuk');
     }
 
-    public function test_authenticated_user_sees_same_planning_candidates_as_website_map(): void
+    public function test_authenticated_user_sees_published_evacuation_location(): void
     {
         $user = User::factory()->create();
+        $post = EvacuationPost::query()->create([
+            'name' => 'TEA A1 - Lahan Kosong di Kelurahan Batipuh Panjang',
+            'address' => 'Kelurahan Batipuh Panjang, Kota Padang',
+            'latitude' => -0.8215,
+            'longitude' => 100.3365,
+            'status' => 'available',
+        ]);
+        $source = ExternalDataSource::query()->create([
+            'name' => 'Dokumen perencanaan TEA Kota Padang (CSV)',
+            'slug' => 'padang-tea-planning-csv',
+            'source_type' => 'csv',
+            'is_active' => true,
+        ]);
+        ExternalEvacuationRecord::query()->create([
+            'external_data_source_id' => $source->id,
+            'evacuation_post_id' => $post->id,
+            'external_record_id' => 'A1',
+            'import_location_code' => 'A1',
+            'record_key' => 'padang-tea:test:A1',
+            'name' => $post->name,
+            'address' => $post->address,
+            'latitude' => $post->latitude,
+            'longitude' => $post->longitude,
+            'verification_status' => 'verified',
+            'normalized_payload' => [
+                'source_files' => [[
+                    'source_document' => 'LAMP 2 - PETA JALUR EVAKUASI & TABEL IDENTIFIKASI KOTA PADANG.pdf',
+                    'source_pages' => '5;14',
+                ]],
+            ],
+        ]);
 
         $this->actingAs($user)
             ->get(route('evacuation-posts.index'))
             ->assertOk()
             ->assertSee('TEA A1 - Lahan Kosong di Kelurahan Batipuh Panjang')
-            ->assertSee('12 lokasi pada draf CSV')
-            ->assertSee('data-focus-planning="A1"', false)
-            ->assertSee('Semua belum diverifikasi dan tidak boleh digunakan sebagai panduan evakuasi.');
+            ->assertSee('data-csv-card="A1"', false)
+            ->assertSee('Tersedia')
+            ->assertSee('Lokasi dipublikasikan');
     }
 }

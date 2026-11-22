@@ -1,12 +1,12 @@
 import 'dart:convert';
 import 'dart:async';
 import 'dart:io';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../profile/location_service.dart';
+import '../risk_map/location_analysis_service.dart';
 import 'evacuation_post.dart';
 import 'evacuation_service.dart';
 
@@ -23,13 +23,18 @@ class _EvacuationPageState extends State<EvacuationPage> {
 
   final EvacuationService _service = EvacuationService();
   final LocationService _locationService = LocationService();
+  final LocationAnalysisService _locationAnalysisService =
+      LocationAnalysisService();
   final TextEditingController _searchController = TextEditingController();
 
   List<EvacuationPost> _posts = const [];
   List<EvacuationPost> _mapPosts = const [];
+  List<EvacuationPost> _nearbyPosts = const [];
   Map<String, String> _thumbnailDataByPath = const {};
   Timer? _searchDebounce;
   CurrentLocation? _currentLocation;
+  LocationAnalysisResult? _locationAnalysis;
+  String? _locationAnalysisError;
   String? _error;
   String _search = '';
   String? _areaFilter;
@@ -37,11 +42,15 @@ class _EvacuationPageState extends State<EvacuationPage> {
   bool _isLoading = true;
   bool _isOffline = false;
   bool _isDetectingLocation = false;
+  bool _nearbyMode = false;
+  double? _nearbyRadiusKm;
+  double _radiusKm = 25;
+  _RouteSummary? _activeRoute;
+  int _routeRevision = 0;
 
   @override
   void initState() {
     super.initState();
-    _restoreLocation();
     _loadPlaces();
   }
 
@@ -49,14 +58,8 @@ class _EvacuationPageState extends State<EvacuationPage> {
   void dispose() {
     _searchDebounce?.cancel();
     _searchController.dispose();
+    _service.close();
     super.dispose();
-  }
-
-  Future<void> _restoreLocation() async {
-    final location = await _locationService.readLastDetectedLocation();
-    if (mounted && location != null) {
-      setState(() => _currentLocation = location);
-    }
   }
 
   Future<void> _loadPlaces() async {
@@ -72,6 +75,9 @@ class _EvacuationPageState extends State<EvacuationPage> {
       setState(() {
         _posts = result.posts;
         _mapPosts = result.posts;
+        _nearbyMode = false;
+        _nearbyPosts = const [];
+        _nearbyRadiusKm = null;
         _thumbnailDataByPath = thumbnailDataByPath;
         _isOffline = result.isOffline;
         _isLoading = false;
@@ -114,28 +120,84 @@ class _EvacuationPageState extends State<EvacuationPage> {
   }
 
   Future<void> _detectLocation() async {
-    setState(() => _isDetectingLocation = true);
+    if (_isDetectingLocation) return;
+    setState(() {
+      _isDetectingLocation = true;
+      _error = null;
+    });
     try {
       final location = await _locationService.getCurrentLocation();
+      LocationAnalysisResult? locationAnalysis;
+      String? locationAnalysisError;
+      try {
+        locationAnalysis = await _locationAnalysisService.analyze(location);
+      } on LocationAnalysisException catch (error) {
+        locationAnalysisError = error.message;
+      }
       if (!mounted) return;
       setState(() {
         _currentLocation = location;
-        _isDetectingLocation = false;
+        _locationAnalysis = locationAnalysis;
+        _locationAnalysisError = locationAnalysisError;
       });
+      await _loadNearby(location);
       try {
         await _locationService.saveLastDetectedLocation(location);
       } on Exception {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                'Lokasi terdeteksi, tetapi belum dapat disimpan untuk penggunaan berikutnya.',
-              ),
-            ),
-          );
-        }
+        // Saving is a convenience for the home page; detection still succeeded.
       }
     } on LocationServiceException catch (error) {
+      if (!mounted) return;
+      setState(() => _isDetectingLocation = false);
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error.message)));
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _isDetectingLocation = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Lokasi belum dapat dianalisis. Coba lagi.'),
+        ),
+      );
+    }
+  }
+
+  Future<void> _loadNearby(CurrentLocation location, {double? radiusKm}) async {
+    final effectiveRadius = radiusKm ?? _radiusKm;
+    setState(() {
+      _isDetectingLocation = true;
+      _error = null;
+    });
+    try {
+      final nearby = await _service.fetchNearby(
+        latitude: location.latitude,
+        longitude: location.longitude,
+        radiusKm: effectiveRadius,
+      );
+      final thumbnailDataByPath = await _loadThumbnailData(nearby.posts);
+      if (!mounted) return;
+      setState(() {
+        _radiusKm = nearby.radiusKm;
+        _nearbyPosts = nearby.posts;
+        _nearbyRadiusKm = nearby.radiusKm;
+        _nearbyMode = true;
+        _mapPosts = nearby.posts;
+        _thumbnailDataByPath = {
+          ..._thumbnailDataByPath,
+          ...thumbnailDataByPath,
+        };
+        _isDetectingLocation = false;
+      });
+      if (nearby.posts.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Tidak ada titik evakuasi dalam radius ${nearby.radiusKm.toStringAsFixed(0)} km.',
+            ),
+          ),
+        );
+      }
+    } on EvacuationServiceException catch (error) {
       if (!mounted) return;
       setState(() => _isDetectingLocation = false);
       ScaffoldMessenger.of(context)
@@ -143,14 +205,24 @@ class _EvacuationPageState extends State<EvacuationPage> {
     }
   }
 
+  Future<void> _changeRadius(double radiusKm) async {
+    if (_radiusKm == radiusKm && _nearbyMode) return;
+    setState(() => _radiusKm = radiusKm);
+    final location = _currentLocation;
+    if (location == null) return;
+    await _loadNearby(location, radiusKm: radiusKm);
+  }
+
   List<EvacuationPost> get _visiblePosts {
-    return _posts
+    return (_nearbyMode ? _nearbyPosts : _posts)
         .where((post) {
           final query = _search.trim().toLowerCase();
           final matchesQuery =
               query.isEmpty ||
               post.name.toLowerCase().contains(query) ||
-              post.address.toLowerCase().contains(query);
+              post.address.toLowerCase().contains(query) ||
+              (post.districtName?.toLowerCase().contains(query) ?? false) ||
+              (post.provinceName?.toLowerCase().contains(query) ?? false);
           final matchesArea =
               _areaFilter == null || post.address == _areaFilter;
           final matchesStatus =
@@ -158,14 +230,7 @@ class _EvacuationPageState extends State<EvacuationPage> {
               post.status.toLowerCase() == _statusFilter;
           return matchesQuery && matchesArea && matchesStatus;
         })
-        .toList(growable: false)
-      ..sort((first, second) {
-        final firstDistance = _distanceFromCurrentLocation(first);
-        final secondDistance = _distanceFromCurrentLocation(second);
-        if (firstDistance == null) return secondDistance == null ? 0 : 1;
-        if (secondDistance == null) return -1;
-        return firstDistance.compareTo(secondDistance);
-      });
+        .toList(growable: false);
   }
 
   List<String> get _areas =>
@@ -185,23 +250,8 @@ class _EvacuationPageState extends State<EvacuationPage> {
         ..sort();
 
   double? _distanceFromCurrentLocation(EvacuationPost post) {
-    final location = _currentLocation;
-    if (location == null || !post.hasValidCoordinates) return null;
-
-    const earthRadiusKm = 6371.0;
-    final latitudeDifference = _radians(post.latitude! - location.latitude);
-    final longitudeDifference = _radians(post.longitude! - location.longitude);
-    final startLatitude = _radians(location.latitude);
-    final endLatitude = _radians(post.latitude!);
-    final haversine =
-        math.pow(math.sin(latitudeDifference / 2), 2) +
-        math.cos(startLatitude) *
-            math.cos(endLatitude) *
-            math.pow(math.sin(longitudeDifference / 2), 2);
-    return earthRadiusKm * 2 * math.asin(math.sqrt(haversine));
+    return post.distanceKm;
   }
-
-  double _radians(double degrees) => degrees * math.pi / 180;
 
   void _applyMapFilters() {
     setState(() => _mapPosts = _visiblePosts);
@@ -335,8 +385,123 @@ class _EvacuationPageState extends State<EvacuationPage> {
       builder: (context) => _EvacuationDetailsSheet(
         post: post,
         distanceKm: _distanceFromCurrentLocation(post),
+        onDirections: () => _openDirections(post),
       ),
     );
+  }
+
+  Future<void> _openDirections(EvacuationPost post) async {
+    final location = _currentLocation;
+    if (!post.hasValidCoordinates ||
+        post.isPlanningCandidate ||
+        post.recordId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Lokasi perencanaan belum diverifikasi dan tidak dapat digunakan sebagai tujuan evakuasi.',
+          ),
+        ),
+      );
+      return;
+    }
+    if (location == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Aktifkan lokasi saya terlebih dahulu untuk menghitung rute.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    _RouteSummary? summary;
+    String? failureMessage;
+    try {
+      final result = await _service.fetchDirections(
+        post.recordId!,
+        latitude: location.latitude,
+        longitude: location.longitude,
+      );
+      if (result['status'] == 'available') {
+        final geometry = _parseRouteGeometry(result['geometry']);
+        if (geometry.length > 1) {
+          summary = _RouteSummary(
+            post: post,
+            distanceKm: _routeNumber(result['distance_km']) ?? 0,
+            durationMinutes: (result['duration_minutes'] as num?)?.toInt() ?? 0,
+            provider: result['provider']?.toString() ?? 'Penyedia rute',
+            geometry: geometry,
+          );
+        } else {
+          failureMessage = 'Geometri rute belum tersedia dari penyedia rute.';
+        }
+      } else {
+        failureMessage =
+            result['message']?.toString() ?? 'Rute jalan belum dapat dimuat.';
+      }
+    } on EvacuationServiceException catch (error) {
+      failureMessage = error.message;
+    }
+
+    if (summary == null) {
+      if (mounted && failureMessage != null) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(failureMessage)));
+      }
+      await _openExternalNavigation(post, location);
+      return;
+    }
+
+    if (!mounted) return;
+    Navigator.of(context).pop();
+    _routeRevision++;
+    setState(() => _activeRoute = summary);
+    _showRouteSheet(summary);
+  }
+
+  void _showRouteSheet(_RouteSummary route) {
+    final location = _currentLocation;
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => _RouteSheet(
+        route: route,
+        onOpenNavigation: location == null
+            ? null
+            : () => _openExternalNavigation(route.post, location),
+        onDismiss: () => Navigator.of(context).pop(),
+        onClear: () {
+          Navigator.of(context).pop();
+          _routeRevision++;
+          setState(() => _activeRoute = null);
+        },
+      ),
+    );
+  }
+
+  Future<void> _openExternalNavigation(
+    EvacuationPost post,
+    CurrentLocation location,
+  ) async {
+    final uri = Uri.https('www.google.com', '/maps/dir/', {
+      'api': '1',
+      'origin': '${location.latitude},${location.longitude}',
+      'destination': '${post.latitude},${post.longitude}',
+    });
+    try {
+      await const MethodChannel('sigap/emergency-contacts')
+          .invokeMethod<void>('openWebsite', {'url': uri.toString()});
+    } on PlatformException {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Aplikasi navigasi eksternal tidak dapat dibuka.'),
+          ),
+        );
+      }
+    }
   }
 
   @override
@@ -351,17 +516,30 @@ class _EvacuationPageState extends State<EvacuationPage> {
             'longitude': post.longitude,
             'is_planning_candidate': post.isPlanningCandidate,
             'location_code': post.locationCode,
-            'image_path': post.imagePath == null
+            'image_data': post.imagePath == null
                 ? null
                 : _thumbnailDataByPath[post.imagePath],
             'recommended_capacity': post.recommendedCapacity,
             'address': post.address,
+            'category': post.category,
+            'capacity': post.capacity,
+            'facilities': post.facilities,
+            'contact_person': post.contactPerson,
+            'contact_phone': post.contactPhone,
+            'status': post.statusLabel,
+            'district_name': post.districtName,
+            'province_name': post.provinceName,
+            'source_name': post.sourceName,
+            'source_url': post.sourceUrl,
+            'source_document': post.sourceDocument,
+            'source_page': post.sourcePage,
           },
         )
         .toList(growable: false);
     final mapKey = ValueKey<String>(
       '${mapPlaces.map((place) => place['id']).join(',')}'
-      '-${_currentLocation?.latitude}-${_currentLocation?.longitude}',
+      '-${_currentLocation?.latitude}-${_currentLocation?.longitude}'
+      '-$_radiusKm-${_currentLocation?.accuracyMeters}-$_routeRevision',
     );
 
     return Scaffold(
@@ -378,6 +556,11 @@ class _EvacuationPageState extends State<EvacuationPage> {
                       'places': mapPlaces,
                       'latitude': _currentLocation?.latitude,
                       'longitude': _currentLocation?.longitude,
+                      'radius_km': _currentLocation == null ? null : _radiusKm,
+                      'accuracy_m': _currentLocation?.accuracyMeters,
+                      'route': _activeRoute?.geometry
+                          .map((point) => [point[0], point[1]])
+                          .toList(),
                     },
                     creationParamsCodec: const StandardMessageCodec(),
                   )
@@ -407,6 +590,7 @@ class _EvacuationPageState extends State<EvacuationPage> {
                     ],
                   ),
                 ),
+                _buildLocationControls(),
                 if (_isOffline)
                   Container(
                     margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
@@ -486,7 +670,9 @@ class _EvacuationPageState extends State<EvacuationPage> {
                         ),
                         if (!_isLoading && _error == null)
                           Text(
-                            '${_visiblePosts.length} lokasi',
+                            _nearbyMode
+                                ? '${_visiblePosts.length} lokasi · radius ${_nearbyRadiusKm?.toStringAsFixed(0) ?? '25'} km'
+                                : '${_visiblePosts.length} lokasi',
                             style: const TextStyle(
                               fontSize: 12,
                               color: Colors.black54,
@@ -524,11 +710,99 @@ class _EvacuationPageState extends State<EvacuationPage> {
                         ],
                       ),
                     ),
+                  if (_currentLocation != null) _buildLocationAnalysisSummary(),
                   Expanded(child: _buildList(scrollController)),
                 ],
               ),
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLocationAnalysisSummary() {
+    final analysis = _locationAnalysis;
+    final area = [
+      analysis?.district,
+      analysis?.province,
+    ].whereType<String>().join(', ');
+    final irbiText = analysis?.score == null
+        ? analysis?.irbiStatus == 'unavailable'
+              ? 'Indeks IRBI belum dapat ditampilkan dari data yang tersedia.'
+              : 'Data IRBI belum tersedia untuk wilayah ini.'
+        : 'IRBI ${analysis!.year ?? ''}: ${analysis.score!.toStringAsFixed(2)}'
+              '${analysis.riskClass == null ? '' : ' (${analysis.riskClass})'}';
+    final areaNote = analysis?.administrativeStatus == 'not_found'
+        ? 'Wilayah tidak ditemukan pada batas yang tersedia; ini bukan pernyataan bahwa lokasi aman.'
+        : null;
+    final warningText = switch (analysis?.warningStatus) {
+      'available' =>
+        analysis!.warnings.isEmpty
+            ? 'Tidak ada peringatan terstruktur yang cocok.'
+            : '${analysis.warnings.length} peringatan cocok dengan wilayah ini.',
+      'unavailable' => 'Informasi peringatan belum dapat diperiksa.',
+      _ => 'Status peringatan belum tersedia.',
+    };
+
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            area.isNotEmpty ? area : 'Wilayah administratif belum ditemukan',
+            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+          ),
+          if (areaNote != null)
+            Text(areaNote, style: const TextStyle(fontSize: 10)),
+          if (_currentLocation != null)
+            Text(
+              'Lokasi ${_currentLocation!.latitude.toStringAsFixed(5)}, '
+              '${_currentLocation!.longitude.toStringAsFixed(5)} · akurasi ±'
+              '${_currentLocation!.accuracyMeters.toStringAsFixed(0)} m',
+              style: const TextStyle(fontSize: 10, color: Colors.black54),
+            ),
+          const SizedBox(height: 3),
+          Text(irbiText, style: const TextStyle(fontSize: 11)),
+          if (analysis?.score != null)
+            const Text(
+              'Indeks tingkat kabupaten/kota; bukan risiko pasti pada titik GPS.',
+              style: TextStyle(fontSize: 10, color: Colors.black54),
+            ),
+          Text(warningText, style: const TextStyle(fontSize: 11)),
+          if (_nearbyMode)
+            const Text(
+              'Diurutkan dari yang terdekat · jarak garis lurus, bukan jarak tempuh.',
+              style: TextStyle(fontSize: 10, color: Colors.black54),
+            ),
+          if (analysis?.warningStatus == 'available')
+            for (final warning in analysis!.warnings.take(3))
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Text(
+                  '• ${warning.title}${warning.source == null ? '' : ' · ${warning.source}'}',
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 10),
+                ),
+              ),
+          if (_locationAnalysisError != null)
+            Text(
+              'Analisis lokasi: $_locationAnalysisError',
+              style: const TextStyle(fontSize: 10, color: Colors.black54),
+            ),
+          if (_nearbyMode && _nearbyPosts.isEmpty)
+            Text(
+              'Tidak ada titik evakuasi dalam radius ${_nearbyRadiusKm?.toStringAsFixed(0) ?? '25'} km.',
+              style: const TextStyle(fontSize: 11, color: Colors.black54),
+            ),
         ],
       ),
     );
@@ -558,6 +832,115 @@ class _EvacuationPageState extends State<EvacuationPage> {
               child: CircularProgressIndicator(strokeWidth: 2, color: _red),
             ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildLocationControls() {
+    final location = _currentLocation;
+    return SizedBox(
+      height: 46,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+        child: Row(
+          children: [
+            Material(
+              color: _red,
+              borderRadius: BorderRadius.circular(20),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(20),
+                onTap: _isDetectingLocation ? null : _detectLocation,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 7,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (_isDetectingLocation)
+                        const SizedBox(
+                          width: 13,
+                          height: 13,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      else
+                        const Icon(
+                          Icons.my_location_rounded,
+                          size: 15,
+                          color: Colors.white,
+                        ),
+                      const SizedBox(width: 6),
+                      Text(
+                        _isDetectingLocation
+                            ? 'Mencari lokasi…'
+                            : location == null
+                            ? 'Gunakan lokasi saya'
+                            : 'Perbarui lokasi saya',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            if (_activeRoute != null) ...[
+              const SizedBox(width: 8),
+              ActionChip(
+                avatar: const Icon(
+                  Icons.route_rounded,
+                  size: 14,
+                  color: Color(0xFFD50032),
+                ),
+                label: const Text('Rute aktif', style: TextStyle(fontSize: 11)),
+                visualDensity: VisualDensity.compact,
+                backgroundColor: Colors.white.withValues(alpha: 0.95),
+                side: const BorderSide(color: Color(0xFFD50032)),
+                onPressed: () => _showRouteSheet(_activeRoute!),
+              ),
+            ],
+            if (location != null) ...[
+              const SizedBox(width: 8),
+              for (final radius in const [5, 10, 25, 50])
+                Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: ChoiceChip(
+                    label: Text('$radius km'),
+                    selected: _radiusKm.round() == radius,
+                    showCheckmark: false,
+                    visualDensity: VisualDensity.compact,
+                    labelStyle: TextStyle(
+                      fontSize: 11,
+                      color: _radiusKm.round() == radius
+                          ? _red
+                          : Colors.black87,
+                      fontWeight: _radiusKm.round() == radius
+                          ? FontWeight.w600
+                          : FontWeight.normal,
+                    ),
+                    selectedColor: Colors.white,
+                    backgroundColor: Colors.white.withValues(alpha: 0.9),
+                    side: BorderSide(
+                      color: _radiusKm.round() == radius
+                          ? _red
+                          : Colors.transparent,
+                    ),
+                    onSelected: _isDetectingLocation
+                        ? null
+                        : (_) => _changeRadius(radius.toDouble()),
+                  ),
+                ),
+            ],
+          ],
+        ),
       ),
     );
   }
@@ -676,16 +1059,29 @@ class _EvacuationPageState extends State<EvacuationPage> {
     }
     final visiblePosts = _visiblePosts;
     if (visiblePosts.isEmpty) {
+      final canExpandRadius = _nearbyMode && _radiusKm < 50;
       return ListView(
         controller: scrollController,
-        children: const [
-          SizedBox(height: 28),
-          Icon(Icons.search_off_rounded, size: 38, color: Colors.black38),
-          SizedBox(height: 8),
+        children: [
+          const SizedBox(height: 28),
+          const Icon(Icons.search_off_rounded, size: 38, color: Colors.black38),
+          const SizedBox(height: 8),
           Text(
-            'Tidak ada lokasi yang cocok dengan pencarian.',
+            _nearbyMode
+                ? 'Tidak ada titik evakuasi dalam radius ${_nearbyRadiusKm?.toStringAsFixed(0) ?? '25'} km.'
+                : 'Tidak ada lokasi yang cocok dengan pencarian.',
             textAlign: TextAlign.center,
           ),
+          if (canExpandRadius)
+            Center(
+              child: TextButton.icon(
+                onPressed: _isDetectingLocation
+                    ? null
+                    : () => _changeRadius(50),
+                icon: const Icon(Icons.zoom_out_map_rounded),
+                label: const Text('Perluas radius ke 50 km'),
+              ),
+            ),
         ],
       );
     }
@@ -793,11 +1189,33 @@ class _EvacuationPostCard extends StatelessWidget {
                           ),
                         ),
                         if (distanceKm != null)
-                          Text(
-                            '${post.isPlanningCandidate ? '~' : ''}${distanceKm!.toStringAsFixed(1)} km',
-                            style: const TextStyle(
-                              color: Colors.black54,
-                              fontSize: 11,
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFFFEEF1),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(
+                                  Icons.near_me_rounded,
+                                  size: 10,
+                                  color: Color(0xFFD50032),
+                                ),
+                                const SizedBox(width: 3),
+                                Text(
+                                  '${distanceKm!.toStringAsFixed(1)} km',
+                                  style: const TextStyle(
+                                    color: Color(0xFFD50032),
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                       ],
@@ -812,6 +1230,16 @@ class _EvacuationPostCard extends StatelessWidget {
                         fontSize: 13,
                       ),
                     ),
+                    if (post.category != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        post.category!,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: Colors.black54,
+                        ),
+                      ),
+                    ],
                     if (post.address.isNotEmpty) ...[
                       const SizedBox(height: 2),
                       Text(
@@ -820,6 +1248,22 @@ class _EvacuationPostCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 11,
+                          color: Colors.black54,
+                        ),
+                      ),
+                    ],
+                    if (post.districtName != null ||
+                        post.provinceName != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        [
+                          post.districtName,
+                          post.provinceName,
+                        ].whereType<String>().join(', '),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 10,
                           color: Colors.black54,
                         ),
                       ),
@@ -838,6 +1282,18 @@ class _EvacuationPostCard extends StatelessWidget {
                     ],
                     const SizedBox(height: 5),
                     _StatusBadge(status: post.statusLabel),
+                    if (post.sourceName != null) ...[
+                      const SizedBox(height: 3),
+                      Text(
+                        'Sumber: ${post.sourceName}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 10,
+                          color: Colors.black54,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -874,10 +1330,15 @@ class _StatusBadge extends StatelessWidget {
 }
 
 class _EvacuationDetailsSheet extends StatelessWidget {
-  const _EvacuationDetailsSheet({required this.post, required this.distanceKm});
+  const _EvacuationDetailsSheet({
+    required this.post,
+    required this.distanceKm,
+    required this.onDirections,
+  });
 
   final EvacuationPost post;
   final double? distanceKm;
+  final VoidCallback onDirections;
 
   String _formatCapacity(int value) {
     return value.toString().replaceAllMapped(
@@ -933,13 +1394,24 @@ class _EvacuationDetailsSheet extends StatelessWidget {
               ),
             ],
             const SizedBox(height: 6),
-            Text(post.address, style: const TextStyle(color: Colors.black54)),
+            if (post.address.isNotEmpty)
+              Text(post.address, style: const TextStyle(color: Colors.black54)),
+            if (post.districtName != null || post.provinceName != null) ...[
+              const SizedBox(height: 4),
+              Text(
+                [
+                  post.districtName,
+                  post.provinceName,
+                ].whereType<String>().join(', '),
+                style: const TextStyle(color: Colors.black54),
+              ),
+            ],
             if (distanceKm != null) ...[
               const SizedBox(height: 5),
               Text(
                 post.isPlanningCandidate
-                    ? 'Perkiraan jarak garis lurus: ~${distanceKm!.toStringAsFixed(1)} km dari titik kandidat yang belum diverifikasi'
-                    : 'Jarak garis lurus sekitar ${distanceKm!.toStringAsFixed(1)} km',
+                    ? 'Perkiraan jarak dari koordinat awal: ~${distanceKm!.toStringAsFixed(1)} km; lokasi belum diverifikasi'
+                    : 'Jarak garis lurus sekitar ${distanceKm!.toStringAsFixed(1)} km; bukan jarak perjalanan',
                 style: const TextStyle(color: Colors.black54),
               ),
             ],
@@ -972,7 +1444,11 @@ class _EvacuationDetailsSheet extends StatelessWidget {
                 style: TextStyle(fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 4),
-              Text('${occupancy ?? 0} dari $capacity orang tercatat'),
+              Text(
+                occupancy == null
+                    ? 'Kapasitas tercatat: ${_formatCapacity(capacity)} orang'
+                    : '${_formatCapacity(occupancy)} dari ${_formatCapacity(capacity)} orang tercatat',
+              ),
             ],
             if (post.facilities != null) ...[
               const SizedBox(height: 15),
@@ -983,19 +1459,21 @@ class _EvacuationDetailsSheet extends StatelessWidget {
               const SizedBox(height: 4),
               Text(post.facilities!),
             ],
-            if (post.sourceDocument != null) ...[
+            if (post.sourceName != null || post.sourceDocument != null) ...[
               const SizedBox(height: 15),
               const Text(
                 'Sumber',
                 style: TextStyle(fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 4),
-              Text(post.sourceDocument!),
+              if (post.sourceName != null) Text(post.sourceName!),
+              if (post.sourceDocument != null) Text(post.sourceDocument!),
               if (post.sourcePage != null) Text('Halaman ${post.sourcePage}'),
-              const SizedBox(height: 4),
-              const Text(
-                'Foto kawasan hanya sebagai referensi visual; bukan bukti operasional lokasi.',
-              ),
+              if (post.sourceUrl != null)
+                SelectableText(
+                  post.sourceUrl!,
+                  style: const TextStyle(fontSize: 11, color: Colors.black54),
+                ),
             ],
             if (post.manualReviewNote != null) ...[
               const SizedBox(height: 12),
@@ -1018,7 +1496,205 @@ class _EvacuationDetailsSheet extends StatelessWidget {
                 ].whereType<String>().join(' · '),
               ),
             ],
+            if (!post.isPlanningCandidate && post.hasValidCoordinates) ...[
+              const SizedBox(height: 18),
+              FilledButton.icon(
+                onPressed: onDirections,
+                icon: const Icon(Icons.directions_rounded),
+                label: const Text('Lihat rute / navigasi'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFFD50032),
+                ),
+              ),
+            ],
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _RouteSummary {
+  const _RouteSummary({
+    required this.post,
+    required this.distanceKm,
+    required this.durationMinutes,
+    required this.provider,
+    required this.geometry,
+  });
+
+  final EvacuationPost post;
+  final double distanceKm;
+  final int durationMinutes;
+  final String provider;
+  final List<List<double>> geometry;
+}
+
+double? _routeNumber(Object? value) =>
+    value is num ? value.toDouble() : double.tryParse(value?.toString() ?? '');
+
+List<List<double>> _parseRouteGeometry(Object? value) {
+  if (value is! List) return const <List<double>>[];
+
+  final points = <List<double>>[];
+  for (final item in value) {
+    if (item is! List || item.length < 2) continue;
+    final latitude = _routeNumber(item[0]);
+    final longitude = _routeNumber(item[1]);
+    if (latitude == null || longitude == null) continue;
+    points.add(<double>[latitude, longitude]);
+  }
+  return List<List<double>>.unmodifiable(points);
+}
+
+String _formatRouteDistance(double kilometers) =>
+    kilometers.toStringAsFixed(1).replaceAll('.', ',');
+
+class _RouteSheet extends StatelessWidget {
+  const _RouteSheet({
+    required this.route,
+    required this.onOpenNavigation,
+    required this.onDismiss,
+    required this.onClear,
+  });
+
+  final _RouteSummary route;
+  final VoidCallback? onOpenNavigation;
+  final VoidCallback onDismiss;
+  final VoidCallback onClear;
+
+  Widget _figure(String label, String value) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFBF7F7),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              style: const TextStyle(fontSize: 11, color: Color(0xFF6B6565)),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              value,
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w500,
+                fontFeatures: [FontFeature.tabularFigures()],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 36,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFD8D3D3),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  const Icon(
+                    Icons.route_rounded,
+                    size: 18,
+                    color: Color(0xFFD50032),
+                  ),
+                  const SizedBox(width: 8),
+                  const Expanded(
+                    child: Text(
+                      'Rute jalan',
+                      style: TextStyle(fontSize: 12, color: Color(0xFF6B6565)),
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: onClear,
+                    tooltip: 'Hapus rute dari peta',
+                    visualDensity: VisualDensity.compact,
+                    icon: const Icon(Icons.close_rounded, size: 18),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(
+                route.post.name,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  _figure(
+                    'Jarak tempuh',
+                    '${_formatRouteDistance(route.distanceKm)} km',
+                  ),
+                  const SizedBox(width: 16),
+                  _figure('Estimasi', '${route.durationMinutes} menit'),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'Dihitung oleh ${route.provider}. Garis merah pada peta menunjukkan rute jalan, bukan jarak garis lurus.',
+                style: const TextStyle(
+                  fontSize: 11,
+                  color: Color(0xFF6B6565),
+                  height: 1.4,
+                ),
+              ),
+              const SizedBox(height: 20),
+              if (onOpenNavigation != null)
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: onOpenNavigation,
+                    icon: const Icon(Icons.navigation_rounded, size: 18),
+                    label: const Text('Buka navigasi'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: const Color(0xFFD50032),
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                    ),
+                  ),
+                ),
+              Center(
+                child: TextButton(
+                  onPressed: onDismiss,
+                  child: const Text(
+                    'Lihat peta',
+                    style: TextStyle(fontSize: 12),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

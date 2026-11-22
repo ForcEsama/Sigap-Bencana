@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'admin/admin_dashboard_page.dart';
 import 'evacuation/evacuation_page.dart';
+import 'evacuation/evacuation_post.dart';
+import 'evacuation/evacuation_service.dart';
 import 'field/field_dashboard_page.dart';
 import 'guest_access_page.dart';
 import 'news/news_article.dart';
@@ -48,13 +50,18 @@ class _HomePageState extends State<HomePage> {
   bool _isDetectingLocation = false;
   final NewsService _newsService = NewsService();
   final WarningService _warningService = WarningService();
+  final EvacuationService _evacuationService = EvacuationService();
   List<NewsArticle> _latestArticles = [];
   List<DisasterWarning> _activeWarnings = [];
+  List<EvacuationPost> _nearbyEvacuationPosts = const [];
   Object? _newsError;
   Object? _warningError;
+  String? _nearbyEvacuationError;
+  double _nearbyEvacuationRadiusKm = 25;
   bool _isLoadingNews = true;
   bool _newsFromCache = false;
   bool _isLoadingWarnings = true;
+  bool _isLoadingNearbyEvacuation = false;
 
   @override
   void initState() {
@@ -62,6 +69,12 @@ class _HomePageState extends State<HomePage> {
     _loadUser();
     _restoreLastDetectedLocation();
     _loadHomeContent();
+  }
+
+  @override
+  void dispose() {
+    _evacuationService.close();
+    super.dispose();
   }
 
   Future<void> _loadHomeContent() async {
@@ -92,6 +105,7 @@ class _HomePageState extends State<HomePage> {
     if (!mounted || _currentLocation != null || location == null) return;
 
     setState(() => _currentLocation = location);
+    await _loadNearbyEvacuation();
   }
 
   Future<void> _loadUser() async {
@@ -295,6 +309,7 @@ class _HomePageState extends State<HomePage> {
         _currentLocation = location;
         _isDetectingLocation = false;
       });
+      await _loadNearbyEvacuation();
       try {
         await LocationService().saveLastDetectedLocation(location);
       } on Exception {
@@ -314,6 +329,206 @@ class _HomePageState extends State<HomePage> {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(error.message)));
     }
+  }
+
+  Future<void> _loadNearbyEvacuation({double radiusKm = 25}) async {
+    final location = _currentLocation;
+    if (location == null) return;
+    setState(() {
+      _isLoadingNearbyEvacuation = true;
+      _nearbyEvacuationError = null;
+      _nearbyEvacuationRadiusKm = radiusKm;
+    });
+    try {
+      final result = await _evacuationService.fetchNearby(
+        latitude: location.latitude,
+        longitude: location.longitude,
+        radiusKm: radiusKm,
+      );
+      if (!mounted) return;
+      setState(() {
+        _nearbyEvacuationPosts = result.posts;
+        _nearbyEvacuationRadiusKm = result.radiusKm;
+        _isLoadingNearbyEvacuation = false;
+      });
+    } on EvacuationServiceException catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _nearbyEvacuationError = error.message;
+        _isLoadingNearbyEvacuation = false;
+      });
+    }
+  }
+
+  void _openEvacuation() {
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const EvacuationPage()));
+  }
+
+  Widget _nearbyEvacuationCard() {
+    final posts = _nearbyEvacuationPosts;
+    final radiusLabel = _nearbyEvacuationRadiusKm.toStringAsFixed(0);
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: const Color(0xFFFFD0D8)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.near_me_rounded, size: 16, color: red),
+              const SizedBox(width: 6),
+              const Expanded(
+                child: Text(
+                  'Di sekitar Anda',
+                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                ),
+              ),
+              Text(
+                'Radius $radiusLabel km',
+                style: const TextStyle(fontSize: 10, color: Colors.black54),
+              ),
+              IconButton(
+                onPressed: _isLoadingNearbyEvacuation
+                    ? null
+                    : () => _loadNearbyEvacuation(
+                        radiusKm: _nearbyEvacuationRadiusKm,
+                      ),
+                tooltip: 'Muat ulang tempat evakuasi terdekat',
+                visualDensity: VisualDensity.compact,
+                icon: const Icon(Icons.refresh_rounded, size: 17),
+              ),
+            ],
+          ),
+          const Text(
+            'Lokasi evakuasi terdekat dari lokasi terakhir. Kandidat perencanaan ditandai belum diverifikasi; jarak garis lurus, bukan jarak tempuh.',
+            style: TextStyle(fontSize: 10, color: Colors.black54, height: 1.3),
+          ),
+          if (_isLoadingNearbyEvacuation && posts.isEmpty)
+            const Padding(
+              padding: EdgeInsets.only(top: 8),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 13,
+                    height: 13,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: red,
+                    ),
+                  ),
+                  SizedBox(width: 7),
+                  Text(
+                    'Mencari tempat evakuasi terdekat…',
+                    style: TextStyle(fontSize: 11),
+                  ),
+                ],
+              ),
+            )
+          else if (_nearbyEvacuationError != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      _nearbyEvacuationError!,
+                      style: const TextStyle(
+                        fontSize: 10,
+                        color: Colors.black54,
+                      ),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => _loadNearbyEvacuation(
+                      radiusKm: _nearbyEvacuationRadiusKm,
+                    ),
+                    child: const Text(
+                      'Coba lagi',
+                      style: TextStyle(fontSize: 10),
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else if (posts.isEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Belum ada titik evakuasi dalam radius $radiusLabel km.',
+                      style: const TextStyle(
+                        fontSize: 10,
+                        color: Colors.black54,
+                      ),
+                    ),
+                  ),
+                  if (_nearbyEvacuationRadiusKm < 50)
+                    TextButton(
+                      onPressed: _isLoadingNearbyEvacuation
+                          ? null
+                          : () => _loadNearbyEvacuation(radiusKm: 50),
+                      child: const Text(
+                        '50 km',
+                        style: TextStyle(fontSize: 10),
+                      ),
+                    ),
+                ],
+              ),
+            )
+          else ...[
+            const SizedBox(height: 6),
+            for (final post in posts.take(3))
+              Padding(
+                padding: const EdgeInsets.only(top: 5),
+                child: Row(
+                  children: [
+                    const Icon(Icons.place_outlined, size: 14, color: red),
+                    const SizedBox(width: 5),
+                    Expanded(
+                      child: Text(
+                        post.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                    if (post.distanceKm != null)
+                      Text(
+                        '${post.distanceKm!.toStringAsFixed(1)} km',
+                        style: const TextStyle(
+                          fontSize: 10,
+                          color: red,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: _openEvacuation,
+                child: const Text(
+                  'Lihat semua',
+                  style: TextStyle(fontSize: 10),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
   }
 
   Widget _currentLocationButton() {
@@ -841,6 +1056,11 @@ class _HomePageState extends State<HomePage> {
 
                       _warningBanner(),
 
+                      if (_currentLocation != null) ...[
+                        const SizedBox(height: 12),
+                        _nearbyEvacuationCard(),
+                      ],
+
                       const SizedBox(height: 12),
 
                       const Text(
@@ -902,13 +1122,7 @@ class _HomePageState extends State<HomePage> {
                             Icons.campaign,
                             const Color(0xFFF6C6F8),
                             const Color(0xFFC000D4),
-                            onTap: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) => const EvacuationPage(),
-                                ),
-                              );
-                            },
+                            onTap: _openEvacuation,
                           ),
                           if (widget.guestMode)
                             _serviceCard(

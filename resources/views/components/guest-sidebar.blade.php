@@ -7,6 +7,7 @@
     </div>
     <nav class="flex flex-col gap-1 text-[15px]" aria-label="Navigasi informasi publik">
         <a @class(['nav-item', 'active' => $active === 'home']) href="{{ route('landing') }}"><i class="fa-solid fa-house w-5 text-center"></i>Beranda</a>
+        @include('components.operational-dashboard-link')
         <a @class(['nav-item', 'active' => $active === 'warnings']) href="{{ route('disaster-alerts.index') }}"><i class="fa-solid fa-triangle-exclamation w-5 text-center"></i>Peringatan Bencana</a>
         <a @class(['nav-item', 'active' => $active === 'risk-map']) href="{{ route('risk-map.index') }}"><i class="fa-solid fa-map-location-dot w-5 text-center"></i>Peta Risiko</a>
         <a @class(['nav-item', 'active' => $active === 'evacuation']) href="{{ route('evacuation-posts.index') }}"><i class="fa-solid fa-tent w-5 text-center"></i>Tempat Evakuasi</a>

@@ -97,6 +97,7 @@ class LocationService {
     } on PlatformException catch (error) {
       throw LocationServiceException(
         error.message ?? 'Lokasi saat ini tidak dapat diambil.',
+        code: error.code,
       );
     } on MissingPluginException {
       throw const LocationServiceException(
@@ -107,7 +108,8 @@ class LocationService {
 }
 
 class LocationServiceException implements Exception {
-  const LocationServiceException(this.message);
+  const LocationServiceException(this.message, {this.code});
 
   final String message;
+  final String? code;
 }

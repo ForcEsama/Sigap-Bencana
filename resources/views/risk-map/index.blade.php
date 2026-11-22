@@ -27,6 +27,7 @@
         .nav-item.active { color: #c9002c; background: #ffb8bd; }
         #risk-map { min-height: 420px; height: min(70vh, 760px); }
         #irbi-district-map { min-height: 420px; height: min(70vh, 760px); }
+        .risk-map-user-dot { width: 18px; height: 18px; border-radius: 50%; background: #1686e8; border: 3px solid #fff; box-shadow: 0 0 0 7px rgba(22, 134, 232, 0.2), 0 1px 4px rgba(0, 0, 0, 0.35); }
         .leaflet-control-layers { max-width: min(250px, calc(100vw - 56px)); }
         @media (max-width: 1023px) {
             #sidebar { display: none; }
@@ -96,6 +97,21 @@
                 Layer Risiko InaRISK
             </button>
         </div>
+
+        <section class="mb-5 rounded-lg border border-rose-100 bg-white p-4 shadow-sm sm:p-5" aria-labelledby="location-analysis-title">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 id="location-analysis-title" class="font-semibold">Analisis lokasi saya</h2>
+                    <p class="mt-1 text-sm text-gray-600">Gunakan lokasi saat ini untuk mencari wilayah administratif dan indeks IRBI kabupaten/kota.</p>
+                </div>
+                <button id="location-analysis-button" type="button" class="inline-flex items-center gap-2 rounded-lg bg-sigap px-4 py-2.5 text-sm font-medium text-white hover:bg-red-800 focus:outline-none focus:ring-2 focus:ring-rose-300 disabled:cursor-wait disabled:opacity-70">
+                    <i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i>
+                    <span>Gunakan lokasi saya</span>
+                </button>
+            </div>
+            <p id="location-analysis-status" class="mt-3 text-sm text-gray-600" role="status" aria-live="polite">Lokasi hanya digunakan setelah tombol ditekan dan tidak disimpan.</p>
+            <div id="location-analysis-result" class="mt-3 hidden rounded-lg border border-gray-100 bg-[#fffafa] p-4 text-sm" aria-live="polite"></div>
+        </section>
 
         <div class="flex min-w-0 flex-col">
         <section id="province-irbi-panel" class="min-w-0 w-full max-w-full rounded-lg bg-white p-4 shadow-sm sm:p-6" role="tabpanel" aria-labelledby="province-irbi-tab">
@@ -186,6 +202,192 @@
             <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
             <script src="https://unpkg.com/esri-leaflet@3.0.19/dist/esri-leaflet.js"></script>
             <script>
+                    const locationAnalysisUrl = @js(route('api.v1.location-analysis'));
+                    const locationAnalysisButton = document.getElementById('location-analysis-button');
+                    const locationAnalysisButtonLabel = locationAnalysisButton.querySelector('span');
+                    const locationAnalysisStatus = document.getElementById('location-analysis-status');
+                    const locationAnalysisResult = document.getElementById('location-analysis-result');
+                    const renderLocationAnalysis = (payload, position = null) => {
+                        const data = payload.data || {};
+                        const area = data.administrative_area || {};
+                        const district = area.district || {};
+                        const province = area.province || {};
+                        const irbi = data.irbi || {};
+                        const index = irbi.multi_hazard || {};
+                        const addLine = (label, value) => {
+                            const line = document.createElement('p');
+                            line.className = 'mt-1';
+                            const strong = document.createElement('strong');
+                            strong.textContent = `${label}: `;
+                            line.append(strong, document.createTextNode(value));
+                            locationAnalysisResult.appendChild(line);
+                        };
+
+                        locationAnalysisResult.replaceChildren();
+                        if (area.status === 'matched') {
+                            addLine('Kabupaten/kota', district.name || 'Nama wilayah tidak tersedia');
+                            addLine('Provinsi', province.name || 'Nama provinsi tidak tersedia');
+                        } else if (area.status === 'not_found') {
+                            addLine('Wilayah', 'Koordinat tidak cocok dengan batas administratif yang tersedia. Ini bukan pernyataan bahwa lokasi aman.');
+                        } else if (area.status === 'ambiguous') {
+                            addLine('Wilayah', 'Koordinat berada pada batas atau irisan beberapa wilayah; wilayah tidak dapat dipastikan.');
+                        } else {
+                            addLine('Wilayah', 'Data batas administratif belum dapat dimuat.');
+                        }
+
+                        if (irbi.status === 'available' && typeof index.score === 'number') {
+                            const category = ({ rendah: 'Rendah', sedang: 'Sedang', tinggi: 'Tinggi' })[index.risk_class] || 'Kategori tidak tersedia';
+                            addLine(`Indeks IRBI ${irbi.year || ''}`, `${index.score.toLocaleString('id-ID', { maximumFractionDigits: 2 })} (${category})`);
+                        } else {
+                            addLine(`Indeks IRBI ${irbi.year || ''}`, 'Data indeks tidak tersedia untuk wilayah atau tahun ini.');
+                        }
+
+                        const warnings = data.warnings || {};
+                        if (warnings.status === 'unavailable') {
+                            addLine('Peringatan', warnings.reason === 'structured_affected_area_codes_unavailable'
+                                ? 'Peringatan aktif belum memiliki wilayah terstruktur untuk dicocokkan.'
+                                : 'Data peringatan berdasarkan lokasi sedang tidak tersedia.');
+                        } else if (warnings.status === 'location_unavailable') {
+                            addLine('Peringatan', 'Wilayah administratif belum dapat dipastikan, jadi peringatan tidak dapat dicocokkan.');
+                        } else if (warnings.status === 'not_evaluated') {
+                            addLine('Peringatan', 'Peringatan tidak dianalisis karena koordinat tidak valid.');
+                        } else if (warnings.status === 'available') {
+                            addLine('Peringatan', warnings.items?.length
+                                ? `Ditemukan ${warnings.items.length} peringatan aktif untuk wilayah ini.`
+                                : warnings.reason === 'no_active_warnings'
+                                    ? 'Tidak ada peringatan resmi aktif saat ini.'
+                                    : 'Tidak ada peringatan aktif yang cocok dengan wilayah ini.');
+
+                            if ((warnings.unstructured_count || 0) > 0) {
+                                addLine('Catatan', `${warnings.unstructured_count} peringatan aktif belum memiliki kode wilayah terstruktur dan tidak dicocokkan.`);
+                            }
+
+                            for (const warning of warnings.items || []) {
+                                const card = document.createElement('article');
+                                card.className = 'mt-3 rounded-lg border border-rose-100 bg-white p-3';
+                                const title = document.createElement('h3');
+                                title.className = 'font-semibold text-gray-900';
+                                title.textContent = warning.title || 'Peringatan resmi';
+                                card.appendChild(title);
+
+                                const details = [warning.disaster_type, warning.urgency && `Urgensi: ${warning.urgency}`]
+                                    .filter(Boolean).join(' · ');
+                                if (details) {
+                                    const detail = document.createElement('p');
+                                    detail.className = 'mt-1 text-gray-700';
+                                    detail.textContent = details;
+                                    card.appendChild(detail);
+                                }
+
+                                const regions = (warning.affected_districts || [])
+                                    .map((region) => [region.name, region.province].filter(Boolean).join(', ') || region.code)
+                                    .filter(Boolean);
+                                const regionLine = regions.length ? regions.join(' · ') : warning.affected_area;
+                                if (regionLine) {
+                                    const region = document.createElement('p');
+                                    region.className = 'mt-1 text-gray-600';
+                                    region.textContent = `Wilayah terdampak: ${regionLine}`;
+                                    card.appendChild(region);
+                                }
+
+                                const validFrom = warning.starts_at ? new Date(warning.starts_at).toLocaleString('id-ID') : 'Tidak dicantumkan';
+                                const validUntil = warning.expires_at ? new Date(warning.expires_at).toLocaleString('id-ID') : 'Tidak dicantumkan';
+                                const validity = document.createElement('p');
+                                validity.className = 'mt-1 text-xs text-gray-600';
+                                validity.textContent = `Berlaku: ${validFrom} – ${validUntil}`;
+                                card.appendChild(validity);
+
+                                const source = document.createElement('p');
+                                source.className = 'mt-1 text-xs text-gray-600';
+                                source.textContent = `Sumber: ${warning.source || 'Tidak tersedia'}${warning.source_published_at ? ` · Diterbitkan ${new Date(warning.source_published_at).toLocaleString('id-ID')}` : ''}`;
+                                card.appendChild(source);
+
+                                if (warning.source_url) {
+                                    try {
+                                        const sourceUrl = new URL(warning.source_url);
+                                        if (sourceUrl.protocol === 'https:' || sourceUrl.protocol === 'http:') {
+                                            const link = document.createElement('a');
+                                            link.className = 'mt-2 inline-block text-sigap underline';
+                                            link.href = sourceUrl.href;
+                                            link.target = '_blank';
+                                            link.rel = 'noopener noreferrer';
+                                            link.textContent = 'Buka sumber';
+                                            card.appendChild(link);
+                                        }
+                                    } catch (_) {}
+                                }
+
+                                const reason = document.createElement('p');
+                                reason.className = 'mt-1 text-xs text-gray-500';
+                                reason.textContent = 'Cocok berdasarkan kode kabupaten/kota yang sama.';
+                                card.appendChild(reason);
+                                locationAnalysisResult.appendChild(card);
+                            }
+                        }
+
+                        const note = document.createElement('p');
+                        note.className = 'mt-3 text-xs leading-relaxed text-gray-500';
+                        note.textContent = 'IRBI adalah indeks tingkat kabupaten/kota, bukan nilai risiko pada titik GPS. Analisis raster InaRISK pada titik ini belum tersedia.';
+                        locationAnalysisResult.appendChild(note);
+
+                        if (position) {
+                            const mapNote = document.createElement('p');
+                            mapNote.className = 'mt-2 text-xs font-medium text-sigap';
+                            mapNote.textContent = 'Lokasi Anda ditandai pada peta IRBI kabupaten/kota di bawah.';
+                            locationAnalysisResult.appendChild(mapNote);
+                            focusUserLocationOnIrbiMap(position, district);
+                        }
+
+                        locationAnalysisResult.classList.remove('hidden');
+                    };
+                    const analyzeBrowserLocation = async () => {
+                        locationAnalysisButton.disabled = true;
+                        locationAnalysisButtonLabel.textContent = 'Memeriksa lokasi…';
+                        locationAnalysisResult.classList.add('hidden');
+                        locationAnalysisStatus.textContent = 'Meminta lokasi dari browser…';
+                        locationAnalysisStatus.className = 'mt-3 text-sm text-gray-600';
+                        try {
+                            if (!navigator.geolocation) {
+                                throw new Error('Browser ini tidak menyediakan fitur lokasi.');
+                            }
+                            const position = await new Promise((resolve, reject) => {
+                                navigator.geolocation.getCurrentPosition(resolve, reject, {
+                                    enableHighAccuracy: true,
+                                    timeout: 20000,
+                                    maximumAge: 0,
+                                });
+                            });
+                            locationAnalysisStatus.textContent = 'Menganalisis wilayah melalui backend SIGAP BENCANA…';
+                            const response = await fetch(locationAnalysisUrl, {
+                                method: 'POST',
+                                headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+                                cache: 'no-store',
+                                body: JSON.stringify({ latitude: position.coords.latitude, longitude: position.coords.longitude, year: 2025 }),
+                            });
+                            const payload = await response.json();
+                            if (!response.ok) throw new Error(payload.message || `Analisis lokasi gagal dimuat (HTTP ${response.status}).`);
+                            renderLocationAnalysis(payload, position);
+                            locationAnalysisStatus.textContent = 'Hasil analisis lokasi';
+                            locationAnalysisButtonLabel.textContent = 'Periksa lagi';
+                        } catch (error) {
+                            const message = error?.code === 1
+                                ? 'Izin lokasi ditolak. Izinkan lokasi pada pengaturan browser lalu coba lagi.'
+                                : error?.code === 2
+                                    ? 'Lokasi perangkat tidak tersedia. Periksa GPS atau pengaturan lokasi lalu coba lagi.'
+                                    : error?.code === 3
+                                        ? 'Permintaan lokasi browser habis waktu. Periksa GPS lalu coba lagi.'
+                                        : error instanceof TypeError
+                                            ? 'Server analisis lokasi tidak dapat dihubungi. Periksa koneksi lalu coba lagi.'
+                                            : (error instanceof Error ? error.message : 'Lokasi gagal dianalisis. Coba lagi.');
+                            locationAnalysisStatus.textContent = message;
+                            locationAnalysisStatus.className = 'mt-3 text-sm text-rose-700';
+                            locationAnalysisButtonLabel.textContent = 'Coba lagi';
+                        } finally {
+                            locationAnalysisButton.disabled = false;
+                        }
+                    };
+                    locationAnalysisButton.addEventListener('click', analyzeBrowserLocation);
+
                     const riskLayerConfigs = @js($riskLayerConfigs);
                     const irbiMapDataUrl = @js(route('api.v1.map.irbi-districts.index'));
                     const irbiMapStatus = document.getElementById('irbi-map-status');
@@ -209,6 +411,89 @@
                     let irbiDistrictLayer = null;
                     let irbiPayload = null;
                     let irbiInitialBoundsApplied = false;
+                    let irbiUserMarker = null;
+                    let irbiUserAccuracyCircle = null;
+                    let highlightedDistrictLayer = null;
+                    let pendingDistrictHighlightCode = null;
+
+                    function resetDistrictHighlight() {
+                        if (highlightedDistrictLayer && irbiDistrictLayer) {
+                            irbiDistrictLayer.resetStyle(highlightedDistrictLayer);
+                        }
+                        highlightedDistrictLayer = null;
+                    }
+
+                    function highlightDistrictByCode(code) {
+                        if (!code) {
+                            pendingDistrictHighlightCode = null;
+                            resetDistrictHighlight();
+                            return false;
+                        }
+                        if (!irbiDistrictLayer) {
+                            pendingDistrictHighlightCode = String(code);
+                            return false;
+                        }
+
+                        resetDistrictHighlight();
+                        let matchedLayer = null;
+                        irbiDistrictLayer.eachLayer((layer) => {
+                            if (matchedLayer) return;
+                            if (String(layer.feature?.properties?.district_code ?? '') === String(code)) {
+                                matchedLayer = layer;
+                            }
+                        });
+
+                        if (!matchedLayer) {
+                            pendingDistrictHighlightCode = null;
+                            return false;
+                        }
+
+                        highlightedDistrictLayer = matchedLayer;
+                        matchedLayer.setStyle({ color: '#0f172a', weight: 3, opacity: 1, fillOpacity: 0.92 });
+                        if (typeof matchedLayer.bringToFront === 'function') {
+                            matchedLayer.bringToFront();
+                        }
+                        if (matchedLayer.getBounds && matchedLayer.getBounds().isValid()) {
+                            irbiMap.fitBounds(matchedLayer.getBounds(), { padding: [24, 24], maxZoom: 11 });
+                        }
+                        return true;
+                    }
+
+                    function focusUserLocationOnIrbiMap(position, district = {}) {
+                        selectMapPanel(true);
+                        const latitude = Number(position?.coords?.latitude);
+                        const longitude = Number(position?.coords?.longitude);
+                        if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return;
+
+                        if (irbiUserMarker) irbiMap.removeLayer(irbiUserMarker);
+                        if (irbiUserAccuracyCircle) irbiMap.removeLayer(irbiUserAccuracyCircle);
+
+                        irbiUserMarker = L.marker([latitude, longitude], {
+                            icon: L.divIcon({
+                                className: '',
+                                html: '<div class="risk-map-user-dot" role="img" aria-label="Lokasi Anda"></div>',
+                                iconSize: [18, 18],
+                                iconAnchor: [9, 9],
+                            }),
+                            zIndexOffset: 1000,
+                        }).addTo(irbiMap).bindPopup('Lokasi Anda saat ini');
+
+                        const accuracy = Number(position?.coords?.accuracy);
+                        if (Number.isFinite(accuracy) && accuracy > 0) {
+                            irbiUserAccuracyCircle = L.circle([latitude, longitude], {
+                                radius: accuracy,
+                                color: '#1686e8',
+                                weight: 1,
+                                fillColor: '#1686e8',
+                                fillOpacity: 0.08,
+                            }).addTo(irbiMap);
+                        }
+
+                        if (!highlightDistrictByCode(district?.code)) {
+                            irbiMap.setView([latitude, longitude], 11);
+                        }
+                        window.requestAnimationFrame(() => irbiMap.invalidateSize({ pan: false }));
+                    }
 
                     const riskClassLabel = (value) => ({ rendah: 'Rendah', sedang: 'Sedang', tinggi: 'Tinggi' })[value] || 'Tidak diketahui';
                     const scoreLabel = (score) => Number(score).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -313,9 +598,20 @@
                                 onEachFeature: (feature, layer) => {
                                     layer.bindPopup(() => popupForDistrict(feature));
                                     layer.on('mouseover', () => layer.setStyle({ weight: 1.5, color: '#111', fillOpacity: 0.92 }));
-                                    layer.on('mouseout', () => irbiDistrictLayer.resetStyle(layer));
+                                    layer.on('mouseout', () => {
+                                        if (layer === highlightedDistrictLayer) {
+                                            layer.setStyle({ color: '#0f172a', weight: 3, opacity: 1, fillOpacity: 0.92 });
+                                        } else {
+                                            irbiDistrictLayer.resetStyle(layer);
+                                        }
+                                    });
                                 },
                             }).addTo(irbiMap);
+                            if (pendingDistrictHighlightCode) {
+                                const code = pendingDistrictHighlightCode;
+                                pendingDistrictHighlightCode = null;
+                                highlightDistrictByCode(code);
+                            }
                             if (!irbiInitialBoundsApplied && irbiDistrictLayer.getBounds().isValid()) {
                                 irbiMap.fitBounds(irbiDistrictLayer.getBounds(), { padding: [12, 12] });
                                 irbiInitialBoundsApplied = true;

@@ -6,6 +6,7 @@ class EvacuationPost {
     this.recordId,
     this.isPlanningCandidate = false,
     this.locationCode,
+    this.category,
     this.description,
     this.latitude,
     this.longitude,
@@ -19,11 +20,17 @@ class EvacuationPost {
     this.sourcePage,
     this.manualReviewNote,
     this.imagePath,
+    this.distanceKm,
+    this.districtName,
+    this.provinceName,
+    this.sourceName,
+    this.sourceUrl,
   });
 
   final int? recordId;
   final bool isPlanningCandidate;
   final String? locationCode;
+  final String? category;
   final String name;
   final String address;
   final String status;
@@ -36,10 +43,15 @@ class EvacuationPost {
   final String? facilities;
   final String? contactPerson;
   final String? contactPhone;
-  final String? sourceDocument;
-  final String? sourcePage;
   final String? manualReviewNote;
   final String? imagePath;
+  final double? distanceKm;
+  final String? districtName;
+  final String? provinceName;
+  final String? sourceName;
+  final String? sourceUrl;
+  final String? sourceDocument;
+  final String? sourcePage;
 
   bool get hasValidCoordinates =>
       latitude != null &&
@@ -81,10 +93,19 @@ class EvacuationPost {
         latitude != null &&
         longitude != null;
 
+    final administrativeArea =
+        json['administrative_area'] is Map<String, dynamic>
+        ? json['administrative_area'] as Map<String, dynamic>
+        : const <String, dynamic>{};
+    final source = json['source'] is Map<String, dynamic>
+        ? json['source'] as Map<String, dynamic>
+        : const <String, dynamic>{};
+
     return EvacuationPost(
       recordId: json['id'] is num ? (json['id'] as num).toInt() : null,
       isPlanningCandidate: isPlanningCandidate,
       locationCode: _string(json['location_code']),
+      category: _string(json['category']),
       name: json['name']?.toString() ?? 'Tempat evakuasi',
       address: json['address']?.toString() ?? '',
       status: json['status']?.toString() ?? '',
@@ -103,10 +124,16 @@ class EvacuationPost {
       facilities: _string(json['facilities']),
       contactPerson: _string(json['contact_person']),
       contactPhone: _string(json['contact_phone']),
-      sourceDocument: _string(json['source_document']),
-      sourcePage: _string(json['source_page']),
       manualReviewNote: _string(json['manual_review_note']),
       imagePath: _string(json['image_path']),
+      distanceKm: _number(json['distance_km']),
+      districtName: _string(administrativeArea['district_name']),
+      provinceName: _string(administrativeArea['province_name']),
+      sourceName: _string(source['name']),
+      sourceUrl: _string(source['url']),
+      sourceDocument:
+          _string(source['document']) ?? _string(json['source_document']),
+      sourcePage: _string(source['page']) ?? _string(json['source_page']),
     );
   }
 

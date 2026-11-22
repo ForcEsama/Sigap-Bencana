@@ -34,6 +34,10 @@ class DisasterAlertController extends Controller
         $warningFeed = $this->nowcast->warnings();
         $incidentFeed = $this->bnpbIncidents->incidents();
         $earthquakeFeed = $this->bmkgEarthquakes->incidents();
+        $incidentFeedStatus = data_get($incidentFeed, 'status', 'unavailable');
+        if ($incidentFeedStatus === 'stale') {
+            $incidentFeedStatus = 'unavailable';
+        }
         $cards = [];
 
         foreach (data_get($warningFeed, 'items', []) as $warning) {
@@ -72,6 +76,10 @@ class DisasterAlertController extends Controller
         }
 
         foreach ([$incidentFeed, $earthquakeFeed] as $eventFeed) {
+            if (in_array(data_get($eventFeed, 'status'), ['stale', 'unavailable'], true)) {
+                continue;
+            }
+
             foreach (data_get($eventFeed, 'items', []) as $incident) {
                 $sourceUrl = $this->officialIncidentUrl(data_get($incident, 'source_url'));
                 if ($sourceUrl === null || empty($incident['title']) || empty($incident['published_at'])) {
@@ -139,9 +147,9 @@ class DisasterAlertController extends Controller
         return view('disaster-alerts', [
             'cards' => $cards,
             'allSourcesUnavailable' => data_get($warningFeed, 'status') === 'unavailable'
-                && data_get($incidentFeed, 'status') === 'unavailable'
+                && $incidentFeedStatus === 'unavailable'
                 && data_get($earthquakeFeed, 'status') === 'unavailable',
-            'incidentFeedStatus' => data_get($incidentFeed, 'status', 'unavailable'),
+            'incidentFeedStatus' => $incidentFeedStatus,
             'types' => $types,
             'regions' => $regions,
             'search' => $search,
