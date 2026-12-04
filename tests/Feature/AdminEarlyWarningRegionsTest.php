@@ -159,6 +159,20 @@ class AdminEarlyWarningRegionsTest extends TestCase
             ->assertSee('Filter provinsi');
     }
 
+    public function test_account_header_stays_in_flow_on_phones_and_floats_on_desktop(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+
+        $this->actingAs($admin)
+            ->get(route('operational.warning-regions.index'))
+            ->assertOk()
+            ->assertSee('aria-label="Akun dan notifikasi"', false)
+            ->assertSee('Akun dan notifikasi')
+            ->assertSee($admin->name)
+            ->assertSee('mb-4 ml-auto flex w-fit items-center gap-2', false)
+            ->assertSee('lg:fixed lg:right-4 lg:top-4 lg:z-40', false);
+    }
+
     private function createWarning(): EarlyWarning
     {
         $warning = EarlyWarning::query()->create([

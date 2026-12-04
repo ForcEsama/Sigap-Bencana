@@ -48,6 +48,6 @@ class RegistrationController extends Controller
 
         return redirect()
             ->route('register')
-            ->with('success', 'Akun berhasil dibuat! Silakan masuk.');
+            ->with('success', 'Akun berhasil dibuat. Silakan masuk.');
     }
 }

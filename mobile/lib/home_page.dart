@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'admin/admin_dashboard_page.dart';
 import 'evacuation/evacuation_page.dart';
@@ -19,6 +19,7 @@ import 'reports/report_list_page.dart';
 import 'sos/sos_activation_page.dart';
 import 'services/auth_service.dart';
 import 'widgets/app_bottom_navigation.dart';
+import 'widgets/app_navigation.dart';
 import 'warnings/disaster_warning.dart';
 import 'warnings/warning_detail_page.dart';
 import 'warnings/warning_service.dart';
@@ -199,10 +200,10 @@ class _HomePageState extends State<HomePage> {
         .push(MaterialPageRoute<void>(builder: (_) => dashboard));
   }
 
-  void _openGuestSection(AppDestination destination) {
+  Widget? _guestPage(AppDestination destination) {
     if (destination == AppDestination.home ||
         destination == AppDestination.map) {
-      return;
+      return null;
     }
 
     final (title, description, icon) = switch (destination) {
@@ -224,15 +225,11 @@ class _HomePageState extends State<HomePage> {
       AppDestination.home || AppDestination.map => ('', '', Icons.info),
     };
 
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => GuestAccessPage(
-          title: title,
-          description: description,
-          icon: icon,
-          selectedDestination: destination,
-        ),
-      ),
+    return GuestAccessPage(
+      title: title,
+      description: description,
+      icon: icon,
+      selectedDestination: destination,
     );
   }
 
@@ -885,48 +882,18 @@ class _HomePageState extends State<HomePage> {
     return AppBottomNavigation(
       selected: AppDestination.home,
       onSelect: (destination) {
-        switch (destination) {
-          case AppDestination.home:
-            break;
-          case AppDestination.map:
-            Navigator.of(context).push(
-              NoTransitionPageRoute<void>(
-                builder: (_) => RiskMapPage(guestMode: widget.guestMode),
-              ),
-            );
-            break;
-          case AppDestination.profile:
-            if (widget.guestMode) {
-              _openGuestSection(destination);
-              break;
-            }
-            Navigator.of(context).push(
-              NoTransitionPageRoute<void>(builder: (_) => const ProfilePage()),
-            );
-            break;
-          case AppDestination.sos:
-            if (widget.guestMode) {
-              _openGuestSection(destination);
-              break;
-            }
-            Navigator.of(context).push(
-              NoTransitionPageRoute<void>(
-                builder: (_) => const SosActivationPage(),
-              ),
-            );
-            break;
-          case AppDestination.notifications:
-            if (widget.guestMode) {
-              _openGuestSection(destination);
-              break;
-            }
-            Navigator.of(context).push(
-              NoTransitionPageRoute<void>(
-                builder: (_) => const NotificationPage(),
-              ),
-            );
-            break;
-        }
+        AppDestinationNavigator.select(
+          context,
+          selected: AppDestination.home,
+          destination: destination,
+          pages: {
+            AppDestination.map: () => RiskMapPage(guestMode: widget.guestMode),
+            AppDestination.profile: () => const ProfilePage(),
+            AppDestination.sos: () => const SosActivationPage(),
+            AppDestination.notifications: () => const NotificationPage(),
+          },
+          guestPage: widget.guestMode ? _guestPage : null,
+        );
       },
     );
   }
@@ -990,6 +957,7 @@ class _HomePageState extends State<HomePage> {
                 color: red,
                 onRefresh: _refreshHome,
                 child: SingleChildScrollView(
+                  key: const PageStorageKey('home-scroll'),
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.fromLTRB(20, 16, 20, 14),
                   child: Column(

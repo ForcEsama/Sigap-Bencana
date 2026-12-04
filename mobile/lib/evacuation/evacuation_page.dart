@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../profile/location_service.dart';
@@ -47,15 +47,21 @@ class _EvacuationPageState extends State<EvacuationPage> {
   double _radiusKm = 25;
   _RouteSummary? _activeRoute;
   int _routeRevision = 0;
+  late final ValueNotifier<_EvacuationSheetView?> _sheetState;
+  final DraggableScrollableController _sheetController =
+      DraggableScrollableController();
 
   @override
   void initState() {
     super.initState();
+    _sheetState = ValueNotifier<_EvacuationSheetView?>(null);
     _loadPlaces();
   }
 
   @override
   void dispose() {
+    _sheetState.dispose();
+    _sheetController.dispose();
     _searchDebounce?.cancel();
     _searchController.dispose();
     _service.close();
@@ -378,16 +384,7 @@ class _EvacuationPageState extends State<EvacuationPage> {
   }
 
   void _showDetails(EvacuationPost post) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => _EvacuationDetailsSheet(
-        post: post,
-        distanceKm: _distanceFromCurrentLocation(post),
-        onDirections: () => _openDirections(post),
-      ),
-    );
+    _sheetState.value = _EvacuationSheetView(post: post, view: 1);
   }
 
   Future<void> _openDirections(EvacuationPost post) async {
@@ -454,30 +451,20 @@ class _EvacuationPageState extends State<EvacuationPage> {
     }
 
     if (!mounted) return;
-    Navigator.of(context).pop();
     _routeRevision++;
     setState(() => _activeRoute = summary);
-    _showRouteSheet(summary);
+    _sheetState.value = _EvacuationSheetView(
+      post: post,
+      view: 2,
+      route: summary,
+    );
   }
 
   void _showRouteSheet(_RouteSummary route) {
-    final location = _currentLocation;
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => _RouteSheet(
-        route: route,
-        onOpenNavigation: location == null
-            ? null
-            : () => _openExternalNavigation(route.post, location),
-        onDismiss: () => Navigator.of(context).pop(),
-        onClear: () {
-          Navigator.of(context).pop();
-          _routeRevision++;
-          setState(() => _activeRoute = null);
-        },
-      ),
+    _sheetState.value = _EvacuationSheetView(
+      post: route.post,
+      view: 2,
+      route: route,
     );
   }
 
@@ -502,6 +489,38 @@ class _EvacuationPageState extends State<EvacuationPage> {
         );
       }
     }
+  }
+
+  Widget _sheetDragHandle(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onVerticalDragUpdate: (details) {
+        final screenHeight = MediaQuery.sizeOf(context).height;
+        if (screenHeight <= 0) return;
+        final next = _sheetController.size - details.delta.dy / screenHeight;
+        _sheetController.animateTo(
+          next.clamp(0.20, 0.92),
+          duration: Duration.zero,
+          curve: Curves.linear,
+        );
+      },
+      child: Center(
+        child: SizedBox(
+          width: 40,
+          height: 20,
+          child: Center(
+            child: Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: const Color(0xFFBDBDBD),
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -629,92 +648,72 @@ class _EvacuationPageState extends State<EvacuationPage> {
             ),
           ),
           DraggableScrollableSheet(
+            controller: _sheetController,
             initialChildSize: 0.38,
             minChildSize: 0.20,
-            maxChildSize: 0.82,
-            builder: (context, scrollController) => Container(
-              decoration: const BoxDecoration(
-                color: _pink,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-                boxShadow: [
-                  BoxShadow(
-                    color: Color(0x26000000),
-                    blurRadius: 12,
-                    offset: Offset(0, -2),
-                  ),
-                ],
-              ),
-              child: Column(
-                children: [
-                  const SizedBox(height: 9),
-                  Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFBDBDBD),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(18, 10, 18, 6),
-                    child: Row(
-                      children: [
-                        const Expanded(
-                          child: Text(
-                            'Tempat Evakuasi',
-                            style: TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
+            maxChildSize: 0.92,
+            builder: (context, scrollController) =>
+                ValueListenableBuilder<_EvacuationSheetView?>(
+                  valueListenable: _sheetState,
+                  builder: (context, state, _) {
+                    if (state != null &&
+                        state.view == 2 &&
+                        state.route != null) {
+                      final route = state.route!;
+                      final location = _currentLocation;
+                      return _RouteSheet(
+                        route: route,
+                        dragHandle: _sheetDragHandle(context),
+                        scrollController: scrollController,
+                        onOpenNavigation: location == null
+                            ? null
+                            : () =>
+                                  _openExternalNavigation(route.post, location),
+                        onBack: () => _sheetState.value = _EvacuationSheetView(
+                          post: route.post,
+                          view: 1,
                         ),
-                        if (!_isLoading && _error == null)
-                          Text(
-                            _nearbyMode
-                                ? '${_visiblePosts.length} lokasi · radius ${_nearbyRadiusKm?.toStringAsFixed(0) ?? '25'} km'
-                                : '${_visiblePosts.length} lokasi',
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: Colors.black54,
-                            ),
-                          ),
-                        IconButton(
-                          onPressed: _loadPlaces,
-                          tooltip: 'Muat ulang',
-                          visualDensity: VisualDensity.compact,
-                          icon: const Icon(Icons.refresh_rounded),
+                        onDismiss: () => _sheetState.value = null,
+                        onClear: () {
+                          _routeRevision++;
+                          setState(() => _activeRoute = null);
+                          _sheetState.value = null;
+                        },
+                      );
+                    }
+                    if (state != null && state.view == 1) {
+                      return _EvacuationDetailsSheet(
+                        post: state.post,
+                        distanceKm: _distanceFromCurrentLocation(state.post),
+                        dragHandle: _sheetDragHandle(context),
+                        scrollController: scrollController,
+                        onBackToList: () => _sheetState.value = null,
+                        onDirections: () => _openDirections(state.post),
+                      );
+                    }
+                    return Container(
+                      decoration: const BoxDecoration(
+                        color: _pink,
+                        borderRadius: BorderRadius.vertical(
+                          top: Radius.circular(22),
                         ),
-                      ],
-                    ),
-                  ),
-                  if (_posts.any((post) => post.isPlanningCandidate))
-                    const Padding(
-                      padding: EdgeInsets.fromLTRB(18, 0, 18, 7),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.info_outline,
-                            size: 14,
-                            color: Color(0xFF9B6200),
-                          ),
-                          SizedBox(width: 5),
-                          Expanded(
-                            child: Text(
-                              'Pin merah: data server · pin kuning: kandidat TEA dengan koordinat dan operasional belum diverifikasi.',
-                              style: TextStyle(
-                                fontSize: 10,
-                                color: Color(0xFF745100),
-                              ),
-                            ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Color(0x26000000),
+                            blurRadius: 12,
+                            offset: Offset(0, -2),
                           ),
                         ],
                       ),
-                    ),
-                  if (_currentLocation != null) _buildLocationAnalysisSummary(),
-                  Expanded(child: _buildList(scrollController)),
-                ],
-              ),
-            ),
+                      child: Column(
+                        children: [
+                          _sheetDragHandle(context),
+                          Expanded(child: _buildList(scrollController)),
+                        ],
+                      ),
+                    );
+                  },
+                ),
           ),
         ],
       ),
@@ -1011,14 +1010,73 @@ class _EvacuationPageState extends State<EvacuationPage> {
     );
   }
 
+  List<Widget> _buildListHeader() {
+    return [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(18, 2, 18, 6),
+        child: Row(
+          children: [
+            const Expanded(
+              child: Text(
+                'Tempat Evakuasi',
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+              ),
+            ),
+            if (!_isLoading && _error == null)
+              Flexible(
+                child: Text(
+                  _nearbyMode
+                      ? '${_visiblePosts.length} lokasi · radius ${_nearbyRadiusKm?.toStringAsFixed(0) ?? '25'} km'
+                      : '${_visiblePosts.length} lokasi',
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.right,
+                  style: const TextStyle(fontSize: 12, color: Colors.black54),
+                ),
+              ),
+            IconButton(
+              onPressed: _loadPlaces,
+              tooltip: 'Muat ulang',
+              visualDensity: VisualDensity.compact,
+              icon: const Icon(Icons.refresh_rounded),
+            ),
+          ],
+        ),
+      ),
+      if (_posts.any((post) => post.isPlanningCandidate))
+        const Padding(
+          padding: EdgeInsets.fromLTRB(18, 0, 18, 7),
+          child: Row(
+            children: [
+              Icon(Icons.info_outline, size: 14, color: Color(0xFF9B6200)),
+              SizedBox(width: 5),
+              Expanded(
+                child: Text(
+                  'Pin merah: data server · pin kuning: kandidat TEA dengan koordinat dan operasional belum diverifikasi.',
+                  style: TextStyle(fontSize: 10, color: Color(0xFF745100)),
+                ),
+              ),
+            ],
+          ),
+        ),
+      if (_currentLocation != null) _buildLocationAnalysisSummary(),
+    ];
+  }
+
   Widget _buildList(ScrollController scrollController) {
     if (_isLoading && _posts.isEmpty) {
-      return const Center(child: CircularProgressIndicator(color: _red));
+      return ListView(
+        controller: scrollController,
+        children: [
+          ..._buildListHeader(),
+          const Center(child: CircularProgressIndicator(color: _red)),
+        ],
+      );
     }
     if (_error != null && _posts.isEmpty) {
       return ListView(
         controller: scrollController,
         children: [
+          ..._buildListHeader(),
           const SizedBox(height: 34),
           const Icon(Icons.cloud_off_outlined, size: 42, color: Colors.black38),
           const SizedBox(height: 12),
@@ -1037,9 +1095,14 @@ class _EvacuationPageState extends State<EvacuationPage> {
     if (_posts.isEmpty) {
       return ListView(
         controller: scrollController,
-        children: const [
-          SizedBox(height: 32),
-          Icon(Icons.location_off_outlined, size: 42, color: Colors.black38),
+        children: [
+          ..._buildListHeader(),
+          const SizedBox(height: 32),
+          const Icon(
+            Icons.location_off_outlined,
+            size: 42,
+            color: Colors.black38,
+          ),
           SizedBox(height: 10),
           Text(
             'Belum ada tempat evakuasi yang tersedia.',
@@ -1063,6 +1126,7 @@ class _EvacuationPageState extends State<EvacuationPage> {
       return ListView(
         controller: scrollController,
         children: [
+          ..._buildListHeader(),
           const SizedBox(height: 28),
           const Icon(Icons.search_off_rounded, size: 38, color: Colors.black38),
           const SizedBox(height: 8),
@@ -1086,17 +1150,25 @@ class _EvacuationPageState extends State<EvacuationPage> {
       );
     }
 
-    return ListView.separated(
+    final header = _buildListHeader();
+    return ListView.builder(
+      key: const PageStorageKey('evacuation-list-scroll'),
       controller: scrollController,
       padding: const EdgeInsets.fromLTRB(14, 4, 14, 22),
-      itemCount: visiblePosts.length,
-      separatorBuilder: (context, index) => const SizedBox(height: 9),
+      itemCount: header.length + visiblePosts.length,
       itemBuilder: (context, index) {
-        final post = visiblePosts[index];
-        return _EvacuationPostCard(
-          post: post,
-          distanceKm: _distanceFromCurrentLocation(post),
-          onTap: () => _showDetails(post),
+        if (index < header.length) return header[index];
+        final postIndex = index - header.length;
+        final post = visiblePosts[postIndex];
+        return Column(
+          children: [
+            _EvacuationPostCard(
+              post: post,
+              distanceKm: _distanceFromCurrentLocation(post),
+              onTap: () => _showDetails(post),
+            ),
+            if (postIndex < visiblePosts.length - 1) const SizedBox(height: 9),
+          ],
         );
       },
     );
@@ -1333,11 +1405,17 @@ class _EvacuationDetailsSheet extends StatelessWidget {
   const _EvacuationDetailsSheet({
     required this.post,
     required this.distanceKm,
+    required this.dragHandle,
+    required this.scrollController,
+    required this.onBackToList,
     required this.onDirections,
   });
 
   final EvacuationPost post;
   final double? distanceKm;
+  final Widget dragHandle;
+  final ScrollController scrollController;
+  final VoidCallback onBackToList;
   final VoidCallback onDirections;
 
   String _formatCapacity(int value) {
@@ -1352,29 +1430,25 @@ class _EvacuationDetailsSheet extends StatelessWidget {
     final capacity = post.capacity;
     final occupancy = post.currentOccupancy;
     return Container(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.sizeOf(context).height * 0.78,
-      ),
       decoration: const BoxDecoration(
         color: Color(0xFFFFEEF1),
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
       child: SafeArea(
         child: ListView(
+          controller: scrollController,
           padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
-          shrinkWrap: true,
           children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Colors.black26,
-                  borderRadius: BorderRadius.circular(8),
-                ),
+            dragHandle,
+            const SizedBox(height: 4),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: onBackToList,
+                icon: const Icon(Icons.arrow_back_rounded, size: 15),
+                label: const Text('Kembali ke daftar'),
               ),
             ),
-            const SizedBox(height: 18),
             Text(
               post.name,
               style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
@@ -1514,6 +1588,18 @@ class _EvacuationDetailsSheet extends StatelessWidget {
   }
 }
 
+class _EvacuationSheetView {
+  const _EvacuationSheetView({
+    required this.post,
+    required this.view,
+    this.route,
+  });
+
+  final EvacuationPost post;
+  final int view;
+  final _RouteSummary? route;
+}
+
 class _RouteSummary {
   const _RouteSummary({
     required this.post,
@@ -1553,13 +1639,19 @@ String _formatRouteDistance(double kilometers) =>
 class _RouteSheet extends StatelessWidget {
   const _RouteSheet({
     required this.route,
+    required this.dragHandle,
+    required this.scrollController,
     required this.onOpenNavigation,
+    required this.onBack,
     required this.onDismiss,
     required this.onClear,
   });
 
   final _RouteSummary route;
+  final Widget dragHandle;
+  final ScrollController scrollController;
   final VoidCallback? onOpenNavigation;
+  final VoidCallback onBack;
   final VoidCallback onDismiss;
   final VoidCallback onClear;
 
@@ -1601,99 +1693,106 @@ class _RouteSheet extends StatelessWidget {
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
       child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 36,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFD8D3D3),
-                    borderRadius: BorderRadius.circular(2),
+        child: SingleChildScrollView(
+          controller: scrollController,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                dragHandle,
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.route_rounded,
+                      size: 18,
+                      color: Color(0xFFD50032),
+                    ),
+                    const SizedBox(width: 8),
+                    const Expanded(
+                      child: Text(
+                        'Rute jalan',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Color(0xFF6B6565),
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: onClear,
+                      tooltip: 'Hapus rute dari peta',
+                      visualDensity: VisualDensity.compact,
+                      icon: const Icon(Icons.close_rounded, size: 18),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  route.post.name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
-              ),
-              const SizedBox(height: 20),
-              Row(
-                children: [
-                  const Icon(
-                    Icons.route_rounded,
-                    size: 18,
-                    color: Color(0xFFD50032),
+                const SizedBox(height: 20),
+                Row(
+                  children: [
+                    _figure(
+                      'Jarak tempuh',
+                      '${_formatRouteDistance(route.distanceKm)} km',
+                    ),
+                    const SizedBox(width: 16),
+                    _figure('Estimasi', '${route.durationMinutes} menit'),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'Dihitung oleh ${route.provider}. Garis merah pada peta menunjukkan rute jalan, bukan jarak garis lurus.',
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: Color(0xFF6B6565),
+                    height: 1.4,
                   ),
-                  const SizedBox(width: 8),
-                  const Expanded(
-                    child: Text(
-                      'Rute jalan',
-                      style: TextStyle(fontSize: 12, color: Color(0xFF6B6565)),
+                ),
+                const SizedBox(height: 20),
+                if (onOpenNavigation != null)
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: onOpenNavigation,
+                      icon: const Icon(Icons.navigation_rounded, size: 18),
+                      label: const Text('Buka navigasi'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: const Color(0xFFD50032),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                      ),
                     ),
                   ),
-                  IconButton(
-                    onPressed: onClear,
-                    tooltip: 'Hapus rute dari peta',
-                    visualDensity: VisualDensity.compact,
-                    icon: const Icon(Icons.close_rounded, size: 18),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Text(
-                route.post.name,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              const SizedBox(height: 20),
-              Row(
-                children: [
-                  _figure(
-                    'Jarak tempuh',
-                    '${_formatRouteDistance(route.distanceKm)} km',
-                  ),
-                  const SizedBox(width: 16),
-                  _figure('Estimasi', '${route.durationMinutes} menit'),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Dihitung oleh ${route.provider}. Garis merah pada peta menunjukkan rute jalan, bukan jarak garis lurus.',
-                style: const TextStyle(
-                  fontSize: 11,
-                  color: Color(0xFF6B6565),
-                  height: 1.4,
-                ),
-              ),
-              const SizedBox(height: 20),
-              if (onOpenNavigation != null)
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    onPressed: onOpenNavigation,
-                    icon: const Icon(Icons.navigation_rounded, size: 18),
-                    label: const Text('Buka navigasi'),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFFD50032),
-                      padding: const EdgeInsets.symmetric(vertical: 12),
+                Center(
+                  child: TextButton.icon(
+                    onPressed: onBack,
+                    icon: const Icon(Icons.arrow_back_rounded, size: 14),
+                    label: const Text(
+                      'Kembali ke detail',
+                      style: TextStyle(fontSize: 12),
                     ),
                   ),
                 ),
-              Center(
-                child: TextButton(
-                  onPressed: onDismiss,
-                  child: const Text(
-                    'Lihat peta',
-                    style: TextStyle(fontSize: 12),
+                Center(
+                  child: TextButton(
+                    onPressed: onDismiss,
+                    child: const Text(
+                      'Lihat peta',
+                      style: TextStyle(fontSize: 12),
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

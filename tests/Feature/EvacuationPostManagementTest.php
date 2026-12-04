@@ -108,6 +108,29 @@ class EvacuationPostManagementTest extends TestCase
         $this->assertDatabaseCount('external_evacuation_records', 0);
     }
 
+    public function test_management_table_header_is_distinct_from_the_page_background(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+        EvacuationPost::query()->create([
+            'name' => 'Posko uji header tabel',
+            'description' => 'Data untuk pemeriksaan tampilan.',
+            'address' => 'Padang',
+            'latitude' => -0.8964,
+            'longitude' => 100.3555,
+            'current_occupancy' => 0,
+            'status' => 'available',
+        ]);
+
+        $html = $this->actingAs($admin)
+            ->get(route('operational.evacuation-posts.index'))
+            ->assertOk()
+            ->getContent();
+
+        $this->assertMatchesRegularExpression('/<thead class="border-b border-ink bg-ink text-white">/', $html);
+        $this->assertDoesNotMatchRegularExpression('/<thead[^>]*bg-rose-50/', $html);
+        $this->assertStringContainsString('scope="col"', $html);
+    }
+
     public function test_non_admin_cannot_manage_evacuation_places(): void
     {
         $user = User::factory()->create(['role' => 'masyarakat', 'is_active' => true]);

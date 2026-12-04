@@ -15,7 +15,7 @@ class EvacuationPostController extends Controller
     public function index(Request $request): JsonResponse
     {
         $posts = EvacuationPost::query()
-            ->with('metadata')
+            ->with(['metadata', 'externalRecords'])
             ->publiclyAvailable()
             ->orderBy('name')
             ->get();

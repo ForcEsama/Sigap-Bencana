@@ -1,9 +1,15 @@
 import 'package:flutter/foundation.dart';
 
 class ApiConfig {
-  /// Development fallback for the standard Android emulator host bridge.
+  /// Chrome runs on the developer machine, so it reaches Laravel through
+  /// localhost. Android still needs the emulator host bridge or a LAN IP.
   /// Physical devices and other environments should pass API_BASE_URL.
-  static const String developmentBaseUrl = 'http://192.168.18.31:8000/api';
+  static const String chromeDevelopmentBaseUrl = 'http://localhost:8000/api';
+  static const String androidDevelopmentBaseUrl = 'http://192.168.18.31:8000/api';
+
+  static const String developmentBaseUrl = kIsWeb
+      ? chromeDevelopmentBaseUrl
+      : androidDevelopmentBaseUrl;
 
   static const String baseUrl = String.fromEnvironment(
     'API_BASE_URL',

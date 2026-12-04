@@ -83,7 +83,7 @@ class BnpbNewsService
             }
             $imageUrl = $cards[$url]['image_url'];
             $items[] = ['kind' => 'bnpb_news', 'type' => null, 'region' => null, 'title' => $title,
-                'summary' => $metadata['summary'] ?? null, 'published_at' => $cards[$url]['published_at'],
+                'summary' => $metadata['summary'] ?? null, 'content' => $metadata['content'] ?? null, 'published_at' => $cards[$url]['published_at'],
                 'image_url' => $this->isBnpbUrl($imageUrl ?? '') ? $imageUrl : null, 'source' => 'BNPB', 'source_url' => $url];
         }
         if (! $items) {
@@ -125,6 +125,22 @@ class BnpbNewsService
                     $metadata[$key] = $value;
                 }
             }
+        }
+
+        $paragraphNodes = $xpath->query('//div[contains(concat(" ", normalize-space(@class), " "), " detail-berita ")]//div[contains(concat(" ", normalize-space(@class), " "), " block ")]/p');
+        $paragraphs = [];
+        foreach ($paragraphNodes ?: [] as $node) {
+            $text = trim(preg_replace('/\s+/u', ' ', html_entity_decode($node->textContent, ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?? '');
+            if ($text === '' || mb_strlen($text) < 20) {
+                continue;
+            }
+            $paragraphs[] = '<p>'.e($text).'</p>';
+            if (count($paragraphs) >= 40) {
+                break;
+            }
+        }
+        if ($paragraphs !== []) {
+            $metadata['content'] = implode("\n", $paragraphs);
         }
 
         return $metadata;

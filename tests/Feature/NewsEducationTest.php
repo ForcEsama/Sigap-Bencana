@@ -77,7 +77,23 @@ class NewsEducationTest extends TestCase
             ->assertOk()
             ->assertSee('BNPB: Kesiapsiagaan Masyarakat')
             ->assertSee('https://www.bnpb.go.id/berita/kesiapsiagaan-masyarakat')
-            ->assertSee('Baca sumber asli');
+            ->assertSee('Baca di situs BNPB')
+            ->assertSee('fa-solid fa-newspaper', false)
+            ->assertSee('fa-solid fa-tent', false);
+    }
+
+    public function test_external_detail_shows_full_article_content_before_source_link(): void
+    {
+        $this->fakeSources();
+        $id = hash('sha256', 'bnpb|https://www.bnpb.go.id/berita/kesiapsiagaan-masyarakat');
+
+        $this->get(route('news-education.show', ['source' => 'bnpb', 'item' => $id]))
+            ->assertOk()
+            ->assertSee('BNPB menggelar rapat koordinasi kesiapsiagaan masyarakat menghadapi bencana di wilayah rawan.')
+            ->assertSee('Rapat tersebut menghasilkan rekomendasi peningkatan sistem peringatan dini dan penyuluhan kepada warga.')
+            ->assertSee('Sumber resmi')
+            ->assertSee('Kembali ke Berita &amp; Edukasi', false)
+            ->assertSee('Baca di situs BNPB');
     }
 
     public function test_invalid_image_content_type_excludes_card(): void
@@ -119,7 +135,7 @@ class NewsEducationTest extends TestCase
 
     private function bnpbArticle(): string
     {
-        return '<html><head><meta property="og:title" content="BNPB: Kesiapsiagaan Masyarakat"><meta property="og:description" content="BNPB membahas kesiapsiagaan masyarakat."></head></html>';
+        return '<html><head><meta property="og:title" content="BNPB: Kesiapsiagaan Masyarakat"><meta property="og:description" content="BNPB membahas kesiapsiagaan masyarakat."></head><body><div class="detail-berita"><div class="block"><p style="text-align: justify;">BNPB menggelar rapat koordinasi kesiapsiagaan masyarakat menghadapi bencana di wilayah rawan.</p><p style="text-align: justify;">Rapat tersebut menghasilkan rekomendasi peningkatan sistem peringatan dini dan penyuluhan kepada warga.</p></div></div></body></html>';
     }
 
     private function bmkgPage(): string

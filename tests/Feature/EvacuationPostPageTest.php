@@ -22,6 +22,19 @@ class EvacuationPostPageTest extends TestCase
             ->assertSee('Masuk');
     }
 
+    public function test_floating_account_control_shows_signed_in_account(): void
+    {
+        $user = User::factory()->create(['name' => 'Uji Bar']);
+
+        $this->actingAs($user)
+            ->get(route('evacuation-posts.index'))
+            ->assertOk()
+            ->assertSee('aria-label="Akun dan notifikasi"', false)
+            ->assertSee('mb-4 ml-auto flex w-fit items-center gap-2', false)
+            ->assertSee('lg:fixed lg:right-4 lg:top-4', false)
+            ->assertSee('Uji Bar');
+    }
+
     public function test_authenticated_user_sees_published_evacuation_location(): void
     {
         $user = User::factory()->create();

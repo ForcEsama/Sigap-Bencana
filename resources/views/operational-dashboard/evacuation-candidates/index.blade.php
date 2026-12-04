@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Review Kandidat Evakuasi</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <x-app-assets />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <style>body{font-family:Poppins,sans-serif}</style>
@@ -12,9 +12,9 @@
 <body class="min-h-screen bg-[#fff3f4] text-gray-900">
 <div class="min-h-screen lg:flex">
     @include('components.information-sidebar', ['active' => 'evacuation-candidates'])
-    <main class="min-w-0 flex-1 space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-10">
+    <main wire:transition.navigate class="min-w-0 flex-1 space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-10">
         @include('components.operational-user-header')
-        <button type="button" onclick="document.getElementById('sidebar').classList.add('open')" class="rounded-lg border border-rose-200 bg-white px-3 py-2 text-sm font-medium text-rose-800 lg:hidden" aria-controls="sidebar">Menu</button>
+        <button type="button" onclick="document.getElementById('sidebar').classList.add('open')" class="inline-flex min-h-11 items-center rounded-lg border border-rose-200 bg-white px-3 text-sm font-medium text-rose-800 lg:hidden" aria-controls="sidebar">Menu</button>
         @if (session('success'))
             <p role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">{{ session('success') }}</p>
         @endif
@@ -72,7 +72,7 @@
                             <div><dt class="inline font-medium">Riwayat review: </dt><dd class="inline">{{ $candidate->reviews_count }} catatan</dd></div>
                         </dl>
                     </div>
-                    <a class="inline-flex min-h-10 items-center justify-center rounded-lg border border-rose-200 px-4 py-2 text-sm font-medium text-rose-800 hover:bg-rose-50" href="{{ route('operational.evacuation-candidates.show', $candidate) }}">Tinjau kandidat</a>
+                    <a wire:navigate class="inline-flex min-h-10 items-center justify-center rounded-lg border border-rose-200 px-4 py-2 text-sm font-medium text-rose-800 hover:bg-rose-50" href="{{ route('operational.evacuation-candidates.show', $candidate) }}">Tinjau kandidat</a>
                 </article>
             @empty
                 <div class="rounded-2xl border border-rose-100 bg-white p-8 text-center text-sm text-gray-600">Tidak ada kandidat yang cocok.</div>

@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -6,218 +5,289 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Daftar Akun | SIGAP BENCANA</title>
 
-    <script src="https://cdn.tailwindcss.com"></script>
+    <x-app-assets />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        poppins: ['Poppins', 'sans-serif'],
-                    },
-                    colors: {
-                        sigap: '#D50032',
-                        softpink: '#FFF7FF',
-                    },
-                },
-            },
-        };
-    </script>
+    <style>
+        body { font-family: Poppins, sans-serif; }
+        ::selection { background: #D50032; color: #fff; }
+        :focus-visible { outline: 2px solid #D50032; outline-offset: 2px; }
+        .sigap-pin {
+            width: 18px;
+            height: 18px;
+            flex: none;
+            display: inline-grid;
+            place-items: center;
+            border: 2px solid #fff;
+            border-radius: 50% 50% 50% 0;
+            transform: rotate(-45deg);
+            background: #D50032;
+        }
+        .sigap-pin::after {
+            content: '';
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #fff;
+        }
+    </style>
 </head>
 
-<body class="min-h-screen bg-[#FFECEE] font-poppins text-[#17131b] md:flex md:items-center md:justify-center md:p-6">
+<body class="min-h-screen bg-white font-poppins text-ink">
 
-    <main class="grid min-h-screen w-full overflow-hidden bg-softpink md:min-h-[650px] md:max-w-[1050px] md:grid-cols-[1.15fr_.85fr] md:rounded-[22px] md:border-[2px] md:border-[#d2cbd7]">
+    <main wire:transition.navigate class="flex min-h-screen flex-col lg:h-screen lg:min-h-0 lg:flex-row lg:overflow-hidden">
 
-        <!-- Form Registrasi -->
-        <section class="flex flex-col justify-center px-6 py-8 sm:px-10 md:px-9 md:py-7">
+        <aside class="relative hidden overflow-hidden bg-ink lg:block lg:w-[56%]">
+            <img src="{{ asset('images/home-hero.png') }}"
+                 alt="Tim penanggulangan bencana bersiap di lereng gunung"
+                 class="absolute inset-0 h-full w-full object-cover object-[65%_center]">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-black/15" aria-hidden="true"></div>
 
-            <a href="{{ url('/') }}"
-               class="mb-3 inline-flex w-fit items-center gap-3 text-sm text-gray-400 transition hover:text-sigap">
-                <i class="fa-solid fa-arrow-left"></i>
-                Kembali ke Beranda
-            </a>
-
-            <h1 class="text-2xl font-bold sm:text-[27px]">Buat Akun</h1>
-
-            <p class="mb-4 mt-1 text-sm leading-relaxed text-gray-400">
-                Daftar untuk mengakses semua fitur SIGAP Bencana
-            </p>
-
-            @if (session('success'))
-                <div class="mb-3 rounded-md border border-green-200 bg-green-50 p-3 text-sm text-green-700">
-                    {{ session('success') }}
-                </div>
-            @endif
-
-            @if ($errors->any())
-                <div class="mb-3 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-                    Terdapat kesalahan. Silakan periksa kembali data kamu.
-                </div>
-            @endif
-
-            <!-- Form belum terhubung ke database -->
-            <form action="{{ route('register.store') }}" method="POST" class="space-y-3">
-                @csrf
-
-                <!-- Nama Lengkap -->
-                <div>
-                    <div class="flex min-h-[43px] items-center gap-3 rounded border border-[#bcb6bf] bg-white px-3 transition focus-within:border-sigap">
-                        <i class="fa-regular fa-user w-4 text-center text-gray-600"></i>
-                        <input
-                            type="text"
-                            name="name"
-                            placeholder="Nama Lengkap"
-                            value="{{ old('name') }}"
-                            autocomplete="name"
-                            required
-                            class="w-full min-w-0 bg-transparent py-2 text-xs outline-none placeholder:text-gray-500"
-                        >
-                    </div>
-                    @error('name')
-                        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <!-- Email -->
-                <div>
-                    <div class="flex min-h-[43px] items-center gap-3 rounded border border-[#bcb6bf] bg-white px-3 transition focus-within:border-sigap">
-                        <i class="fa-regular fa-envelope w-4 text-center text-gray-600"></i>
-                        <input
-                            type="email"
-                            name="email"
-                            placeholder="Email"
-                            value="{{ old('email') }}"
-                            autocomplete="email"
-                            required
-                            class="w-full min-w-0 bg-transparent py-2 text-xs outline-none placeholder:text-gray-500"
-                        >
-                    </div>
-                    @error('email')
-                        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <!-- Nomor Telepon -->
-                <div>
-                    <div class="flex min-h-[43px] items-center gap-3 rounded border border-[#bcb6bf] bg-white px-3 transition focus-within:border-sigap">
-                        <i class="fa-solid fa-phone w-4 text-center text-gray-600"></i>
-                        <input
-                            type="tel"
-                            name="phone"
-                            placeholder="Nomor Telepon"
-                            value="{{ old('phone') }}"
-                            autocomplete="tel"
-                            class="w-full min-w-0 bg-transparent py-2 text-xs outline-none placeholder:text-gray-500"
-                        >
-                    </div>
-                    @error('phone')
-                        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <!-- Kata Sandi -->
-                <div>
-                    <div class="flex min-h-[43px] items-center gap-3 rounded border border-[#bcb6bf] bg-white px-3 transition focus-within:border-sigap">
-                        <i class="fa-solid fa-lock w-4 text-center text-gray-600"></i>
-                        <input
-                            type="password"
-                            id="password"
-                            name="password"
-                            placeholder="Kata Sandi"
-                            autocomplete="new-password"
-                            required
-                            class="w-full min-w-0 bg-transparent py-2 text-xs outline-none placeholder:text-gray-500"
-                        >
-                        <button type="button" onclick="togglePassword('password', this)" class="text-gray-600 hover:text-sigap" aria-label="Tampilkan kata sandi">
-                            <i class="fa-regular fa-eye-slash"></i>
-                        </button>
-                    </div>
-                    @error('password')
-                        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <!-- Konfirmasi Kata Sandi -->
-                <div>
-                    <div class="flex min-h-[43px] items-center gap-3 rounded border border-[#bcb6bf] bg-white px-3 transition focus-within:border-sigap">
-                        <i class="fa-solid fa-lock w-4 text-center text-gray-600"></i>
-                        <input
-                            type="password"
-                            id="password_confirmation"
-                            name="password_confirmation"
-                            placeholder="Konfirmasi Kata Sandi"
-                            autocomplete="new-password"
-                            required
-                            class="w-full min-w-0 bg-transparent py-2 text-xs outline-none placeholder:text-gray-500"
-                        >
-                        <button type="button" onclick="togglePassword('password_confirmation', this)" class="text-gray-600 hover:text-sigap" aria-label="Tampilkan konfirmasi kata sandi">
-                            <i class="fa-regular fa-eye-slash"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Persetujuan -->
-                <label class="flex cursor-pointer items-start gap-2 text-[10px] leading-relaxed">
-                    <input
-                        type="checkbox"
-                        name="terms"
-                        value="1"
-                        required
-                        class="mt-0.5 h-4 w-4 shrink-0 accent-[#D50032]"
-                    >
-                    <span>
-                        Saya setuju dengan Syarat dan Ketentuan dan Kebijakan Privasi
-                    </span>
-                </label>
-
-                <!-- Tombol Daftar -->
-                <button
-                    type="submit"
-                    class="flex min-h-[44px] w-full items-center justify-center rounded bg-sigap px-4 text-sm font-medium text-white transition hover:bg-[#b9002b] focus:outline-none focus:ring-2 focus:ring-sigap focus:ring-offset-2"
-                >
-                    Daftar Akun
-                </button>
-            </form>
-
-            <p class="mt-4 text-center text-xs">
-                Sudah punya akun?
-                <a href="{{ route('login') }}" class="ml-1 font-semibold text-sigap hover:underline">
-                    Masuk
+            <div class="relative flex h-full flex-col justify-between p-10 xl:p-14">
+                <a wire:navigate href="{{ url('/') }}"
+                   class="inline-flex w-fit items-center rounded-xl bg-white px-4 py-2.5"
+                   aria-label="SIGAP BENCANA, kembali ke beranda">
+                    <img src="{{ asset('images/SigapBencanaLogo.png') }}"
+                         alt="SIGAP BENCANA"
+                         class="h-9 w-auto object-contain">
                 </a>
-            </p>
-        </section>
 
-        <!-- Gambar Sisi Kanan: Desktop -->
-        <aside class="relative hidden overflow-hidden bg-slate-200 md:block">
-            <img
-                src="{{ asset('images/registration-background-w.png') }}"
-                alt="Pemandangan alam Indonesia"
-                class="absolute inset-0 h-full w-full object-cover"
-            >
-            <div class="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/20"></div>
-            <p class="absolute left-7 top-10 max-w-[280px] text-lg font-medium leading-relaxed text-white">
-                Informasi yang tepat hari ini, keselamatan yang lebih baik untuk esok.
-            </p>
+                <div class="max-w-lg">
+                    <h2 class="text-3xl font-semibold leading-[1.15] text-white xl:text-[40px]">
+                        Laporkan, terima peringatan, cari jalur aman
+                    </h2>
+                    <p class="mt-4 max-w-md text-sm leading-relaxed text-white/75">
+                        Akun warga menghubungkan laporan Anda dengan petugas dan titik evakuasi terdekat.
+                    </p>
+                    <p class="mt-8 flex items-center gap-2.5 text-xs font-medium text-white/70">
+                        <span class="sigap-pin" aria-hidden="true"></span>
+                        Titik evakuasi terverifikasi
+                    </p>
+                </div>
+            </div>
         </aside>
 
+        <section class="flex flex-1 flex-col px-6 py-10 sm:px-10 lg:h-full lg:overflow-y-auto lg:px-14 xl:px-20">
+            <div class="mx-auto my-auto w-full max-w-[400px]">
+
+                <div class="mb-8 flex items-center justify-between lg:hidden">
+                    <a wire:navigate href="{{ url('/') }}" aria-label="SIGAP BENCANA, kembali ke beranda">
+                        <img src="{{ asset('images/SigapBencanaLogo.png') }}"
+                             alt="SIGAP BENCANA"
+                             class="h-9 w-auto object-contain">
+                    </a>
+                    <a wire:navigate href="{{ url('/') }}"
+                       class="inline-flex items-center gap-2 text-sm text-gray-500 transition-colors hover:text-sigap">
+                        <i class="fa-solid fa-arrow-left text-xs" aria-hidden="true"></i>
+                        Beranda
+                    </a>
+                </div>
+
+                <a wire:navigate href="{{ url('/') }}"
+                   class="hidden items-center gap-2 text-sm text-gray-500 transition-colors hover:text-sigap lg:inline-flex">
+                    <i class="fa-solid fa-arrow-left text-xs" aria-hidden="true"></i>
+                    Kembali ke beranda
+                </a>
+
+                <h1 class="text-[28px] font-semibold leading-tight tracking-tight lg:mt-8">Buat akun</h1>
+                <p class="mt-2 text-sm leading-relaxed text-gray-600">
+                    Isi data untuk mulai memantau wilayah Anda.
+                </p>
+
+                @if (session('success'))
+                    <div role="status"
+                         class="mt-6 flex items-start gap-2.5 rounded-[10px] border border-emerald-100 bg-emerald-50 px-4 py-3 text-[13px] leading-relaxed text-emerald-800">
+                        <i class="fa-solid fa-circle-check mt-0.5 text-emerald-600" aria-hidden="true"></i>
+                        <span>{{ session('success') }}</span>
+                    </div>
+                @endif
+
+                <form action="{{ route('register.store') }}" method="POST" class="mt-8 space-y-5">
+                    @csrf
+
+                    <div>
+                        <label for="name" class="mb-2 block text-[13px] font-medium text-gray-700">
+                            Nama lengkap
+                        </label>
+                        <div class="relative">
+                            <span class="pointer-events-none absolute inset-y-0 left-4 flex items-center text-gray-400" aria-hidden="true">
+                                <i class="fa-regular fa-user text-sm"></i>
+                            </span>
+                            <input
+                                id="name"
+                                type="text"
+                                name="name"
+                                value="{{ old('name') }}"
+                                autocomplete="name"
+                                required
+                                @error('name') aria-invalid="true" aria-describedby="name-error" @enderror
+                                class="h-12 w-full rounded-[10px] border border-gray-200 bg-white pl-12 pr-4 text-sm text-ink outline-none transition-colors focus:border-sigap">
+                        </div>
+                        @error('name')
+                            <p id="name-error" class="mt-2 text-xs text-red-700">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div>
+                        <label for="email" class="mb-2 block text-[13px] font-medium text-gray-700">
+                            Email
+                        </label>
+                        <div class="relative">
+                            <span class="pointer-events-none absolute inset-y-0 left-4 flex items-center text-gray-400" aria-hidden="true">
+                                <i class="fa-regular fa-envelope text-sm"></i>
+                            </span>
+                            <input
+                                id="email"
+                                type="email"
+                                name="email"
+                                value="{{ old('email') }}"
+                                autocomplete="email"
+                                required
+                                @error('email') aria-invalid="true" aria-describedby="email-error" @enderror
+                                class="h-12 w-full rounded-[10px] border border-gray-200 bg-white pl-12 pr-4 text-sm text-ink outline-none transition-colors focus:border-sigap">
+                        </div>
+                        @error('email')
+                            <p id="email-error" class="mt-2 text-xs text-red-700">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div>
+                        <label for="phone" class="mb-2 flex items-baseline gap-2 text-[13px] font-medium text-gray-700">
+                            Nomor telepon
+                            <span class="font-normal text-gray-400">Opsional</span>
+                        </label>
+                        <div class="relative">
+                            <span class="pointer-events-none absolute inset-y-0 left-4 flex items-center text-gray-400" aria-hidden="true">
+                                <i class="fa-solid fa-phone text-sm"></i>
+                            </span>
+                            <input
+                                id="phone"
+                                type="tel"
+                                name="phone"
+                                value="{{ old('phone') }}"
+                                autocomplete="tel"
+                                @error('phone') aria-invalid="true" aria-describedby="phone-error" @enderror
+                                class="h-12 w-full rounded-[10px] border border-gray-200 bg-white pl-12 pr-4 text-sm text-ink outline-none transition-colors focus:border-sigap">
+                        </div>
+                        @error('phone')
+                            <p id="phone-error" class="mt-2 text-xs text-red-700">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div>
+                        <label for="password" class="mb-2 block text-[13px] font-medium text-gray-700">
+                            Kata sandi
+                        </label>
+                        <div class="relative">
+                            <span class="pointer-events-none absolute inset-y-0 left-4 flex items-center text-gray-400" aria-hidden="true">
+                                <i class="fa-solid fa-lock text-sm"></i>
+                            </span>
+                            <input
+                                id="password"
+                                type="password"
+                                name="password"
+                                autocomplete="new-password"
+                                required
+                                aria-describedby="{{ $errors->has('password') ? 'password-error' : 'password-hint' }}"
+                                @error('password') aria-invalid="true" @enderror
+                                class="h-12 w-full rounded-[10px] border border-gray-200 bg-white pl-12 pr-12 text-sm text-ink outline-none transition-colors focus:border-sigap">
+                            <button
+                                type="button"
+                                data-password-toggle="password"
+                                aria-label="Tampilkan kata sandi"
+                                class="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-gray-400 transition-colors hover:text-sigap">
+                                <i class="fa-regular fa-eye-slash text-sm" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                        @error('password')
+                            <p id="password-error" class="mt-2 text-xs text-red-700">{{ $message }}</p>
+                        @else
+                            <p id="password-hint" class="mt-2 text-xs text-gray-500">Minimal 8 karakter</p>
+                        @enderror
+                    </div>
+
+                    <div>
+                        <label for="password_confirmation" class="mb-2 block text-[13px] font-medium text-gray-700">
+                            Konfirmasi kata sandi
+                        </label>
+                        <div class="relative">
+                            <span class="pointer-events-none absolute inset-y-0 left-4 flex items-center text-gray-400" aria-hidden="true">
+                                <i class="fa-solid fa-lock text-sm"></i>
+                            </span>
+                            <input
+                                id="password_confirmation"
+                                type="password"
+                                name="password_confirmation"
+                                autocomplete="new-password"
+                                required
+                                class="h-12 w-full rounded-[10px] border border-gray-200 bg-white pl-12 pr-12 text-sm text-ink outline-none transition-colors focus:border-sigap">
+                            <button
+                                type="button"
+                                data-password-toggle="password_confirmation"
+                                data-password-name="konfirmasi kata sandi"
+                                aria-label="Tampilkan konfirmasi kata sandi"
+                                class="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-gray-400 transition-colors hover:text-sigap">
+                                <i class="fa-regular fa-eye-slash text-sm" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="flex cursor-pointer items-start gap-2.5 text-[13px] leading-relaxed text-gray-600">
+                            <input
+                                type="checkbox"
+                                name="terms"
+                                value="1"
+                                required
+                                @error('terms') aria-invalid="true" aria-describedby="terms-error" @enderror
+                                class="mt-0.5 h-5 w-5 shrink-0 rounded border-gray-300 accent-sigap">
+                            <span>Saya setuju dengan Syarat dan Ketentuan serta Kebijakan Privasi SIGAP Bencana</span>
+                        </label>
+                        @error('terms')
+                            <p id="terms-error" class="mt-2 text-xs text-red-700">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="flex h-12 w-full items-center justify-center rounded-[10px] bg-sigap px-4 text-[15px] font-medium text-white transition-colors hover:bg-[#B0001F]">
+                        Buat akun
+                    </button>
+
+                    <p class="pt-1 text-center text-sm text-gray-600">
+                        Sudah punya akun?
+                        <a wire:navigate href="{{ route('login') }}" class="font-medium text-sigap hover:underline">
+                            Masuk
+                        </a>
+                    </p>
+                </form>
+
+            </div>
+        </section>
     </main>
 
     <script>
-        function togglePassword(id, button) {
-            const input = document.getElementById(id);
-            const icon = button.querySelector('i');
-            const show = input.type === 'password';
+        document.querySelectorAll('[data-password-toggle]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                const input = document.getElementById(button.dataset.passwordToggle);
+                const icon = button.querySelector('i');
+                const isHidden = input.type === 'password';
 
-            input.type = show ? 'text' : 'password';
-            icon.className = show
-                ? 'fa-regular fa-eye'
-                : 'fa-regular fa-eye-slash';
-        }
+                input.type = isHidden ? 'text' : 'password';
+                icon.className = isHidden
+                    ? 'fa-regular fa-eye text-sm'
+                    : 'fa-regular fa-eye-slash text-sm';
+
+                button.setAttribute(
+                    'aria-label',
+                    (isHidden ? 'Sembunyikan ' : 'Tampilkan ') + (button.dataset.passwordName || 'kata sandi')
+                );
+            });
+        });
     </script>
 
 </body>

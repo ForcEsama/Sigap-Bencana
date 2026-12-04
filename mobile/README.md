@@ -17,6 +17,38 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000/api
 Debug builds allow cleartext HTTP through
 `android/app/src/debug/AndroidManifest.xml` only.
 
+## Chrome / Flutter web (development, no phone or emulator)
+
+Chrome runs on the developer machine, so the API must use `localhost`, not the
+emulator bridge address (`10.0.2.2`) and not a LAN IP. The web default is
+`http://localhost:8000/api` and Laravel must be reachable at that address.
+
+```powershell
+cd mobile
+flutter run -d chrome
+```
+
+Pass the define explicitly only when Laravel uses a different port:
+
+```powershell
+flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:<PORT>/api
+```
+
+If testing a built bundle instead of the dev server:
+
+```powershell
+cd mobile
+flutter build web --debug --dart-define=API_BASE_URL=http://localhost:8000/api
+python -m http.server 8080 --directory build/web
+```
+
+Then open `http://localhost:8080`. Keep both the Flutter web page and the API
+on `localhost` so the browser treats the origin as secure; opening the web app
+through a LAN IP can break secure storage and cross-origin requests.
+
+Release web builds still require HTTPS, so do not use the localhost debug URL
+for `flutter build web` in release mode.
+
 ## Physical Android device on a LAN (development)
 
 Use the Windows host's reachable LAN IPv4 address, not `localhost` and not the

@@ -26,6 +26,16 @@ class EvacuationPostResource extends JsonResource
             && $longitude >= -180
             && $longitude <= 180;
         $metadata = $post->relationLoaded('metadata') ? $post->metadata : null;
+        $locationCode = $post->relationLoaded('externalRecords')
+            ? $post->externalRecords->first()?->import_location_code
+            : null;
+        $imagePath = null;
+        if (is_string($locationCode) && preg_match('/^[A-I][12]$/', $locationCode) === 1) {
+            $candidateImagePath = 'images/evacuation/tea-'.strtolower($locationCode).'.jpg';
+            if (is_file(public_path($candidateImagePath))) {
+                $imagePath = $candidateImagePath;
+            }
+        }
 
         return [
             'id' => $post->id,
@@ -45,6 +55,7 @@ class EvacuationPostResource extends JsonResource
             'contact_phone' => $post->contact_phone,
             'status' => $post->status,
             'distance_km' => $post->getAttribute('distance_km'),
+            'image_path' => $imagePath,
             'administrative_area' => $metadata === null ? null : [
                 'district_code' => $metadata->district_code,
                 'district_name' => $metadata->district_name,

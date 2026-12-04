@@ -16,7 +16,20 @@ class ProfileController extends Controller
 {
     public function edit(Request $request): View
     {
-        return view('profile.edit', ['user' => $request->user()]);
+        $regionsPath = database_path('data/indonesian_regions.json');
+        $regions = [];
+
+        if (is_file($regionsPath)) {
+            $decoded = json_decode((string) file_get_contents($regionsPath), true);
+            if (is_array($decoded) && is_array($decoded['provinces'] ?? null)) {
+                $regions = $decoded['provinces'];
+            }
+        }
+
+        return view('profile.edit', [
+            'user' => $request->user(),
+            'regions' => $regions,
+        ]);
     }
 
     public function update(Request $request): RedirectResponse

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'news_article.dart';
 import 'news_detail_page.dart';
@@ -80,6 +80,7 @@ class _NewsPageState extends State<NewsPage> {
       backgroundColor: _pink,
       body: SafeArea(
         child: CustomScrollView(
+          key: const PageStorageKey('news-list-scroll'),
           slivers: [
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),

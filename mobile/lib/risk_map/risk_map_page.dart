@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../config/api_config.dart';
@@ -11,6 +11,7 @@ import '../profile/location_service.dart';
 import '../profile/profile_page.dart';
 import '../sos/sos_activation_page.dart';
 import '../widgets/app_bottom_navigation.dart';
+import '../widgets/app_navigation.dart';
 import 'risk_map_service.dart';
 import 'location_analysis_service.dart';
 
@@ -116,45 +117,20 @@ class _RiskMapPageState extends State<RiskMapPage> {
   }
 
   void _selectDestination(BuildContext context, AppDestination destination) {
-    switch (destination) {
-      case AppDestination.home:
-        Navigator.of(context).popUntil((route) => route.isFirst);
-        break;
-      case AppDestination.map:
-        break;
-      case AppDestination.profile:
-        if (widget.guestMode) {
-          _openGuestSection(context, destination);
-          break;
-        }
-        Navigator.of(context).push(
-          NoTransitionPageRoute<void>(builder: (_) => const ProfilePage()),
-        );
-        break;
-      case AppDestination.sos:
-        if (widget.guestMode) {
-          _openGuestSection(context, destination);
-          break;
-        }
-        Navigator.of(context).push(
-          NoTransitionPageRoute<void>(
-            builder: (_) => const SosActivationPage(),
-          ),
-        );
-        break;
-      case AppDestination.notifications:
-        if (widget.guestMode) {
-          _openGuestSection(context, destination);
-          break;
-        }
-        Navigator.of(context).push(
-          NoTransitionPageRoute<void>(builder: (_) => const NotificationPage()),
-        );
-        break;
-    }
+    AppDestinationNavigator.select(
+      context,
+      selected: AppDestination.map,
+      destination: destination,
+      pages: {
+        AppDestination.profile: () => const ProfilePage(),
+        AppDestination.sos: () => const SosActivationPage(),
+        AppDestination.notifications: () => const NotificationPage(),
+      },
+      guestPage: widget.guestMode ? _guestPage : null,
+    );
   }
 
-  void _openGuestSection(BuildContext context, AppDestination destination) {
+  Widget? _guestPage(AppDestination destination) {
     final (title, description, icon) = switch (destination) {
       AppDestination.sos => (
         'SOS',
@@ -174,15 +150,11 @@ class _RiskMapPageState extends State<RiskMapPage> {
       AppDestination.home || AppDestination.map => ('', '', Icons.info),
     };
 
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => GuestAccessPage(
-          title: title,
-          description: description,
-          icon: icon,
-          selectedDestination: destination,
-        ),
-      ),
+    return GuestAccessPage(
+      title: title,
+      description: description,
+      icon: icon,
+      selectedDestination: destination,
     );
   }
 

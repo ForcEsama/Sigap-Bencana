@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Wilayah Peringatan - SIGAP BENCANA</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <x-app-assets />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <style>
@@ -19,10 +19,10 @@
 <body class="min-h-screen bg-[#fff3f4] text-gray-900">
 <div class="min-h-screen lg:flex">
     <x-information-sidebar active="warning-regions" />
-    <main class="min-w-0 flex-1 space-y-5 px-4 py-6 sm:px-7 lg:px-10">
+    <main wire:transition.navigate class="min-w-0 flex-1 space-y-5 px-4 py-6 sm:px-7 lg:px-10">
         @include('components.operational-user-header')
         <div class="lg:hidden">
-            <button type="button" onclick="toggleMenu()" aria-label="Buka menu" class="inline-flex items-center gap-2 rounded-lg border border-rose-200 bg-white px-3 py-2"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg> Menu</button>
+            <button type="button" onclick="toggleMenu()" aria-label="Buka menu" class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-rose-200 bg-white px-3"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg> Menu</button>
         </div>
         @if (session('success'))
             <p class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900" role="status">{{ session('success') }}</p>
@@ -108,7 +108,7 @@
                                 </select>
                             </label>
                             <button type="submit" class="rounded-lg border border-gray-300 px-4 py-2 text-sm">Cari / Filter</button>
-                            <a href="{{ route('operational.warning-regions.index', ['warning_id' => $selectedWarning->id]) }}" class="rounded-lg px-4 py-2 text-center text-sm text-rose-700 hover:bg-rose-50">Reset pencarian</a>
+                            <a wire:navigate href="{{ route('operational.warning-regions.index', ['warning_id' => $selectedWarning->id]) }}" class="rounded-lg px-4 py-2 text-center text-sm text-rose-700 hover:bg-rose-50">Reset pencarian</a>
                         </form>
 
                         <form method="POST" action="{{ route('operational.warning-regions.store', $selectedWarning->id) }}" class="mt-3">

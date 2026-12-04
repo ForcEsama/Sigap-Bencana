@@ -4,27 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tempat Evakuasi Padang - SIGAP BENCANA</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <x-app-assets />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { poppins: ['Poppins', 'sans-serif'] },
-                    colors: { sigap: '#D2002F', blush: '#FFECED' },
-                },
-            },
-        };
-    </script>
     <style>
         body { font-family: Poppins, sans-serif; }
         .nav-item { display: flex; align-items: center; gap: 14px; border-radius: 8px; padding: 10px 12px; color: #191919; }
         .nav-item.active { color: #c9002c; background: #ffb8bd; }
         #evacuation-map { min-height: 420px; height: min(70vh, 760px); }
         .user-location-dot { width: 18px; height: 18px; border-radius: 50%; background: #1686e8; border: 3px solid #fff; box-shadow: 0 0 0 7px rgba(22, 134, 232, 0.2), 0 1px 4px rgba(0, 0, 0, 0.35); }
+        .evacuation-pin { width: 28px; height: 28px; border: 2px solid #fff; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: #c9002c; box-shadow: 0 1px 5px #0006; display: grid; place-items: center; }
+        .evacuation-pin::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #fff; }
         @media (max-width: 1023px) {
             #sidebar { display: none; }
             #sidebar.open { display: flex; position: fixed; inset: 0 auto 0 0; z-index: 50; width: min(270px, 86vw); overflow-y: auto; box-shadow: 10px 0 30px #0002; }
@@ -36,23 +28,23 @@
     @auth
         <aside id="sidebar" class="hidden w-[238px] shrink-0 flex-col bg-white px-5 py-6 lg:flex">
             <div class="mb-7 flex items-center justify-between px-2">
-                <a href="{{ route('home') }}"><img src="{{ asset('images/SigapBencanaLogo.png') }}" alt="SIGAP BENCANA" class="h-12 w-auto"></a>
-                <button type="button" class="lg:hidden" onclick="toggleMenu()" aria-label="Tutup menu"><i class="fa-solid fa-xmark"></i></button>
+                <a data-navigate-ignore href="{{ route('home') }}"><img src="{{ asset('images/SigapBencanaLogo.png') }}" alt="SIGAP BENCANA" class="h-12 w-auto"></a>
+                <button type="button" class="inline-flex h-11 w-11 items-center justify-center rounded-lg hover:bg-rose-50 lg:hidden" onclick="toggleMenu()" aria-label="Tutup menu"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <nav class="flex flex-col gap-1 text-[15px]" aria-label="Navigasi utama">
-                <a class="nav-item" href="{{ route('home') }}"><i class="fa-solid fa-house w-5 text-center"></i>Home</a>
+                <a data-navigate-ignore class="nav-item" href="{{ route('home') }}"><i class="fa-solid fa-house w-5 text-center"></i>Home</a>
                 @include('components.operational-dashboard-link')
-                <a class="nav-item" href="{{ route('disaster-alerts.index') }}"><i class="fa-solid fa-triangle-exclamation w-5 text-center"></i>Peringatan Bencana</a>
-                <a class="nav-item" href="{{ route('risk-map.index') }}"><i class="fa-solid fa-map-location-dot w-5 text-center"></i>Peta Risiko</a>
-                <a class="nav-item" href="{{ route('reports.create') }}"><i class="fa-solid fa-file-circle-plus w-5 text-center"></i>Lapor Kejadian</a>
-                <a class="nav-item" href="{{ route('reports.index') }}"><i class="fa-solid fa-clock-rotate-left w-5 text-center"></i>Riwayat Laporan Saya</a>
-                <a class="nav-item active" href="{{ route('evacuation-posts.index') }}" aria-current="page"><i class="fa-solid fa-tent w-5 text-center"></i>Tempat Evakuasi</a>
-                <a class="nav-item" href="{{ route('sos.create') }}"><i class="fa-regular fa-circle-dot w-5 text-center"></i>SOS</a>
-                <a class="nav-item" href="{{ route('news-education.index') }}"><i class="fa-solid fa-newspaper w-5 text-center"></i>Berita &amp; Edukasi</a>
-                <a class="nav-item" href="{{ route('emergency-contacts.index') }}"><i class="fa-solid fa-phone w-5 text-center"></i>Kontak Darurat</a>
-                <a class="nav-item" href="{{ route('about.index') }}"><i class="fa-solid fa-circle-exclamation w-5 text-center"></i>Tentang</a>
-                <a class="nav-item" href="{{ route('help.index') }}"><i class="fa-regular fa-circle-question w-5 text-center"></i>Bantuan</a>
-                <a class="nav-item" href="{{ route('profile.edit') }}"><i class="fa-regular fa-user w-5 text-center"></i>Profil</a>
+                <a wire:navigate class="nav-item" href="{{ route('disaster-alerts.index') }}"><i class="fa-solid fa-triangle-exclamation w-5 text-center"></i>Peringatan Bencana</a>
+                <a data-navigate-ignore class="nav-item" href="{{ route('risk-map.index') }}"><i class="fa-solid fa-map-location-dot w-5 text-center"></i>Peta Risiko</a>
+                <a wire:navigate class="nav-item" href="{{ route('reports.create') }}"><i class="fa-solid fa-file-circle-plus w-5 text-center"></i>Lapor Kejadian</a>
+                <a wire:navigate class="nav-item" href="{{ route('reports.index') }}"><i class="fa-solid fa-clock-rotate-left w-5 text-center"></i>Riwayat Laporan Saya</a>
+                <a data-navigate-ignore class="nav-item active" href="{{ route('evacuation-posts.index') }}" aria-current="page"><i class="fa-solid fa-tent w-5 text-center"></i>Tempat Evakuasi</a>
+                <a wire:navigate class="nav-item" href="{{ route('sos.create') }}"><i class="fa-regular fa-circle-dot w-5 text-center"></i>SOS</a>
+                <a wire:navigate class="nav-item" href="{{ route('news-education.index') }}"><i class="fa-solid fa-newspaper w-5 text-center"></i>Berita &amp; Edukasi</a>
+                <a wire:navigate class="nav-item" href="{{ route('emergency-contacts.index') }}"><i class="fa-solid fa-phone w-5 text-center"></i>Kontak Darurat</a>
+                <a wire:navigate class="nav-item" href="{{ route('about.index') }}"><i class="fa-solid fa-circle-exclamation w-5 text-center"></i>Tentang</a>
+                <a wire:navigate class="nav-item" href="{{ route('help.index') }}"><i class="fa-regular fa-circle-question w-5 text-center"></i>Bantuan</a>
+                <a wire:navigate class="nav-item" href="{{ route('profile.edit') }}"><i class="fa-regular fa-user w-5 text-center"></i>Profil</a>
                 <form action="{{ route('logout') }}" method="POST" class="mt-1">
                     @csrf
                     <button class="nav-item w-full text-left" type="submit"><i class="fa-solid fa-arrow-right-from-bracket w-5 text-center"></i>Keluar</button>
@@ -63,19 +55,15 @@
         <x-guest-sidebar active="evacuation" />
     @endauth
 
-    <main class="min-w-0 flex-1 px-4 py-5 sm:px-7 lg:px-10 lg:py-7">
-        <header class="mb-5 flex items-start justify-between gap-4">
-            <div class="flex gap-3">
-                <button type="button" class="mt-1 text-xl lg:hidden" onclick="toggleMenu()" aria-label="Buka menu"><i class="fa-solid fa-bars"></i></button>
-                <div>
-                    <h1 class="text-2xl font-semibold sm:text-3xl">Tempat Evakuasi Padang</h1>
-                    <p class="mt-1 text-sm text-gray-600 sm:text-base">Titik evakuasi di Kota Padang yang telah ditinjau dan dipublikasikan.</p>
-                </div>
-            </div>
-            <div class="flex shrink-0 items-center gap-2 pt-1 sm:gap-3">
-                @auth <x-notification-bell /> @endauth
-                @auth <span class="flex h-8 w-8 items-center justify-center rounded-full bg-gray-500 text-sm text-white">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span> @endauth
-                @auth <span class="hidden sm:inline">{{ auth()->user()->name }}</span> @endauth
+    <div class="min-w-0 flex-1">
+    <x-context-bar :title="'Tempat Evakuasi Padang'" />
+
+    <main wire:transition.navigate class="min-w-0 px-4 py-5 sm:px-7 lg:px-10 lg:py-7">
+        <header class="mb-5 flex items-start gap-3">
+            <button type="button" class="mt-1 inline-flex h-11 w-11 shrink-0 items-center justify-center text-xl lg:hidden" onclick="toggleMenu()" aria-label="Buka menu"><i class="fa-solid fa-bars"></i></button>
+            <div>
+                <h1 class="text-2xl font-semibold sm:text-3xl">Tempat Evakuasi Padang</h1>
+                <p class="mt-1 text-sm text-gray-600 sm:text-base">Titik evakuasi di Kota Padang yang telah ditinjau dan dipublikasikan.</p>
             </div>
         </header>
 
@@ -150,7 +138,7 @@
 
                 <div id="post-list" class="max-h-[72vh] space-y-3 overflow-y-auto pr-1">
                     @foreach ($planningDestinations as $destination)
-                        <article data-csv-card="{{ $destination['location_code'] }}" data-name="{{ mb_strtolower($destination['name']) }}" data-address="{{ mb_strtolower($destination['address']) }}" data-code="{{ mb_strtolower($destination['location_code']) }}" class="rounded-xl border border-gray-200 bg-white p-4 shadow-sm transition hover:border-rose-300">
+                        <article data-csv-card="{{ $destination['location_code'] }}" data-name="{{ mb_strtolower($destination['name']) }}" data-address="{{ mb_strtolower($destination['address']) }}" data-code="{{ mb_strtolower($destination['location_code']) }}" class="cursor-pointer rounded-xl border border-gray-200 bg-white p-4 shadow-sm transition hover:border-rose-300 focus-within:ring-2 focus-within:ring-rose-200">
                             <div class="flex items-start gap-3">
                                 @if ($destination['image_path'])
                                     <img src="{{ asset($destination['image_path']) }}" alt="Foto referensi dokumen untuk {{ $destination['location_code'] }}" class="h-16 w-16 shrink-0 rounded-lg object-cover sm:h-20 sm:w-20" loading="lazy" decoding="async">
@@ -164,8 +152,8 @@
                                             <h3 class="mt-1 break-words font-semibold">{{ $destination['name'] }}</h3>
                                         </div>
                                         <div class="flex flex-wrap items-center justify-end gap-1.5">
-                                            <span data-distance hidden class="rounded-full bg-rose-50 px-2.5 py-1 text-[11px] font-semibold text-sigap"></span>
-                                            <span class="rounded-full bg-rose-50 px-2.5 py-1 text-[11px] font-semibold text-sigap">{{ $destination['status_label'] }}</span>
+                                            <span data-distance hidden class="rounded-full bg-rose-50 px-2.5 py-1 text-xs font-semibold text-sigap"></span>
+                                            <span class="rounded-full bg-rose-50 px-2.5 py-1 text-xs font-semibold text-sigap">{{ $destination['status_label'] }}</span>
                                         </div>
                                     </div>
                                     <p class="mt-2 flex gap-2 text-sm leading-relaxed text-gray-600"><i class="fa-solid fa-location-dot mt-1 shrink-0 text-sigap" aria-hidden="true"></i><span>{{ $destination['address'] }}</span></p>
@@ -178,8 +166,9 @@
                                     <p class="mt-2 text-xs text-gray-500">Sumber: {{ $destination['source_document'] }} · hlm. {{ $destination['source_page'] }}</p>
                                     @if ($destination['has_candidate_coordinates'])
                                         <div class="mt-3 flex flex-wrap items-center gap-4">
-                                            <button type="button" data-focus-csv="{{ $destination['location_code'] }}" class="inline-flex items-center gap-1.5 text-sm font-medium text-sigap hover:underline focus:outline-none focus:ring-2 focus:ring-sigap"><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i>Lihat di peta</button>
-                                            <a href="{{ $destination['detail_url'] }}" class="inline-flex items-center gap-1.5 text-sm font-medium text-gray-700 hover:text-sigap hover:underline"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>Detail lokasi</a>
+                                            <a href="https://www.google.com/maps/dir/?api=1&amp;destination={{ rawurlencode($destination['latitude'].','.$destination['longitude']) }}&amp;travelmode=driving" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-sigap px-3 py-2 text-sm font-medium text-white hover:bg-red-800 focus:outline-none focus:ring-2 focus:ring-sigap focus:ring-offset-2" aria-label="Buka rute menuju {{ $destination['name'] }} di Google Maps"><i class="fa-solid fa-route" aria-hidden="true"></i>Rute ke lokasi</a>
+                                            <button type="button" data-focus-csv="{{ $destination['location_code'] }}" class="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-sigap hover:underline focus:outline-none focus:ring-2 focus:ring-sigap"><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i>Lihat di peta</button>
+                                            <a wire:navigate href="{{ $destination['detail_url'] }}" class="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-gray-700 hover:text-sigap hover:underline"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>Detail lokasi</a>
                                         </div>
                                     @else
                                         <p class="mt-2 text-xs text-gray-600">Koordinat belum tersedia; marker tidak dibuat.</p>
@@ -199,14 +188,20 @@
                     </div>
                     <span class="inline-flex items-center gap-2 rounded-full bg-rose-50 px-3 py-1.5 text-xs font-medium text-sigap"><i class="fa-solid fa-location-dot" aria-hidden="true"></i>{{ count($planningDestinations) }} titik dipublikasikan</span>
                 </div>
-                <div id="evacuation-map" class="overflow-hidden rounded-lg bg-gray-100" role="application" aria-label="Peta tempat evakuasi Kota Padang"></div>
+                <div id="evacuation-map" class="relative overflow-hidden rounded-lg bg-gray-100" role="application" aria-label="Peta tempat evakuasi Kota Padang">
+                    <div id="evacuation-map-skeleton" class="absolute inset-0 z-[450] flex items-center justify-center bg-white/90 p-6">
+                        <div class="w-full max-w-xs"><x-skeleton :rows="3" /></div>
+                    </div>
+                </div>
                 <p id="map-message" class="mt-3 text-xs leading-relaxed text-gray-600" role="status" aria-live="polite">Titik menunjukkan lokasi yang telah ditinjau admin. Periksa kondisi lapangan sebelum digunakan.</p>
             </section>
         </div>
     </main>
+    </div>
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+@include('components.map-basemap-control')
 <script>
     const planningDestinations = @json($planningDestinations);
     const mappedDestinations = planningDestinations.filter((destination) =>
@@ -219,6 +214,7 @@
         && Number(destination.longitude) <= 180
     );
     const mapElement = document.getElementById('evacuation-map');
+    const mapSkeleton = document.getElementById('evacuation-map-skeleton');
     const mapMessage = document.getElementById('map-message');
     const markers = new Map();
     let map = null;
@@ -265,18 +261,22 @@
 
     if (mapElement && typeof L !== 'undefined') {
         map = L.map(mapElement, { scrollWheelZoom: true }).setView([-0.95, 100.36], 11);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        map.whenReady(() => mapSkeleton?.remove());
+        const defaultBaseLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 19,
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+            attribution: '&copy; <a wire:navigate href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
         }).addTo(map);
+        window.attachSigapBasemapControl(map, defaultBaseLayer);
 
         mappedDestinations.forEach((destination) => {
-            const marker = L.circleMarker([Number(destination.latitude), Number(destination.longitude)], {
-                radius: 9,
-                color: '#ffffff',
-                weight: 3,
-                fillColor: '#c9002c',
-                fillOpacity: 1,
+            const marker = L.marker([Number(destination.latitude), Number(destination.longitude)], {
+                icon: L.divIcon({
+                    className: '',
+                    html: '<div class="evacuation-pin" role="img" aria-label="Lokasi evakuasi"></div>',
+                    iconSize: [30, 38],
+                    iconAnchor: [15, 36],
+                    popupAnchor: [0, -32],
+                }),
             }).addTo(map);
             marker.bindPopup(candidatePopup(destination));
             markers.set(String(destination.location_code), marker);
@@ -293,6 +293,7 @@
         mapMessage.textContent = `${mappedDestinations.length} titik lokasi dipublikasikan ditampilkan pada peta. Koordinat berasal dari dokumen perencanaan Kota Padang.`;
         window.setTimeout(() => map.invalidateSize(), 100);
     } else if (mapElement) {
+        mapSkeleton?.remove();
         mapMessage.textContent = 'Peta tidak dapat dimuat. Data kandidat tetap tersedia pada daftar.';
     }
 
@@ -308,6 +309,33 @@
     const radiusFilter = document.getElementById('radius-filter');
     const locationStatus = document.getElementById('location-status');
     const destinationByCode = new Map(planningDestinations.map((destination) => [String(destination.location_code), destination]));
+
+    function focusDestinationOnMap(locationCode) {
+        const marker = markers.get(String(locationCode));
+        if (!map || !marker) return false;
+        if (!map.hasLayer(marker)) marker.addTo(map);
+
+        map.setView(marker.getLatLng(), Math.max(map.getZoom(), 14), { animate: true });
+        marker.openPopup();
+        window.requestAnimationFrame(() => map.invalidateSize({ pan: false }));
+
+        return true;
+    }
+
+    cards.forEach((card) => {
+        card.addEventListener('click', (event) => {
+            const target = event.target instanceof Element ? event.target : null;
+            if (target?.closest('a, button, input, select, textarea, [contenteditable="true"]')) return;
+
+            const didFocusMarker = focusDestinationOnMap(card.dataset.csvCard);
+            if (didFocusMarker && window.matchMedia('(max-width: 1023px)').matches) {
+                mapElement?.scrollIntoView({
+                    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+                    block: 'center',
+                });
+            }
+        });
+    });
 
     function setLocationStatus(message, isError = false) {
         locationStatus.textContent = message;
@@ -495,11 +523,7 @@
 
     document.querySelectorAll('[data-focus-csv]').forEach((button) => {
         button.addEventListener('click', () => {
-            const marker = markers.get(String(button.dataset.focusCsv));
-            if (!map || !marker) return;
-            map.setView(marker.getLatLng(), 14);
-            marker.openPopup();
-            map.invalidateSize();
+            focusDestinationOnMap(button.dataset.focusCsv);
         });
     });
 

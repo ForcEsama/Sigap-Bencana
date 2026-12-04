@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Detail Kandidat Evakuasi</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <x-app-assets />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <style>body{font-family:Poppins,sans-serif}</style>
@@ -12,13 +12,13 @@
 <body class="min-h-screen bg-[#fff3f4] text-gray-900">
 <div class="min-h-screen lg:flex">
     @include('components.information-sidebar', ['active' => 'evacuation-candidates'])
-    <main class="min-w-0 flex-1 space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-10">
+    <main wire:transition.navigate class="min-w-0 flex-1 space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-10">
         @include('components.operational-user-header')
-        <button type="button" onclick="document.getElementById('sidebar').classList.add('open')" class="rounded-lg border border-rose-200 bg-white px-3 py-2 text-sm font-medium text-rose-800 lg:hidden" aria-controls="sidebar">Menu</button>
+        <button type="button" onclick="document.getElementById('sidebar').classList.add('open')" class="inline-flex min-h-11 items-center rounded-lg border border-rose-200 bg-white px-3 text-sm font-medium text-rose-800 lg:hidden" aria-controls="sidebar">Menu</button>
         @if (session('success'))<p role="status" class="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900">{{ session('success') }}</p>@endif
         @if ($errors->any())<p role="alert" class="rounded-lg bg-rose-50 p-3 text-sm text-rose-900">{{ $errors->first() }}</p>@endif
         <header>
-            <a class="text-sm text-rose-700 underline" href="{{ route('operational.evacuation-candidates.index') }}">Kembali ke daftar</a>
+            <a wire:navigate class="inline-flex min-h-11 items-center text-sm text-rose-700 underline" href="{{ route('operational.evacuation-candidates.index') }}">Kembali ke daftar</a>
             <h1 class="mt-2 text-2xl font-semibold">{{ $candidate->name }}</h1>
             <p class="text-sm text-gray-600">Status verifikasi: {{ str_replace('_', ' ', $candidate->verification_status) }}</p>
             @if ($isManualCreate)<p class="mt-2 inline-flex rounded-full bg-amber-100 px-3 py-1 text-xs font-medium text-amber-900">Pengajuan manual · lokasi belum operasional</p>@endif
@@ -33,14 +33,14 @@
             <section class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
                 <p class="font-medium">Lokasi operasional sudah dibuat dengan status nonaktif</p>
                 <p class="mt-1">Aktifkan statusnya di halaman Kelola Tempat Evakuasi agar tampil untuk masyarakat.</p>
-                <a class="mt-2 inline-flex text-sm font-medium underline" href="{{ route('operational.evacuation-posts.index') }}">Buka Kelola Tempat Evakuasi</a>
+                <a wire:navigate class="mt-2 inline-flex text-sm font-medium underline" href="{{ route('operational.evacuation-posts.index') }}">Buka Kelola Tempat Evakuasi</a>
             </section>
         @endif
         @if ($isProposalUpdate)
             <section class="rounded-xl border border-indigo-100 bg-white p-5">
                 <h2 class="font-semibold">Proposal perubahan lokasi existing</h2>
                 <p class="mt-1 text-sm text-gray-600">Target tetap: {{ $proposalTarget?->name ?? 'Target tidak tersedia' }} · #{{ $candidate->proposal_target_evacuation_post_id }}</p>
-                <p class="mt-1 text-xs text-gray-500">Pengaju: {{ $candidate->submittedBy?->name ?? 'Tidak tercatat' }} · Versi {{ $candidate->revision_number ?? '—' }} · Grup {{ $candidate->revision_group_key ?? '—' }}</p>
+                <p class="mt-1 text-xs text-gray-500 break-all">Pengaju: {{ $candidate->submittedBy?->name ?? 'Tidak tercatat' }} · Versi {{ $candidate->revision_number ?? '—' }} · Grup {{ $candidate->revision_group_key ?? '—' }}</p>
                 @if ($proposalTarget && is_array($proposalPayload))
                     <div class="mt-4 overflow-x-auto">
                         <table class="w-full min-w-[600px] text-left text-sm"><thead><tr class="border-b"><th class="py-2 pr-4">Field</th><th class="py-2 pr-4">Nilai saat ini</th><th class="py-2">Nilai usulan</th></tr></thead><tbody>
@@ -53,7 +53,7 @@
                         </tbody></table>
                     </div>
                 @endif
-                <p class="mt-3 text-xs text-gray-500">Fingerprint baseline: {{ data_get($proposalPayload, 'baseline_fingerprint', '—') }}. Approval akan ditolak jika data target berubah sejak proposal dibuat.</p>
+                <p class="mt-3 text-xs text-gray-500 break-all">Fingerprint baseline: {{ data_get($proposalPayload, 'baseline_fingerprint', '—') }}. Approval akan ditolak jika data target berubah sejak proposal dibuat.</p>
             </section>
         @endif
         @if ($padangPlanningImport)
@@ -81,8 +81,8 @@
                     <div><dt class="font-medium">Alamat</dt><dd>{{ $candidate->address ?: 'Tidak tersedia' }}</dd></div>
                     <div><dt class="font-medium">Deskripsi</dt><dd>{{ $candidate->description ?: 'Tidak tersedia' }}</dd></div>
                     <div><dt class="font-medium">Koordinat</dt><dd>@if($candidate->latitude !== null && $candidate->longitude !== null){{ $candidate->latitude }}, {{ $candidate->longitude }} · <a class="text-rose-700 underline" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat={{ $candidate->latitude }}&mlon={{ $candidate->longitude }}#map=15/{{ $candidate->latitude }}/{{ $candidate->longitude }}">Buka peta</a>@else Tidak tersedia @endif</dd></div>
-                    <div><dt class="font-medium">ID sumber / kunci</dt><dd>{{ $candidate->external_record_id ?: $candidate->record_key }}</dd></div>
-                    <div><dt class="font-medium">Checksum / kode lokasi</dt><dd>{{ $candidate->import_file_checksum ?: '—' }} / {{ $candidate->import_location_code ?: '—' }}</dd></div>
+                    <div><dt class="font-medium">ID sumber / kunci</dt><dd class="break-all">{{ $candidate->external_record_id ?: $candidate->record_key }}</dd></div>
+                    <div><dt class="font-medium">Checksum / kode lokasi</dt><dd class="break-all">{{ $candidate->import_file_checksum ?: '—' }} / {{ $candidate->import_location_code ?: '—' }}</dd></div>
                     <div><dt class="font-medium">Pertama / terakhir terlihat</dt><dd>{{ $candidate->first_seen_at?->format('d/m/Y H:i') ?? '—' }} / {{ $candidate->last_seen_at?->format('d/m/Y H:i') ?? '—' }}</dd></div>
                 </dl>
             </div>
@@ -92,7 +92,7 @@
                     <div><dt class="font-medium">Nama</dt><dd>{{ $candidate->source?->name ?? 'Tidak tersedia' }}</dd></div>
                     <div><dt class="font-medium">Penyedia / pemilik</dt><dd>{{ $candidate->source?->provider_name ?: '—' }} / {{ $candidate->source?->owner_name ?: '—' }}</dd></div>
                     <div><dt class="font-medium">Atribusi / lisensi</dt><dd>{{ $candidate->source?->attribution ?: '—' }} / {{ $candidate->source?->license_name ?: '—' }}</dd></div>
-                    <div><dt class="font-medium">URL sumber</dt><dd>@if($candidate->source?->base_url)<a class="break-all text-rose-700 underline" href="{{ $candidate->source->base_url }}" target="_blank" rel="noopener">{{ $candidate->source->base_url }}</a>@else — @endif</dd></div>
+                    <div><dt class="font-medium">URL sumber</dt><dd>@if($candidate->source?->base_url)<a wire:navigate class="break-all text-rose-700 underline" href="{{ $candidate->source->base_url }}" target="_blank" rel="noopener">{{ $candidate->source->base_url }}</a>@else — @endif</dd></div>
                     <div><dt class="font-medium">Waktu sumber diamati</dt><dd>{{ $candidate->source_observed_at?->format('d/m/Y H:i') ?? '—' }}</dd></div>
                 </dl>
             </div>
@@ -116,7 +116,7 @@
                                     <h3 class="font-semibold">Versi {{ $version->revision_number ?? '—' }} · {{ $version->name }}</h3>
                                     <p class="text-sm text-gray-600">Diajukan {{ $version->created_at?->format('d/m/Y H:i') ?? 'waktu tidak tersedia' }} · Parent:
                                         @if ($version->revision_of_record_id)
-                                            <a class="text-rose-700 underline" href="{{ route('operational.evacuation-candidates.show', $version->revision_of_record_id) }}">#{{ $version->revision_of_record_id }}</a>
+                                            <a wire:navigate class="text-rose-700 underline" href="{{ route('operational.evacuation-candidates.show', $version->revision_of_record_id) }}">#{{ $version->revision_of_record_id }}</a>
                                         @else
                                             versi awal
                                         @endif
@@ -204,14 +204,14 @@
                     <div><dt class="font-medium">Grup revisi</dt><dd class="break-all">{{ $candidate->revision_group_key ?: 'Belum tercatat (data lama)' }}</dd></div>
                     <div><dt class="font-medium">Versi</dt><dd>{{ $candidate->revision_number ?: 'Belum tercatat' }} {{ $isLatestVersion ? '· versi terbaru' : '· versi lama' }}</dd></div>
                     <div><dt class="font-medium">Pengaju versi ini</dt><dd>{{ $candidate->submittedBy?->name ?: 'Tidak tercatat' }}</dd></div>
-                    <div><dt class="font-medium">Versi induk</dt><dd>@if($candidate->revisionOf)<a class="text-rose-700 underline" href="{{ route('operational.evacuation-candidates.show', $candidate->revisionOf) }}">#{{ $candidate->revisionOf->id }} — {{ $candidate->revisionOf->name }}</a>@else Versi awal @endif</dd></div>
+                    <div><dt class="font-medium">Versi induk</dt><dd>@if($candidate->revisionOf)<a wire:navigate class="text-rose-700 underline" href="{{ route('operational.evacuation-candidates.show', $candidate->revisionOf) }}">#{{ $candidate->revisionOf->id }} — {{ $candidate->revisionOf->name }}</a>@else Versi awal @endif</dd></div>
                     <div><dt class="font-medium">Status</dt><dd>{{ str_replace('_', ' ', $candidate->verification_status) }}</dd></div>
                 </dl>
                 @if ($isManualLegacy)
                     <p class="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Identitas pengaju atau data versi belum tercatat. Approval ditahan dan revisi mandiri tidak tersedia sampai data lama direkonsiliasi.</p>
                 @endif
                 @if ($canResubmit)
-                    <a href="{{ $isProposalUpdate ? route('operational.evacuation-candidates.proposal-resubmit-form', $candidate) : route('operational.evacuation-candidates.resubmit-form', $candidate) }}" class="mt-4 inline-flex rounded-lg bg-[#c9002c] px-4 py-2 text-sm font-medium text-white">Perbaiki dan kirim versi baru</a>
+                    <a wire:navigate href="{{ $isProposalUpdate ? route('operational.evacuation-candidates.proposal-resubmit-form', $candidate) : route('operational.evacuation-candidates.resubmit-form', $candidate) }}" class="mt-4 inline-flex rounded-lg bg-[#c9002c] px-4 py-2 text-sm font-medium text-white">Perbaiki dan kirim versi baru</a>
                 @endif
                 @if ($revisionVersions->count() > 1)
                     <div class="mt-5 space-y-4 border-t pt-4">
@@ -219,7 +219,7 @@
                         @foreach ($revisionVersions as $version)
                             <article class="rounded-lg border p-3">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
-                                    <a class="font-medium text-rose-700 underline" href="{{ route('operational.evacuation-candidates.show', $version) }}">Versi {{ $version->revision_number }} · {{ $version->name }}</a>
+                                    <a wire:navigate class="font-medium text-rose-700 underline" href="{{ route('operational.evacuation-candidates.show', $version) }}">Versi {{ $version->revision_number }} · {{ $version->name }}</a>
                                     <span class="text-sm">{{ str_replace('_', ' ', $version->verification_status) }} · Pengaju: {{ $version->submittedBy?->name ?: 'Tidak tercatat' }}</span>
                                 </div>
                                 @if ($version->revisionOf)<p class="mt-1 text-xs text-gray-600">Revisi dari kandidat #{{ $version->revision_of_record_id }}</p>@endif
@@ -237,7 +237,7 @@
             </section>
         @endif
         @if ($similarCandidates->isNotEmpty())
-            <section class="rounded-xl border border-amber-200 bg-amber-50 p-4"><h2 class="font-semibold">Kandidat yang mungkin serupa</h2><p class="mt-1 text-sm">Ini hanya peringatan untuk pemeriksaan manual, bukan keputusan duplikasi.</p><ul class="mt-2 list-inside list-disc text-sm">@foreach($similarCandidates as $similar)<li><a class="underline" href="{{ route('operational.evacuation-candidates.show', $similar) }}">{{ $similar->name }}</a> · {{ str_replace('_', ' ', $similar->verification_status) }} · {{ $similar->latitude ?? '—' }}, {{ $similar->longitude ?? '—' }}</li>@endforeach</ul></section>
+            <section class="rounded-xl border border-amber-200 bg-amber-50 p-4"><h2 class="font-semibold">Kandidat yang mungkin serupa</h2><p class="mt-1 text-sm">Ini hanya peringatan untuk pemeriksaan manual, bukan keputusan duplikasi.</p><ul class="mt-2 list-inside list-disc text-sm">@foreach($similarCandidates as $similar)<li><a wire:navigate class="underline" href="{{ route('operational.evacuation-candidates.show', $similar) }}">{{ $similar->name }}</a> · {{ str_replace('_', ' ', $similar->verification_status) }} · {{ $similar->latitude ?? '—' }}, {{ $similar->longitude ?? '—' }}</li>@endforeach</ul></section>
         @endif
         @if ($canApprove || $canDecide)
             <section class="grid gap-4 xl:grid-cols-2">

@@ -7,6 +7,7 @@ use App\Http\Controllers\Web\EmergencyContactController;
 use App\Http\Controllers\Web\EvacuationCandidateReviewController;
 use App\Http\Controllers\Web\EvacuationPostController;
 use App\Http\Controllers\Web\EvacuationPostManagementController;
+use App\Http\Controllers\Web\HomeController;
 use App\Http\Controllers\Web\LoginController;
 use App\Http\Controllers\Web\MyDisasterReportsController;
 use App\Http\Controllers\Web\NewsEducationController;
@@ -61,7 +62,7 @@ Route::get('/peta-risiko', [RiskMapController::class, 'index'])
 Route::get('/peta-risiko/batas-provinsi', [ProvinceBoundaryController::class, 'show'])
     ->name('risk-map.provinces');
 
-Route::view('/home', 'home')
+Route::get('/home', [HomeController::class, 'index'])
     ->middleware('auth')
     ->name('home');
 
@@ -118,6 +119,11 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/notifications', [NotificationController::class, 'index'])
         ->name('notifications.index');
+    Route::get('/notifications/recent', [NotificationController::class, 'recent'])
+        ->name('notifications.recent');
+    Route::post('/notifications/test', [NotificationController::class, 'sendTest'])
+        ->middleware('admin')
+        ->name('notifications.test');
     Route::patch('/notifications/read-all', [NotificationController::class, 'markAllRead'])
         ->name('notifications.read-all');
     Route::patch('/notifications/{notification}/read', [NotificationController::class, 'markRead'])

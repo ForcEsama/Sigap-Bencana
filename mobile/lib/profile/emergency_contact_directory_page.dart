@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'emergency_contact_directory_service.dart';
+import '../widgets/app_status_widgets.dart';
 
 class EmergencyContactDirectoryPage extends StatefulWidget {
   const EmergencyContactDirectoryPage({super.key});
@@ -365,28 +366,10 @@ class _EmergencyContactDirectoryPageState
   }
 
   Widget _emptyState() {
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: const Column(
-        children: [
-          Icon(Icons.call_end_outlined, color: Colors.black45, size: 36),
-          SizedBox(height: 8),
-          Text(
-            'Kontak belum tersedia',
-            style: TextStyle(fontWeight: FontWeight.w600),
-          ),
-          SizedBox(height: 4),
-          Text(
-            'Belum ada layanan aktif yang dapat ditampilkan saat ini.',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.black54),
-          ),
-        ],
-      ),
+    return const AppEmptyState(
+      title: 'Kontak belum tersedia',
+      message: 'Belum ada layanan aktif yang dapat ditampilkan saat ini.',
+      icon: Icons.call_end_outlined,
     );
   }
 
@@ -394,23 +377,10 @@ class _EmergencyContactDirectoryPageState
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(
-              Icons.cloud_off_outlined,
-              size: 42,
-              color: Colors.black45,
-            ),
-            const SizedBox(height: 12),
-            Text(_error!, textAlign: TextAlign.center),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: _loadContacts,
-              icon: const Icon(Icons.refresh),
-              label: const Text('Coba lagi'),
-            ),
-          ],
+        child: AppErrorState(
+          icon: Icons.cloud_off_outlined,
+          message: _error!,
+          onAction: _loadContacts,
         ),
       ),
     );

@@ -1,11 +1,11 @@
 {
-    "name": "mobile",
-    "short_name": "mobile",
+    "name": "SIGAP BENCANA",
+    "short_name": "SIGAP BENCANA",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#FFEEF1",
+    "theme_color": "#D50032",
+    "description": "Platform kesiapsiagaan bencana untuk warga: lapor kejadian, terima peringatan, dan cari jalur evakuasi.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

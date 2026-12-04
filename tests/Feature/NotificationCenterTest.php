@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\EarlyWarning;
 use App\Models\SosRequest;
 use App\Models\User;
 use App\Services\BmkgEarthquakeService;
@@ -37,6 +38,265 @@ class NotificationCenterTest extends TestCase
     public function test_guest_is_redirected_to_login(): void
     {
         $this->get(route('notifications.index'))->assertRedirect(route('login'));
+    }
+
+    public function test_recent_endpoint_returns_only_the_signed_in_users_notifications(): void
+    {
+        $owner = User::factory()->create();
+        $other = User::factory()->create();
+        $owner->notifications()->create(['title' => 'Notifikasi saya', 'message' => 'Teks saya.', 'type' => 'activity']);
+        $other->notifications()->create(['title' => 'Notifikasi orang lain', 'message' => 'Jangan tampil.', 'type' => 'activity']);
+
+        $this->actingAs($owner)
+            ->getJson(route('notifications.recent'))
+            ->assertOk()
+            ->assertJsonCount(1, 'notifications')
+            ->assertJsonPath('unread_count', 1)
+            ->assertJsonPath('notifications.0.title', 'Notifikasi saya')
+            ->assertJsonPath('notifications.0.url', route('notifications.index', ['filter' => 'activity']))
+            ->assertJsonMissing(['title' => 'Notifikasi orang lain']);
+    }
+
+    public function test_recent_endpoint_hides_sos_activity_when_its_request_is_deleted(): void
+    {
+        $user = User::factory()->create();
+        $sosRequest = SosRequest::query()->create([
+            'user_id' => $user->id,
+            'disaster_type' => 'gempa',
+            'latitude' => '-0.9500000',
+            'longitude' => '100.3500000',
+            'urgency_level' => 'high',
+            'status' => 'sent',
+            'requested_at' => now(),
+        ]);
+        $user->notifications()->create([
+            'title' => 'Permintaan SOS tercatat di aplikasi',
+            'message' => 'Permintaan SOS #'.$sosRequest->id.' berhasil dicatat.',
+            'type' => 'activity',
+            'related_type' => 'sos_request',
+            'related_id' => $sosRequest->id,
+        ]);
+
+        DB::table('sos_requests')->where('id', $sosRequest->id)->delete();
+
+        $this->actingAs($user)
+            ->getJson(route('notifications.recent'))
+            ->assertOk()
+            ->assertJsonCount(0, 'notifications')
+            ->assertJsonPath('unread_count', 0);
+    }
+
+    public function test_recent_endpoint_redirects_guests_to_login(): void
+    {
+        $this->get(route('notifications.recent'))->assertRedirect(route('login'));
+    }
+
+    public function test_admin_can_create_a_test_notification(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+
+        $response = $this->actingAs($admin)
+            ->postJson(route('notifications.test'))
+            ->assertCreated();
+
+        $response->assertJsonPath('notification.title', 'Notifikasi uji')
+            ->assertJsonPath('notification.unread', true)
+            ->assertJsonPath('notification.category', 'information')
+            ->assertJsonPath('notification.source', 'SIGAP BENCANA')
+            ->assertJsonPath('notification.external', false)
+            ->assertJsonPath('notification.url', route('notifications.index', ['filter' => 'information']));
+        $this->assertIsString($response->json('notification.key'));
+        $this->assertDatabaseHas('notifications', [
+            'user_id' => $admin->id,
+            'title' => 'Notifikasi uji',
+            'type' => 'information',
+        ]);
+    }
+
+    public function test_non_admin_cannot_create_a_test_notification(): void
+    {
+        $user = User::factory()->create(['role' => 'masyarakat']);
+
+        $this->actingAs($user)
+            ->postJson(route('notifications.test'))
+            ->assertForbidden();
+
+        $this->assertDatabaseCount('notifications', 0);
+    }
+
+    public function test_guest_cannot_create_a_test_notification(): void
+    {
+        $this->postJson(route('notifications.test'))->assertUnauthorized();
+
+        $this->assertDatabaseCount('notifications', 0);
+    }
+
+    public function test_recent_feed_includes_warning_information_and_activity_near_the_user(): void
+    {
+        $user = User::factory()->create(['province' => 'Sumatera Barat', 'regency_city' => 'Kota Padang']);
+        $user->notifications()->create([
+            'title' => 'Laporan saya diperbarui',
+            'message' => 'Status laporan berubah.',
+            'type' => 'activity',
+        ]);
+        $warning = EarlyWarning::query()->create([
+            'title' => 'Peringatan hujan wilayah pengguna',
+            'disaster_type' => 'banjir',
+            'description' => 'Wilayah Kota Padang berpotensi hujan lebat.',
+            'severity' => 'Severe',
+            'affected_area' => 'Kota Padang',
+            'source' => 'BMKG',
+            'starts_at' => now()->subMinute(),
+            'expires_at' => now()->addHour(),
+            'status' => 'published',
+        ]);
+        $warning->sourceMetadata()->create([
+            'source_identifier' => 'near-warning',
+            'source_url' => 'https://www.bmkg.go.id/alerts/near-warning',
+            'source_published_at' => now()->subMinute(),
+        ]);
+        $warning->affectedDistricts()->create([
+            'district_code' => '1371',
+            'district_name' => 'KOTA PADANG',
+            'province_name' => 'SUMATERA BARAT',
+        ]);
+        $unrelatedWarning = EarlyWarning::query()->create([
+            'title' => 'Peringatan gempa wilayah lain',
+            'disaster_type' => 'gempa',
+            'description' => 'Wilayah Jawa Barat.',
+            'severity' => 'Severe',
+            'affected_area' => 'Kota Bandung',
+            'source' => 'BMKG',
+            'starts_at' => now()->subMinute(),
+            'expires_at' => now()->addHour(),
+            'status' => 'published',
+        ]);
+        $unrelatedWarning->sourceMetadata()->create([
+            'source_identifier' => 'far-warning',
+            'source_url' => 'https://www.bmkg.go.id/alerts/far-warning',
+            'source_published_at' => now()->subMinute(),
+        ]);
+        $unrelatedWarning->affectedDistricts()->create([
+            'district_code' => '3273',
+            'district_name' => 'KOTA BANDUNG',
+            'province_name' => 'JAWA BARAT',
+        ]);
+        $this->mockExternalFeedsWith(
+            [[
+                'title' => 'Peringatan angin Sumatera Barat',
+                'summary' => 'Angin kencang diperkirakan terjadi.',
+                'region' => 'Sumatera Barat',
+                'source_url' => 'https://www.bmkg.go.id/alerts/nowcast/id/near_alert.xml',
+                'published_at' => now()->toIso8601String(),
+                'expires' => now()->addHour()->toIso8601String(),
+            ], [
+                'title' => 'Peringatan angin Jawa Barat',
+                'summary' => 'Tidak berkaitan dengan pengguna.',
+                'region' => 'Jawa Barat',
+                'source_url' => 'https://www.bmkg.go.id/alerts/nowcast/id/far_alert.xml',
+                'published_at' => now()->toIso8601String(),
+                'expires' => now()->addHour()->toIso8601String(),
+            ]],
+            [[
+                'event_key' => 'near-earthquake',
+                'title' => 'Gempa M 5.2',
+                'region' => 'Sumatera Barat',
+                'summary' => 'Gempa dirasakan di Padang.',
+                'occurred_at' => now()->toIso8601String(),
+                'source_url' => 'https://data.bmkg.go.id/DataMKG/TEWS/gempaterkini.json',
+            ], [
+                'event_key' => 'far-earthquake',
+                'title' => 'Gempa M 6.0',
+                'region' => 'Papua',
+                'summary' => 'Gempa di luar wilayah pengguna.',
+                'occurred_at' => now()->toIso8601String(),
+                'source_url' => 'https://data.bmkg.go.id/DataMKG/TEWS/autogempa.json',
+            ]],
+        );
+
+        $response = $this->actingAs($user)
+            ->getJson(route('notifications.recent'))
+            ->assertOk()
+            ->assertJsonCount(4, 'notifications')
+            ->assertJsonMissing(['title' => 'Peringatan angin Jawa Barat'])
+            ->assertJsonMissing(['title' => 'Peringatan gempa wilayah lain'])
+            ->assertJsonMissing(['title' => 'Gempa M 6.0']);
+
+        $categories = collect($response->json('notifications'))->pluck('category')->all();
+        $this->assertContains('warning', $categories);
+        $this->assertContains('information', $categories);
+        $this->assertContains('activity', $categories);
+        $response->assertJsonFragment(['title' => 'Peringatan angin Sumatera Barat', 'external' => true])
+            ->assertJsonFragment(['title' => 'Peringatan hujan wilayah pengguna'])
+            ->assertJsonFragment(['title' => 'Laporan saya diperbarui', 'external' => false]);
+    }
+
+    public function test_recent_feed_skips_external_items_when_the_user_has_no_region(): void
+    {
+        $user = User::factory()->create(['province' => null, 'regency_city' => null]);
+        $user->notifications()->create(['title' => 'Aktivitas akun', 'message' => 'Teks.', 'type' => 'activity']);
+        $this->mockExternalFeedsWith(
+            [[
+                'title' => 'Peringatan nasional',
+                'summary' => 'Ringkasan.',
+                'region' => 'Indonesia',
+                'source_url' => 'https://www.bmkg.go.id/alerts/nowcast/id/national_alert.xml',
+                'published_at' => now()->toIso8601String(),
+                'expires' => now()->addHour()->toIso8601String(),
+            ]],
+            [],
+        );
+
+        $this->actingAs($user)
+            ->getJson(route('notifications.recent'))
+            ->assertOk()
+            ->assertJsonCount(1, 'notifications')
+            ->assertJsonPath('notifications.0.category', 'activity')
+            ->assertJsonMissing(['title' => 'Peringatan nasional']);
+    }
+
+    public function test_bell_renders_popup_hooks_without_the_test_action_for_non_admins(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get(route('notifications.index'))
+            ->assertOk()
+            ->assertSee('data-notification-bell', false)
+            ->assertSee('data-notification-panel', false)
+            ->assertSee('data-notification-popup', false)
+            ->assertSee('data-notification-popup-category', false)
+            ->assertSee('data-notification-popup-source', false)
+            ->assertSee(route('notifications.recent'), false)
+            ->assertDontSee(route('notifications.test'), false);
+    }
+
+    public function test_admin_bell_exposes_the_test_notification_action(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+
+        $this->actingAs($admin)
+            ->get(route('notifications.index'))
+            ->assertOk()
+            ->assertSee(route('notifications.test'), false)
+            ->assertSee('Uji notifikasi');
+    }
+
+    public function test_notification_page_exposes_optimistic_mark_read_hooks(): void
+    {
+        $user = User::factory()->create();
+        $user->notifications()->create([
+            'title' => 'Aktivitas baru',
+            'message' => 'Teks aktivitas.',
+            'type' => 'activity',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('notifications.index'))
+            ->assertOk()
+            ->assertSee('data-unread="true"', false)
+            ->assertSee('class="mark-read-form"', false)
+            ->assertSee('id="mark-all-form"', false);
     }
 
     public function test_notification_page_shows_empty_state_without_fabricated_items(): void
@@ -257,6 +517,32 @@ class NotificationCenterTest extends TestCase
             ->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;', false)
             ->assertDontSee('<script>alert(1)</script>', false)
             ->assertDontSee('<img src=x onerror=alert(1)>', false);
+    }
+
+    private function mockExternalFeedsWith(array $warnings, array $earthquakes, array $news = []): void
+    {
+        $fetchedAt = now()->toIso8601String();
+        $this->instance(BmkgNowcastService::class, \Mockery::mock(BmkgNowcastService::class, function ($mock) use ($warnings, $fetchedAt): void {
+            $mock->shouldReceive('warnings')->andReturn([
+                'status' => $warnings === [] ? 'unavailable' : 'available',
+                'fetched_at' => $fetchedAt,
+                'items' => $warnings,
+            ]);
+        }));
+        $this->instance(BmkgEarthquakeService::class, \Mockery::mock(BmkgEarthquakeService::class, function ($mock) use ($earthquakes, $fetchedAt): void {
+            $mock->shouldReceive('earthquakes')->andReturn([
+                'status' => $earthquakes === [] ? 'unavailable' : 'available',
+                'fetched_at' => $fetchedAt,
+                'items' => $earthquakes,
+            ]);
+        }));
+        $this->instance(BnpbNewsService::class, \Mockery::mock(BnpbNewsService::class, function ($mock) use ($news, $fetchedAt): void {
+            $mock->shouldReceive('news')->andReturn([
+                'status' => $news === [] ? 'unavailable' : 'available',
+                'fetched_at' => $fetchedAt,
+                'items' => $news,
+            ]);
+        }));
     }
 
     private function mockExternalFeeds(): void

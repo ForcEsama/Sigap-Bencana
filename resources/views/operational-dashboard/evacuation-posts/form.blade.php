@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Usulkan perubahan tempat evakuasi - SIGAP BENCANA</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <x-app-assets />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <style>.nav-item{display:flex;align-items:center;gap:14px;border-radius:8px;padding:10px 12px;color:#191919}.nav-item.active{color:#c9002c;background:#ffb8bd}#sidebar{display:none}#sidebar.open{display:flex;position:fixed;inset:0 auto 0 0;z-index:50;width:min(270px,86vw);overflow-y:auto;box-shadow:10px 0 30px #0002}@media(min-width:1024px){#sidebar{display:flex;position:static;width:238px;box-shadow:none}}</style>
@@ -12,11 +12,11 @@
 <body class="min-h-screen bg-[#fff3f4] font-['Poppins'] text-gray-900">
 <div class="min-h-screen lg:flex">
     @include('components.information-sidebar', ['active' => 'evacuation-management'])
-    <main class="min-w-0 flex-1 px-4 py-6 sm:px-8">
+    <main wire:transition.navigate class="min-w-0 flex-1 px-4 py-6 sm:px-8">
         @include('components.operational-user-header')
-        <button type="button" onclick="document.getElementById('sidebar').classList.toggle('open')" class="mb-4 rounded-lg border bg-white px-3 py-2 text-sm lg:hidden">Menu</button>
+        <button type="button" onclick="document.getElementById('sidebar').classList.toggle('open')" class="mb-4 inline-flex min-h-11 items-center rounded-lg border bg-white px-3 text-sm lg:hidden">Menu</button>
         <div class="mx-auto max-w-3xl rounded-xl bg-white p-5 shadow-sm sm:p-7">
-            <a href="{{ route('operational.evacuation-posts.index') }}" class="text-sm text-rose-700 underline">Kembali</a>
+            <a wire:navigate href="{{ route('operational.evacuation-posts.index') }}" class="inline-flex min-h-11 items-center text-sm text-rose-700 underline">Kembali</a>
             <h1 class="mt-3 text-2xl font-semibold">{{ isset($revisionCandidate) ? 'Kirim ulang proposal perubahan' : 'Usulkan perubahan tempat evakuasi' }}</h1>
             <p class="mt-1 text-sm text-gray-600">Perubahan disimpan sebagai proposal dan menunggu persetujuan reviewer berbeda. Lokasi dan metadata tidak berubah sebelum disetujui.</p>
             @if (isset($revisionCandidate))<p class="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"><strong>Instruksi reviewer:</strong> {{ $revisionInstructions ?: 'Reviewer tidak menambahkan instruksi.' }} Baseline lokasi akan dibaca ulang saat pengiriman.</p>@endif

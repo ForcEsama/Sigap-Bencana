@@ -16,7 +16,7 @@ class EvacuationNearbyService
         $longitudeDelta = $radiusKm / (111.32 * max(cos(deg2rad($latitude)), 0.01));
 
         return EvacuationPost::query()
-            ->with('metadata')
+            ->with(['metadata', 'externalRecords'])
             ->publiclyAvailable()
             ->whereBetween('latitude', [max(-90, $latitude - $latitudeDelta), min(90, $latitude + $latitudeDelta)])
             ->whereBetween('longitude', [max(-180, $longitude - $longitudeDelta), min(180, $longitude + $longitudeDelta)])

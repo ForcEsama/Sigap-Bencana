@@ -19,6 +19,13 @@ class RiskMapTest extends TestCase
             ->assertOk()
             ->assertSee('OpenStreetMap')
             ->assertSee('Legenda resmi')
+            ->assertSee('Peta Terpadu')
+            ->assertSee('inarisk-retry', false)
+            ->assertSee('inariskProxyUrl', false)
+            ->assertSee('Server GIS InaRISK/BNPB sedang gangguan', false)
+            ->assertSee(str_replace('/', '\\/', route('api.v1.map.risk-layers.index')), false)
+            ->assertSee('unified-map-status', false)
+            ->assertDontSee('Akun dan notifikasi')
             ->assertDontSee('Zona risiko lokal SIGAP BENCANA');
     }
 
@@ -28,8 +35,27 @@ class RiskMapTest extends TestCase
             ->get(route('risk-map.index'))
             ->assertOk()
             ->assertSee('Peta Risiko')
+            ->assertSee('Akun dan notifikasi')
             ->assertSee('Legenda resmi')
             ->assertDontSee('Zona risiko lokal SIGAP BENCANA');
+    }
+
+    public function test_location_analysis_marks_the_map_the_user_is_viewing(): void
+    {
+        $response = $this->get(route('risk-map.index'))
+            ->assertOk()
+            ->assertSee('sigapUnifiedShowUserLocation', false)
+            ->assertSee('Lokasi Anda ditandai pada Peta Terpadu di bawah.', false);
+
+        $html = $response->getContent();
+
+        $this->assertMatchesRegularExpression(
+            '/const onUnifiedMap = !document\.getElementById\(.unified-map-panel.\)\.classList\.contains\(.hidden.\);/',
+            $html,
+        );
+        $this->assertStringContainsString('if (onUnifiedMap) {', $html);
+        $this->assertStringContainsString('window.sigapUnifiedShowUserLocation?.(position);', $html);
+        $this->assertStringContainsString('focusUserLocationOnIrbiMap(position, district);', $html);
     }
 
     public function test_incomplete_risk_zone_schema_does_not_break_the_empty_state(): void

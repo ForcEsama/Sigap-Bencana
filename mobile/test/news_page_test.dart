@@ -1,11 +1,12 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:mobile/news/news_article.dart';
+import 'package:mobile/news/news_detail_page.dart';
 import 'package:mobile/news/news_page.dart';
 import 'package:mobile/news/news_service.dart';
 
@@ -110,6 +111,46 @@ void main() {
     );
     expect(find.text('Sumber: ${articles.first['source']}'), findsOneWidget);
     expect(find.text('Edukasi'), findsNWidgets(2));
+  });
+  testWidgets('article detail shows full content and a source button', (
+    tester,
+  ) async {
+    FlutterSecureStorage.setMockInitialValues({});
+    final detail = _article(
+      id: 30,
+      title: 'BNPB: Kesiapsiagaan Masyarakat',
+      slug: 'kesiapsiagaan-masyarakat',
+      excerpt: 'Ringkasan singkat.',
+      source: 'BNPB',
+      category: 'Berita',
+    );
+    detail['content'] = '<p>BNPB menggelar rapat koordinasi kesiapsiagaan masyarakat di wilayah rawan bencana.</p>';
+
+    final client = MockClient((_) async {
+      return http.Response(
+        jsonEncode({'data': detail}),
+        200,
+        headers: {'content-type': 'application/json'},
+      );
+    });
+    addTearDown(client.close);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: NewsDetailPage(
+          slug: 'kesiapsiagaan-masyarakat',
+          sourceType: 'bnpb',
+          newsService: NewsService(client: client),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining('BNPB menggelar rapat koordinasi'),
+      findsOneWidget,
+    );
+    expect(find.text('Buka website asli'), findsOneWidget);
   });
 }
 

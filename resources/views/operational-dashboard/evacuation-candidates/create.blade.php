@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ isset($revisionCandidate) ? 'Kirim Revisi Lokasi Evakuasi' : 'Ajukan Lokasi Evakuasi' }} - SIGAP BENCANA</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <x-app-assets />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <style>body{font-family:Poppins,sans-serif}</style>
@@ -12,9 +12,10 @@
 <body class="min-h-screen bg-[#fff3f4] text-gray-900">
 <div class="min-h-screen lg:flex">
     @include('components.information-sidebar', ['active' => 'evacuation-management'])
-    <main class="min-w-0 flex-1 space-y-5 px-4 py-6 sm:px-8">
+    <main wire:transition.navigate class="min-w-0 flex-1 space-y-5 px-4 py-6 sm:px-8">
         @include('components.operational-user-header')
-        <a href="{{ route('operational.evacuation-posts.index') }}" class="text-sm text-rose-700 underline">Kembali ke tempat evakuasi</a>
+        <button type="button" onclick="document.getElementById('sidebar').classList.add('open')" class="inline-flex min-h-11 items-center rounded-lg border border-rose-200 bg-white px-4 text-sm font-medium text-rose-800 lg:hidden" aria-controls="sidebar">Menu</button>
+        <a wire:navigate href="{{ route('operational.evacuation-posts.index') }}" class="inline-flex min-h-11 items-center text-sm text-rose-700 underline">Kembali ke tempat evakuasi</a>
         <header>
             <h1 class="text-2xl font-semibold">{{ isset($revisionCandidate) ? 'Kirim revisi lokasi evakuasi' : 'Ajukan lokasi evakuasi' }}</h1>
             <p class="mt-1 text-sm text-gray-600">{{ isset($revisionCandidate) ? 'Versi baru akan dibuat. Data dan riwayat versi sebelumnya tetap tersimpan.' : 'Pengajuan akan masuk review admin. Lokasi belum menjadi tujuan publik sampai disetujui dan diaktifkan.' }}</p>

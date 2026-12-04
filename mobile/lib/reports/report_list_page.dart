@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'report_detail_page.dart';
 import 'report_formatters.dart';
@@ -8,6 +8,7 @@ import '../sos/sos_request.dart';
 import '../sos/sos_sending_page.dart';
 import '../sos/sos_service.dart';
 import '../sos/sos_status_page.dart';
+import '../widgets/app_status_widgets.dart';
 
 class _ReportLoadResult {
   const _ReportLoadResult({this.page, this.error, this.sessionExpired = false});
@@ -278,7 +279,11 @@ class _ReportListPageState extends State<ReportListPage> {
 
   Widget _body() {
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator(color: red));
+      return SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(16),
+        child: AppSkeletonList(rows: 5),
+      );
     }
 
     if (_error != null &&
@@ -318,6 +323,7 @@ class _ReportListPageState extends State<ReportListPage> {
       onRefresh: _loadReports,
       color: red,
       child: ListView(
+        key: const PageStorageKey('reports-list-scroll'),
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
         children: [

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Banjir">
+  <rect width="64" height="64" rx="14" fill="#FFF1F1"/>
+  <path d="M14 33 32 18l18 15v4H14v-4Z" fill="#5B6B7A"/>
+  <path d="M19 37v12h26V37" fill="none" stroke="#5B6B7A" stroke-width="2.5" stroke-linejoin="round"/>
+  <rect x="28" y="40" width="8" height="9" rx="1" fill="#FFF1F1" stroke="#5B6B7A" stroke-width="2"/>
+  <path d="M8 49c4 0 4 3 8 3s4-3 8-3 4 3 8 3 4-3 8-3 4 3 8 3 4-3 8-3" fill="none" stroke="#5B6B7A" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M8 55c4 0 4 3 8 3s4-3 8-3 4 3 8 3 4-3 8-3 4 3 8 3 4-3 8-3" fill="none" stroke="#D2002F" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

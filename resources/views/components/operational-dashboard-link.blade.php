@@ -62,15 +62,15 @@
         <div id="admin-dashboard-submenu" @class(['admin-dashboard-submenu ml-2', 'is-open' => $adminMenuOpen])>
             <div class="min-h-0 overflow-hidden">
                 <div class="flex min-w-0 flex-col gap-1 border-l border-rose-100 pl-2">
-                    <a @class(['nav-item', 'active' => request()->routeIs('operational.dashboard')]) href="{{ route('operational.dashboard') }}"><i class="fa-solid fa-gauge-high w-5 text-center" aria-hidden="true"></i><span>Ringkasan Dashboard</span></a>
-                    <a @class(['nav-item', 'active' => request()->routeIs('operational.warning-regions.*')]) href="{{ route('operational.warning-regions.index') }}"><i class="fa-solid fa-map-location-dot w-5 text-center" aria-hidden="true"></i><span>Wilayah Peringatan</span></a>
-                    <a @class(['nav-item', 'active' => request()->routeIs('operational.evacuation-posts.*')]) href="{{ route('operational.evacuation-posts.index') }}"><i class="fa-solid fa-tent w-5 text-center" aria-hidden="true"></i><span>Kelola Tempat Evakuasi</span></a>
-                    <a @class(['nav-item', 'active' => request()->routeIs('operational.evacuation-candidates.*')]) href="{{ route('operational.evacuation-candidates.index') }}"><i class="fa-solid fa-clipboard-check w-5 text-center" aria-hidden="true"></i><span>Review Kandidat Evakuasi</span></a>
+                    <a wire:navigate @class(['nav-item', 'active' => request()->routeIs('operational.dashboard')]) href="{{ route('operational.dashboard') }}"><i class="fa-solid fa-gauge-high w-5 text-center" aria-hidden="true"></i><span>Ringkasan Dashboard</span></a>
+                    <a wire:navigate @class(['nav-item', 'active' => request()->routeIs('operational.warning-regions.*')]) href="{{ route('operational.warning-regions.index') }}"><i class="fa-solid fa-map-location-dot w-5 text-center" aria-hidden="true"></i><span>Wilayah Peringatan</span></a>
+                    <a wire:navigate @class(['nav-item', 'active' => request()->routeIs('operational.evacuation-posts.*')]) href="{{ route('operational.evacuation-posts.index') }}"><i class="fa-solid fa-tent w-5 text-center" aria-hidden="true"></i><span>Kelola Tempat Evakuasi</span></a>
+                    <a wire:navigate @class(['nav-item', 'active' => request()->routeIs('operational.evacuation-candidates.*')]) href="{{ route('operational.evacuation-candidates.index') }}"><i class="fa-solid fa-clipboard-check w-5 text-center" aria-hidden="true"></i><span>Review Kandidat Evakuasi</span></a>
                 </div>
             </div>
         </div>
     @elseif (auth()->user()->role === 'petugas_lapangan')
-        <a @class(['nav-item', 'active' => request()->routeIs('operational.dashboard')]) href="{{ route('operational.dashboard') }}">
+        <a wire:navigate @class(['nav-item', 'active' => request()->routeIs('operational.dashboard')]) href="{{ route('operational.dashboard') }}">
             <i class="fa-solid fa-gauge-high w-5 text-center" aria-hidden="true"></i>
             <span>Dashboard Petugas</span>
         </a>

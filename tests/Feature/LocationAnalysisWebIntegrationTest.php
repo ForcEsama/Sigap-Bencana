@@ -12,7 +12,7 @@ class LocationAnalysisWebIntegrationTest extends TestCase
             ->assertOk()
             ->assertSee('Analisis lokasi saya')
             ->assertSee('Gunakan lokasi saya')
-            ->assertSee('Lokasi hanya digunakan setelah tombol ditekan dan tidak disimpan.')
+            ->assertSee('Lokasi hanya digunakan setelah tombol ditekan dan tidak disimpan')
             ->assertSee('location-analysis', false)
             ->assertSee("method: 'POST'", false)
             ->assertSee('navigator.geolocation.getCurrentPosition', false)

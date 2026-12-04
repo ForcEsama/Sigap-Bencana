@@ -4,8 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use App\Services\BmkgEarthquakeService;
+use App\Services\BmkgFeltEarthquakeService;
 use App\Services\BmkgNowcastService;
 use App\Services\BnpbNewsService;
+use App\Services\BnpbWeeklyIncidentService;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
@@ -89,6 +91,69 @@ class DisasterAlertFeedsTest extends TestCase
             ->assertSee('Peringatan Hujan dari BMKG')
             ->assertDontSee('Artikel BNPB Terverifikasi')
             ->assertDontSee('Gempa M 5.2');
+    }
+
+    public function test_empty_filter_values_from_the_form_do_not_hide_matching_cards(): void
+    {
+        $this->fakeAllSources();
+
+        $this->actingAs(new User(['name' => 'Masyarakat']))
+            ->get(route('disaster-alerts.index', ['q' => '', 'type' => 'Hujan Lebat', 'region' => '']))
+            ->assertOk()
+            ->assertSee('Peringatan Hujan dari BMKG')
+            ->assertDontSee('Gempa M 5.2');
+
+        $this->actingAs(new User(['name' => 'Masyarakat']))
+            ->get(route('disaster-alerts.index', ['q' => '', 'type' => '', 'region' => 'Wilayah Uji']))
+            ->assertOk()
+            ->assertSee('Peringatan Hujan dari BMKG')
+            ->assertDontSee('Gempa M 5.2');
+    }
+
+    public function test_warning_page_uses_numbered_pagination_instead_of_show_all(): void
+    {
+        $items = [];
+        for ($index = 1; $index <= 15; $index++) {
+            $items[] = [
+                'type' => 'Hujan Lebat dan Petir',
+                'title' => 'Peringatan uji '.str_pad((string) $index, 2, '0', STR_PAD_LEFT),
+                'summary' => 'Ringkasan pengujian halaman.',
+                'region' => 'Wilayah Uji '.$index,
+                'published_at' => now()->subMinutes($index)->toIso8601String(),
+                'effective' => now()->subMinutes($index + 1)->toIso8601String(),
+                'expires' => now()->addHour()->toIso8601String(),
+                'severity' => 'Moderate',
+                'urgency' => 'Immediate',
+                'certainty' => 'Observed',
+                'source' => 'BMKG',
+                'source_url' => 'https://www.bmkg.go.id/alerts/nowcast/id/PAGE_'.$index.'.xml',
+            ];
+        }
+
+        $this->mock(BmkgNowcastService::class, function ($mock) use ($items): void {
+            $mock->shouldReceive('warnings')->andReturn([
+                'status' => 'available',
+                'fetched_at' => now()->toIso8601String(),
+                'items' => $items,
+            ]);
+        });
+        $this->mock(BnpbWeeklyIncidentService::class, function ($mock): void {
+            $mock->shouldReceive('incidents')->andReturn(['status' => 'available', 'items' => []]);
+        });
+        $this->mock(BmkgFeltEarthquakeService::class, function ($mock): void {
+            $mock->shouldReceive('incidents')->andReturn(['status' => 'available', 'items' => []]);
+        });
+
+        $this->get(route('disaster-alerts.index'))
+            ->assertOk()
+            ->assertSee('Peringatan uji 01')
+            ->assertDontSee('Peringatan uji 13')
+            ->assertSee('?page=2', false);
+
+        $this->get(route('disaster-alerts.index', ['page' => 2]))
+            ->assertOk()
+            ->assertSee('Peringatan uji 13')
+            ->assertDontSee('Peringatan uji 01');
     }
 
     public function test_page_renders_a_simple_empty_state_when_sources_are_unavailable(): void

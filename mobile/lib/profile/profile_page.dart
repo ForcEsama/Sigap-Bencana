@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../reports/report_list_page.dart';
 import '../notifications/notification_page.dart';
@@ -6,6 +6,7 @@ import '../risk_map/risk_map_page.dart';
 import '../services/auth_service.dart';
 import '../sos/sos_activation_page.dart';
 import '../widgets/app_bottom_navigation.dart';
+import '../widgets/app_navigation.dart';
 import 'profile_tools_pages.dart';
 import 'profile_service.dart';
 import 'emergency_contact_directory_page.dart';
@@ -60,31 +61,17 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   void _selectDestination(AppDestination destination) {
-    switch (destination) {
-      case AppDestination.home:
-        Navigator.of(context).popUntil((route) => route.isFirst);
-        break;
-      case AppDestination.map:
-        Navigator.of(context).popUntil((route) => route.isFirst);
-        Navigator.of(context).push(
-          NoTransitionPageRoute<void>(builder: (_) => const RiskMapPage()),
-        );
-        break;
-      case AppDestination.profile:
-        break;
-      case AppDestination.sos:
-        Navigator.of(context).push(
-          NoTransitionPageRoute<void>(
-            builder: (_) => const SosActivationPage(),
-          ),
-        );
-        break;
-      case AppDestination.notifications:
-        Navigator.of(context).push(
-          NoTransitionPageRoute<void>(builder: (_) => const NotificationPage()),
-        );
-        break;
-    }
+    AppDestinationNavigator.select(
+      context,
+      selected: AppDestination.profile,
+      destination: destination,
+      pages: {
+        AppDestination.map: () => const RiskMapPage(),
+        AppDestination.sos: () => const SosActivationPage(),
+        AppDestination.notifications: () => const NotificationPage(),
+      },
+      shouldPopToRoot: (destination) => destination == AppDestination.map,
+    );
   }
 
   Future<void> _openPersonalInfo() async {

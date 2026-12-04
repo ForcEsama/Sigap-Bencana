@@ -46,6 +46,7 @@ class NewsEducationService
                 'category' => self::CATEGORIES['news'],
                 'title' => $this->plainText($article['title'] ?? ''),
                 'summary' => $this->plainText($article['summary'] ?? ''),
+                'content' => $article['content'] ?? null,
                 'published_at' => $article['published_at'],
                 'source' => 'BNPB',
                 'source_url' => $this->safeUrl($article['source_url'] ?? null, ['www.bnpb.go.id']),
@@ -211,6 +212,18 @@ class NewsEducationService
             if ($summary === '') {
                 continue;
             }
+            $paragraphNodes = (new DOMXPath($document))->query('.//p', $container) ?: [];
+            $contentParagraphs = [];
+            foreach ($paragraphNodes as $contentParagraph) {
+                $text = $this->plainText($contentParagraph->textContent ?? '');
+                if ($text === '' || mb_strlen($text) < 20) {
+                    continue;
+                }
+                $contentParagraphs[] = '<p>'.e($text).'</p>';
+                if (count($contentParagraphs) >= 12) {
+                    break;
+                }
+            }
             $titleLower = mb_strtolower($title);
             $categoryKey = (str_contains($titleLower, 'infografis') || str_contains($titleLower, 'poster')) ? 'infographic'
                 : (preg_match('/mitigasi|evakuasi|keselamatan|tas siaga|tips/iu', $title) ? 'safety' : 'education');
@@ -225,6 +238,7 @@ class NewsEducationService
                 'category' => self::CATEGORIES[$categoryKey],
                 'title' => $title,
                 'summary' => Str::limit($summary, 260),
+                'content' => $contentParagraphs === [] ? null : implode("\n", $contentParagraphs),
                 'published_at' => null,
                 'source' => 'BMKG',
                 'source_url' => $sourceUrl,

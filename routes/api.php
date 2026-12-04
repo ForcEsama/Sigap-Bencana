@@ -11,12 +11,14 @@ use App\Http\Controllers\Api\EmergencyContactController;
 use App\Http\Controllers\Api\EvacuationPostController;
 use App\Http\Controllers\Api\EvacuationPostOperationsController;
 use App\Http\Controllers\Api\FieldTaskController;
+use App\Http\Controllers\Api\InaRiskLayerController;
 use App\Http\Controllers\Api\IrbiDistrictMapController;
 use App\Http\Controllers\Api\LocationAnalysisController;
 use App\Http\Controllers\Api\MobileContentController;
 use App\Http\Controllers\Api\NewsController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\ProfileController;
+use App\Http\Controllers\Api\ReverseGeocodingController;
 use App\Http\Controllers\Api\RiskMapConfigurationController;
 use App\Http\Controllers\Api\SosRequestController;
 use App\Http\Controllers\Web\EvacuationCandidateReviewController;
@@ -51,11 +53,26 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         ->name('evacuation-posts.index');
     Route::get('/map/risk-layers', [RiskMapConfigurationController::class, 'index'])
         ->name('map.risk-layers.index');
+    Route::get('/map/risk-layers/{layer}/metadata', [InaRiskLayerController::class, 'metadata'])
+        ->where('layer', '[a-z0-9_]+')
+        ->name('map.risk-layers.metadata');
+    Route::get('/map/risk-layers/{layer}/legend', [InaRiskLayerController::class, 'legend'])
+        ->where('layer', '[a-z0-9_]+')
+        ->name('map.risk-layers.legend');
+    Route::get('/map/risk-layers/{layer}/exportImage', [InaRiskLayerController::class, 'raster'])
+        ->where('layer', '[a-z0-9_]+')
+        ->name('map.risk-layers.export-image');
+    Route::get('/map/risk-layers/{layer}', [InaRiskLayerController::class, 'metadata'])
+        ->where('layer', '[a-z0-9_]+')
+        ->name('map.risk-layers.layer');
     Route::get('/map/irbi-districts', [IrbiDistrictMapController::class, 'index'])
         ->name('map.irbi-districts.index');
     Route::post('/location-analysis', LocationAnalysisController::class)
         ->middleware('throttle:30,1')
         ->name('location-analysis');
+    Route::get('/geocode/reverse', ReverseGeocodingController::class)
+        ->middleware('throttle:20,1')
+        ->name('geocode.reverse');
 });
 
 // Autentikasi publik

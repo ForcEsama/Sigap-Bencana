@@ -22,3 +22,9 @@ Schedule::command('news:sync-bmkg-weather-alerts')
             ->where('source', 'BMKG - Peringatan Dini Cuaca')
             ->whereNotNull('created_by')
             ->exists());
+
+Schedule::command('inarisk:warm-cache')
+    ->everyThirtyMinutes()
+    ->withoutOverlapping(30)
+    ->runInBackground()
+    ->when(fn (): bool => (bool) config('risk_map.raster_proxy.warmup.enabled'));

@@ -23,6 +23,7 @@ void main() {
                   'latitude': -0.8,
                   'longitude': 100.3,
                   'has_valid_coordinates': true,
+                  'image_path': 'images/evacuation/tea-a1.jpg',
                   'status': 'active',
                 },
               ],
@@ -51,6 +52,7 @@ void main() {
       expect(result.posts, hasLength(1));
       expect(result.posts.single.recordId, 12);
       expect(result.posts.single.name, 'Lokasi operasional');
+      expect(result.posts.single.imagePath, 'images/evacuation/tea-a1.jpg');
     },
   );
 
