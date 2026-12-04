@@ -4,20 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lapor Kejadian - SIGAP BENCANA</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <x-app-assets />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { poppins: ['Poppins', 'sans-serif'] },
-                    colors: { sigap: '#D2002F', blush: '#FFECED' },
-                },
-            },
-        };
-    </script>
     <style>
         body { font-family: Poppins, sans-serif; }
         .field { width: 100%; border: 1px solid #999; border-radius: 8px; background: #fff; padding: 11px 13px; outline: none; }
@@ -35,23 +25,23 @@
 <div class="min-h-screen lg:flex">
     <aside id="sidebar" class="hidden w-[238px] shrink-0 flex-col bg-white px-5 py-6 lg:flex">
         <div class="mb-7 flex items-center justify-between px-2">
-            <a href="{{ route('home') }}"><img src="{{ asset('images/SigapBencanaLogo.png') }}" alt="SIGAP BENCANA" class="h-12 w-auto"></a>
-            <button type="button" class="lg:hidden" onclick="toggleMenu()" aria-label="Tutup menu"><i class="fa-solid fa-xmark"></i></button>
+            <a data-navigate-ignore href="{{ route('home') }}"><img src="{{ asset('images/SigapBencanaLogo.png') }}" alt="SIGAP BENCANA" class="h-12 w-auto"></a>
+            <button type="button" class="inline-flex h-11 w-11 items-center justify-center rounded-lg hover:bg-rose-50 lg:hidden" onclick="toggleMenu()" aria-label="Tutup menu"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <nav class="flex flex-col gap-1 text-[15px]" aria-label="Navigasi utama">
-            <a class="nav-item" href="{{ route('home') }}"><i class="fa-solid fa-house w-5 text-center"></i>Home</a>
+            <a data-navigate-ignore class="nav-item" href="{{ route('home') }}"><i class="fa-solid fa-house w-5 text-center"></i>Home</a>
             @include('components.operational-dashboard-link')
-            <a class="nav-item" href="{{ route('disaster-alerts.index') }}"><i class="fa-solid fa-triangle-exclamation w-5 text-center"></i>Peringatan Bencana</a>
-            <a class="nav-item" href="{{ route('risk-map.index') }}"><i class="fa-solid fa-map-location-dot w-5 text-center"></i>Peta Risiko</a>
-            <a class="nav-item active" href="{{ route('reports.create') }}" aria-current="page"><i class="fa-solid fa-file-circle-plus w-5 text-center"></i>Lapor Kejadian</a>
-            <a class="nav-item" href="{{ route('reports.index') }}"><i class="fa-solid fa-clock-rotate-left w-5 text-center"></i>Riwayat Laporan Saya</a>
-            <a class="nav-item" href="{{ route('evacuation-posts.index') }}"><i class="fa-solid fa-tent w-5 text-center"></i>Tempat Evakuasi</a>
-            <a class="nav-item" href="{{ route('sos.create') }}"><i class="fa-regular fa-circle-dot w-5 text-center"></i>SOS</a>
-            <a class="nav-item" href="{{ route('news-education.index') }}"><i class="fa-solid fa-newspaper w-5 text-center"></i>Berita &amp; Edukasi</a>
-            <a class="nav-item" href="{{ route('emergency-contacts.index') }}"><i class="fa-solid fa-phone w-5 text-center"></i>Kontak Darurat</a>
-            <a class="nav-item" href="{{ route('about.index') }}"><i class="fa-solid fa-circle-exclamation w-5 text-center"></i>Tentang</a>
-            <a class="nav-item" href="{{ route('help.index') }}"><i class="fa-regular fa-circle-question w-5 text-center"></i>Bantuan</a>
-            <a class="nav-item" href="{{ route('profile.edit') }}"><i class="fa-regular fa-user w-5 text-center"></i>Profil</a>
+            <a wire:navigate class="nav-item" href="{{ route('disaster-alerts.index') }}"><i class="fa-solid fa-triangle-exclamation w-5 text-center"></i>Peringatan Bencana</a>
+            <a data-navigate-ignore class="nav-item" href="{{ route('risk-map.index') }}"><i class="fa-solid fa-map-location-dot w-5 text-center"></i>Peta Risiko</a>
+            <a wire:navigate class="nav-item active" href="{{ route('reports.create') }}" aria-current="page"><i class="fa-solid fa-file-circle-plus w-5 text-center"></i>Lapor Kejadian</a>
+            <a wire:navigate class="nav-item" href="{{ route('reports.index') }}"><i class="fa-solid fa-clock-rotate-left w-5 text-center"></i>Riwayat Laporan Saya</a>
+            <a data-navigate-ignore class="nav-item" href="{{ route('evacuation-posts.index') }}"><i class="fa-solid fa-tent w-5 text-center"></i>Tempat Evakuasi</a>
+            <a wire:navigate class="nav-item" href="{{ route('sos.create') }}"><i class="fa-regular fa-circle-dot w-5 text-center"></i>SOS</a>
+            <a wire:navigate class="nav-item" href="{{ route('news-education.index') }}"><i class="fa-solid fa-newspaper w-5 text-center"></i>Berita &amp; Edukasi</a>
+            <a wire:navigate class="nav-item" href="{{ route('emergency-contacts.index') }}"><i class="fa-solid fa-phone w-5 text-center"></i>Kontak Darurat</a>
+            <a wire:navigate class="nav-item" href="{{ route('about.index') }}"><i class="fa-solid fa-circle-exclamation w-5 text-center"></i>Tentang</a>
+            <a wire:navigate class="nav-item" href="{{ route('help.index') }}"><i class="fa-regular fa-circle-question w-5 text-center"></i>Bantuan</a>
+            <a wire:navigate class="nav-item" href="{{ route('profile.edit') }}"><i class="fa-regular fa-user w-5 text-center"></i>Profil</a>
             <form action="{{ route('logout') }}" method="POST" class="mt-1">
                 @csrf
                 <button class="nav-item w-full text-left" type="submit"><i class="fa-solid fa-arrow-right-from-bracket w-5 text-center"></i>Keluar</button>
@@ -59,19 +49,13 @@
         </nav>
     </aside>
 
-    <main class="min-w-0 flex-1 px-4 py-5 sm:px-7 lg:px-10 lg:py-7">
-        <header class="mb-6 flex items-start justify-between gap-4">
-            <div class="flex gap-3">
-                <button type="button" class="mt-1 text-xl lg:hidden" onclick="toggleMenu()" aria-label="Buka menu"><i class="fa-solid fa-bars"></i></button>
-                <div>
-                    <h1 class="text-2xl font-semibold sm:text-3xl">Lapor Kejadian</h1>
-                    <p class="mt-1 text-sm text-gray-500 sm:text-base">Bantu kami mendapatkan informasi lebih cepat untuk penanganan bencana</p>
-                </div>
-            </div>
-            <div class="flex shrink-0 items-center gap-2 pt-1 sm:gap-3">
-                <span class="text-xl" aria-label="Notifikasi"><i class="fa-regular fa-bell"></i></span>
-                <span class="flex h-8 w-8 items-center justify-center rounded-full bg-gray-500 text-sm text-white">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span>
-                <span class="hidden sm:inline">{{ auth()->user()->name }}</span>
+    <main wire:transition.navigate class="min-w-0 flex-1 px-4 py-5 sm:px-7 lg:px-10 lg:py-7">
+        <x-context-bar :title="'Lapor Kejadian'" />
+        <header class="mb-6 flex items-start gap-3">
+            <button type="button" class="mt-1 inline-flex h-11 w-11 shrink-0 items-center justify-center text-xl lg:hidden" onclick="toggleMenu()" aria-label="Buka menu"><i class="fa-solid fa-bars"></i></button>
+            <div>
+                <h1 class="text-2xl font-semibold sm:text-3xl">Lapor Kejadian</h1>
+                <p class="mt-1 text-sm text-gray-500 sm:text-base">Bantu kami mendapatkan informasi lebih cepat untuk penanganan bencana</p>
             </div>
         </header>
 
@@ -108,7 +92,7 @@
                             <button type="button" onclick="useCurrentLocation()" class="h-[46px] w-[54px] shrink-0 rounded-lg border border-gray-400 text-xl hover:border-sigap hover:text-sigap" aria-label="Gunakan lokasi saya" title="Gunakan lokasi saya"><i class="fa-solid fa-location-dot"></i></button>
                         </div>
                         @error('address')<p class="mt-1 text-sm text-red-700">{{ $message }}</p>@enderror
-                        <div class="mt-2 grid grid-cols-2 gap-2">
+                        <div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
                             <div>
                                 <label for="latitude" class="mb-1 block text-xs text-gray-600">Latitude <span class="text-red-700">*</span></label>
                                 <input id="latitude" name="latitude" type="number" step="any" min="-90" max="90" value="{{ old('latitude') }}" class="field" placeholder="Masukkan latitude" required>

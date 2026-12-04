@@ -31,7 +31,11 @@ class RiskMapLayerFilterTest extends TestCase
             ->assertSee('Gelombang Ekstrem dan Abrasi')
             ->assertSee('Multi-Bahaya')
             ->assertSee('InaRISK/BNPB')
-            ->assertSee('Tanggal data tidak dicantumkan pada metadata REST yang diverifikasi.')
+            ->assertSee('id="inarisk-legend"', false)
+            ->assertSee('Legenda resmi — Banjir')
+            ->assertDontSee('Legenda Zona Risiko SIGAP BENCANA')
+            ->assertDontSee('Risiko tinggi')
+            ->assertSee('Tanggal data tidak dicantumkan pada metadata REST yang diverifikasi')
             ->assertSee('Layer peta bahaya, kerentanan, dan kejadian terkini tidak dicampur pada filter ini.');
     }
 }

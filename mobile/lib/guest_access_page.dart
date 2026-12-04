@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'evacuation/evacuation_page.dart';
 import 'news/news_page.dart';
@@ -7,6 +7,7 @@ import 'profile/profile_tools_pages.dart';
 import 'risk_map/risk_map_page.dart';
 import 'warnings/warnings_page.dart';
 import 'widgets/app_bottom_navigation.dart';
+import 'widgets/app_navigation.dart';
 
 class GuestAccessPage extends StatelessWidget {
   const GuestAccessPage({
@@ -25,60 +26,38 @@ class GuestAccessPage extends StatelessWidget {
   static const Color _pink = Color(0xFFFFEEF1);
   static const Color _red = Color(0xFFD50032);
 
-  void _openDestination(BuildContext context, AppDestination destination) {
-    if (destination == selectedDestination) return;
+  Widget? _guestPage(AppDestination destination) {
+    return switch (destination) {
+      AppDestination.sos => const GuestAccessPage(
+        title: 'SOS',
+        description: 'Mode guest dapat mempelajari alur bantuan dan membuka kontak darurat. Login diperlukan untuk mengirim permintaan SOS dan melihat status akun.',
+        icon: Icons.sos,
+        selectedDestination: AppDestination.sos,
+      ),
+      AppDestination.notifications => const GuestAccessPage(
+        title: 'Notifikasi',
+        description: 'Notifikasi aktivitas dan status laporan bersifat pribadi. Login untuk melihat notifikasi akun Anda.',
+        icon: Icons.notifications_outlined,
+        selectedDestination: AppDestination.notifications,
+      ),
+      AppDestination.profile => const GuestAccessPage(
+        title: 'Profil',
+        description: 'Data pribadi, lokasi tersimpan, dan preferensi hanya tersedia setelah login. Sebagai guest, Anda tetap dapat membuka informasi publik di bawah.',
+        icon: Icons.person_outline,
+        selectedDestination: AppDestination.profile,
+      ),
+      AppDestination.home || AppDestination.map => null,
+    };
+  }
 
-    switch (destination) {
-      case AppDestination.home:
-        Navigator.of(context).popUntil((route) => route.isFirst);
-        break;
-      case AppDestination.map:
-        Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => const RiskMapPage(guestMode: true),
-          ),
-        );
-        break;
-      case AppDestination.sos:
-        Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => const GuestAccessPage(
-              title: 'SOS',
-              description:
-                  'Mode guest dapat mempelajari alur bantuan dan membuka kontak darurat. Login diperlukan untuk mengirim permintaan SOS dan melihat status akun.',
-              icon: Icons.sos,
-              selectedDestination: AppDestination.sos,
-            ),
-          ),
-        );
-        break;
-      case AppDestination.notifications:
-        Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => const GuestAccessPage(
-              title: 'Notifikasi',
-              description:
-                  'Notifikasi aktivitas dan status laporan bersifat pribadi. Login untuk melihat notifikasi akun Anda.',
-              icon: Icons.notifications_outlined,
-              selectedDestination: AppDestination.notifications,
-            ),
-          ),
-        );
-        break;
-      case AppDestination.profile:
-        Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => const GuestAccessPage(
-              title: 'Profil',
-              description:
-                  'Data pribadi, lokasi tersimpan, dan preferensi hanya tersedia setelah login. Sebagai guest, Anda tetap dapat membuka informasi publik di bawah.',
-              icon: Icons.person_outline,
-              selectedDestination: AppDestination.profile,
-            ),
-          ),
-        );
-        break;
-    }
+  void _openDestination(BuildContext context, AppDestination destination) {
+    AppDestinationNavigator.select(
+      context,
+      selected: selectedDestination,
+      destination: destination,
+      pages: {AppDestination.map: () => const RiskMapPage(guestMode: true)},
+      guestPage: _guestPage,
+    );
   }
 
   void _openLogin(BuildContext context) {
@@ -89,10 +68,7 @@ class GuestAccessPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _pink,
-      appBar: AppBar(
-        backgroundColor: _pink,
-        title: Text(title),
-      ),
+      appBar: AppBar(backgroundColor: _pink, title: Text(title)),
       body: ListView(
         padding: const EdgeInsets.all(18),
         children: [
@@ -132,9 +108,8 @@ class GuestAccessPage extends StatelessWidget {
                         label: const Text('Masuk untuk fitur akun'),
                       ),
                       TextButton(
-                        onPressed: () => Navigator.of(context).pushNamed(
-                          '/register',
-                        ),
+                        onPressed: () =>
+                            Navigator.of(context).pushNamed('/register'),
                         child: const Text('Belum punya akun? Daftar'),
                       ),
                     ],
@@ -184,9 +159,9 @@ class GuestAccessPage extends StatelessWidget {
             context,
             'Berita & Edukasi',
             Icons.newspaper_outlined,
-            () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const NewsPage()),
-            ),
+            () => Navigator.of(
+              context,
+            ).push(MaterialPageRoute<void>(builder: (_) => const NewsPage())),
           ),
           _publicLink(
             context,

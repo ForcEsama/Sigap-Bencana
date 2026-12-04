@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Kebakaran hutan dan lahan">
+  <rect width="64" height="64" rx="14" fill="#FFF1F1"/>
+  <path d="M14 46h36M20 46V30m24 16V30" stroke="#5B6B7A" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M12 32 20 22l8 10M36 32l8-10 8 10" fill="none" stroke="#5B6B7A" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M32 10c7 8 10 12 10 18a10 10 0 0 1-20 0c0-5 3-8 5-11 0 4 2 5 3 6 1-5 1-9 2-13Z" fill="#D2002F"/>
+  <path d="M32 24c3 3 4 5 4 7a4 4 0 0 1-8 0c0-2 1-4 4-7Z" fill="#FFF1F1"/>
+</svg>

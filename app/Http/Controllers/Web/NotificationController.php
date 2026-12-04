@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Services\NotificationFeedService;
+use App\Services\UserNotificationWriter;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -43,6 +45,37 @@ class NotificationController extends Controller
             'storageAvailable' => $storageAvailable,
             'feedStates' => $built['feed_states'],
         ]);
+    }
+
+    public function recent(Request $request, NotificationFeedService $feed): JsonResponse
+    {
+        $user = $request->user();
+
+        return response()->json([
+            'notifications' => $feed->recentFor($user),
+            'unread_count' => Schema::hasTable('notifications')
+                ? $user->notifications()->withValidSosReference()->whereNull('read_at')->count()
+                : 0,
+        ]);
+    }
+
+    public function sendTest(Request $request, NotificationFeedService $feed, UserNotificationWriter $writer): JsonResponse
+    {
+        abort_unless(Schema::hasTable('notifications'), 503, 'Penyimpanan notifikasi belum tersedia.');
+
+        $user = $request->user();
+        $writer->create(
+            $user,
+            'information',
+            'Notifikasi uji',
+            'Notifikasi uji coba dibuat. Popup muncul di bawah lonceng.',
+        );
+
+        $notification = $user->notifications()->latest('created_at')->firstOrFail();
+
+        return response()->json([
+            'notification' => $feed->recentPayloadForNotification($user, $notification),
+        ], 201);
     }
 
     public function markRead(Request $request, int $notification): RedirectResponse

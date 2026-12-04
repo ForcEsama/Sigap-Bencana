@@ -1,6 +1,18 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 enum AppDestination { home, map, sos, notifications, profile }
+
+class NoTransitionPageRoute<T> extends PageRouteBuilder<T> {
+  NoTransitionPageRoute({required WidgetBuilder builder})
+    : super(
+        pageBuilder: (context, animation, secondaryAnimation) =>
+            builder(context),
+        transitionDuration: Duration.zero,
+        reverseTransitionDuration: Duration.zero,
+        transitionsBuilder: (context, animation, secondaryAnimation, child) =>
+            child,
+      );
+}
 
 class AppBottomNavigation extends StatelessWidget {
   const AppBottomNavigation({

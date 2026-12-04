@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -13,6 +14,7 @@ class WarningService {
   final http.Client? client;
   final FlutterSecureStorage _storage;
   String? incidentSourceStatus;
+  bool warningSourceIsStale = false;
   static const String _cacheKey = 'public_active_warnings_cache';
 
   Future<List<DisasterWarning>> fetchActiveWarnings() async {
@@ -20,6 +22,14 @@ class WarningService {
     final payload = _decode(response);
     final meta = payload['meta'];
     final sources = meta is Map ? meta['sources'] : null;
+    final warningSource = sources is Map
+        ? sources['bmkg_weather_warnings']
+        : null;
+    final warningSourceStatus = warningSource is Map
+        ? warningSource['status'] as String?
+        : null;
+    warningSourceIsStale =
+        warningSourceStatus == 'stale' || warningSourceStatus == 'unavailable';
     final incidentSource = sources is Map ? sources['bnpb_incidents'] : null;
     incidentSourceStatus = incidentSource is Map
         ? incidentSource['status'] as String?
@@ -37,11 +47,29 @@ class WarningService {
             .map(DisasterWarning.fromJson)
             .toList()
           ..sort(DisasterWarning.comparePriority);
-    try {
-      await _storage.write(key: _cacheKey, value: jsonEncode(records));
-    } catch (_) {
-      // Cached public data is optional; a storage failure must not hide live data.
+    if (!warningSourceIsStale) {
+      try {
+        await _storage.write(key: _cacheKey, value: jsonEncode(records));
+      } catch (_) {
+        // Cached public data is optional; a storage failure must not hide live data.
+      }
     }
+
+    if (warningSourceIsStale) {
+      final cachedWarnings = await fetchCachedActiveWarnings();
+      final warningsById = <int, DisasterWarning>{
+        for (final warning in cachedWarnings) warning.id: warning,
+        for (final warning in parsed.where((item) => item.isOfficialWarning))
+          warning.id: warning,
+      };
+      final mergedWarnings = warningsById.values.toList()
+        ..sort(DisasterWarning.comparePriority);
+      return [
+        ...mergedWarnings,
+        ...parsed.where((warning) => !warning.isOfficialWarning),
+      ];
+    }
+
     return parsed;
   }
 
@@ -81,11 +109,31 @@ class WarningService {
     return DisasterWarning.fromJson(record);
   }
 
-  Future<http.Response> _get(Uri uri) {
+  Future<http.Response> _get(Uri uri) async {
     final request = client == null
         ? http.get(uri, headers: const {'Accept': 'application/json'})
         : client!.get(uri, headers: const {'Accept': 'application/json'});
-    return request.timeout(const Duration(seconds: 6));
+    for (var attempt = 0; attempt < 2; attempt++) {
+      try {
+        final currentRequest = attempt == 0
+            ? request
+            : client == null
+            ? http.get(uri, headers: const {'Accept': 'application/json'})
+            : client!.get(uri, headers: const {'Accept': 'application/json'});
+        final response = await currentRequest.timeout(
+          const Duration(seconds: 45),
+        );
+        if (response.statusCode < 500 || attempt == 1) return response;
+      } on TimeoutException {
+        rethrow;
+      } catch (_) {
+        if (attempt == 1) rethrow;
+      }
+
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    }
+
+    throw const WarningApiException('Peringatan tidak dapat dimuat.');
   }
 
   Map<String, dynamic> _decode(http.Response response) {

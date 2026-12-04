@@ -21,7 +21,6 @@ class ProfileLocalData {
     List<Map<String, dynamic>> locations,
   ) => _writeList(_locationsKey, locations);
 
-
   static Future<Map<String, bool>> readNotificationPreferences() async {
     try {
       final encoded = await _storage.read(key: _notificationPreferencesKey);

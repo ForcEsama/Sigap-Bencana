@@ -21,7 +21,8 @@ class ProfilePageTest extends TestCase
         $this->actingAs($user)
             ->get(route('profile.edit'))
             ->assertOk()
-            ->assertSee('Alamat Domisili');
+            ->assertSee('Lokasi Domisili')
+            ->assertSee('Alamat');
 
         $this->patch(route('profile.update'), [
             'form_type' => 'profile',
@@ -52,6 +53,34 @@ class ProfilePageTest extends TestCase
         ]);
 
         $this->assertSame('1999-04-12', $user->fresh()->date_of_birth->format('Y-m-d'));
+    }
+
+    public function test_profile_form_uses_local_cascading_region_dropdowns(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->get(route('profile.edit'))
+            ->assertOk()
+            ->assertSee('id="wilayah-data"', false)
+            ->assertSee('id="province"', false)
+            ->assertSee('id="regency_city"', false)
+            ->assertSee('id="district"', false)
+            ->assertSee('Belum diisi');
+    }
+
+    public function test_legacy_region_names_still_populate_district_dropdown(): void
+    {
+        $user = User::factory()->create([
+            'province' => 'Sumatera Barat',
+            'regency_city' => 'Pesisir Selatan',
+            'district' => '',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('profile.edit'))
+            ->assertOk()
+            ->assertSee('Kabupaten Pesisir Selatan')
+            ->assertSee('Silaut')
+            ->assertSee('Lunang');
     }
 
     public function test_user_can_change_password_after_current_password_check(): void

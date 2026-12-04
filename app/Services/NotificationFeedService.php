@@ -2,11 +2,13 @@
 
 namespace App\Services;
 
+use App\Models\EarlyWarning;
 use App\Models\IncidentHistory;
 use App\Models\News;
 use App\Models\Notification;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -70,9 +72,184 @@ class NotificationFeedService
         return ['items' => $items, 'feed_states' => $feedStates];
     }
 
+    /**
+     * @return list<array{key: string, id: int|null, category: string, title: string, message: string, source: string, time: string|null, url: string, unread: bool, external: bool}>
+     */
+    public function recentFor(User $user, int $limit = 5): array
+    {
+        $stored = Schema::hasTable('notifications')
+            ? $user->notifications()->withValidSosReference()->latest('created_at')->limit(100)->get()
+            : collect();
+
+        $items = [...$this->localWarningsNearUser($user), ...$this->build($user, $stored)['items']];
+        $nearby = array_values(array_filter($items, fn (array $item): bool => $this->isRelevantToUser($user, $item)));
+        usort($nearby, static fn (array $a, array $b): int => ($b['created_at']?->getTimestamp() ?? 0) <=> ($a['created_at']?->getTimestamp() ?? 0));
+
+        return array_map(
+            fn (array $item): array => $this->recentPayload($item),
+            array_slice($nearby, 0, $limit),
+        );
+    }
+
+    /**
+     * @return array{key: string, id: int|null, category: string, title: string, message: string, source: string, time: string|null, url: string, unread: bool, external: bool}
+     */
+    public function recentPayloadForNotification(User $user, Notification $notification): array
+    {
+        return [
+            'key' => 'notification:'.$notification->id,
+            'id' => (int) $notification->id,
+            'category' => $this->storedCategory($notification->type) ?? 'information',
+            'title' => (string) $notification->title,
+            'message' => (string) $notification->message,
+            'source' => 'SIGAP BENCANA',
+            'time' => $notification->created_at !== null ? $this->humanTime($notification->created_at) : null,
+            'url' => $this->targetFor($user, $notification),
+            'unread' => $notification->read_at === null,
+            'external' => false,
+        ];
+    }
+
+    /** @param array<string, mixed> $item
+     * @return array{key: string, id: int|null, category: string, title: string, message: string, source: string, time: string|null, url: string, unread: bool, external: bool}
+     */
+    private function recentPayload(array $item): array
+    {
+        $category = (string) ($item['category'] ?? 'information');
+        $sourceUrl = $item['source_url'] ?? null;
+        $targetUrl = $item['target_url'] ?? null;
+
+        return [
+            'key' => (string) $item['key'],
+            'id' => isset($item['notification_id']) ? (int) $item['notification_id'] : null,
+            'category' => $category,
+            'title' => (string) $item['title'],
+            'message' => (string) $item['message'],
+            'source' => (string) ($item['source'] ?? 'SIGAP BENCANA'),
+            'time' => $item['created_at'] !== null ? $this->humanTime($item['created_at']) : null,
+            'url' => is_string($targetUrl) && $targetUrl !== ''
+                ? $targetUrl
+                : route('notifications.index', ['filter' => $category]),
+            'unread' => ($item['persistent'] ?? false) === true && ($item['read_at'] ?? null) === null,
+            'external' => ($item['persistent'] ?? false) !== true && is_string($sourceUrl) && $sourceUrl !== '',
+        ];
+    }
+
+    private function humanTime(mixed $value): string
+    {
+        try {
+            return CarbonImmutable::parse($value)
+                ->timezone(config('app.display_timezone', 'Asia/Jakarta'))
+                ->locale('id')
+                ->diffForHumans();
+        } catch (\Throwable) {
+            return '';
+        }
+    }
+
+    /** @param array<string, mixed> $item */
+    private function isRelevantToUser(User $user, array $item): bool
+    {
+        if (($item['near_user'] ?? false) === true) {
+            return true;
+        }
+        if (($item['persistent'] ?? false) === true || ($item['related_type'] ?? null) !== null) {
+            return true;
+        }
+
+        $places = $this->userPlaces($user);
+        if ($places === []) {
+            return false;
+        }
+
+        $haystack = Str::lower((string) $item['title'].' '.(string) $item['message']);
+        foreach ($places as $place) {
+            if (str_contains($haystack, $place)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** @return list<string> */
+    private function userPlaces(User $user): array
+    {
+        $places = [];
+        foreach ([$user->province, $user->regency_city] as $value) {
+            $place = Str::lower(trim((string) $value));
+            $place = trim((string) (preg_replace('/^(provinsi|kota|kabupaten)\s+/iu', '', $place) ?? $place));
+            if (mb_strlen($place) >= 3 && ! in_array($place, $places, true)) {
+                $places[] = $place;
+            }
+        }
+
+        return $places;
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function localWarningsNearUser(User $user): array
+    {
+        $places = $this->userPlaces($user);
+        if ($places === [] || ! Schema::hasTable('early_warnings') || ! Schema::hasTable('early_warning_affected_districts')) {
+            return [];
+        }
+
+        try {
+            $warnings = EarlyWarning::query()
+                ->active()
+                ->with('sourceMetadata')
+                ->whereHas('affectedDistricts', function ($query) use ($places): void {
+                    $query->where(function ($districtQuery) use ($places): void {
+                        foreach ($places as $place) {
+                            $term = '%'.addcslashes($place, '\\%_').'%';
+                            $districtQuery->orWhere('district_name', 'like', $term)
+                                ->orWhere('province_name', 'like', $term);
+                        }
+                    });
+                })
+                ->latest('starts_at')
+                ->limit(10)
+                ->get();
+        } catch (QueryException) {
+            return [];
+        }
+
+        return $warnings->map(function (EarlyWarning $warning): array {
+            $sourceUrl = $this->allowedUrl($warning->sourceMetadata?->source_url, null);
+            $message = trim((string) ($warning->description ?: $warning->affected_area));
+
+            return [
+                'key' => 'local-warning:'.$warning->id,
+                'notification_id' => null,
+                'category' => 'warning',
+                'title' => (string) $warning->title,
+                'message' => $message !== '' ? $message : 'Buka sumber resmi untuk membaca detail peringatan.',
+                'created_at' => $warning->starts_at ?? $warning->created_at,
+                'source' => (string) ($warning->source ?: 'SIGAP BENCANA'),
+                'source_url' => $sourceUrl,
+                'target_url' => $sourceUrl,
+                'read_at' => null,
+                'persistent' => false,
+                'near_user' => true,
+            ];
+        })->all();
+    }
+
     private function storedCategory(string $type): ?string
     {
         return in_array($type, ['warning', 'information', 'activity'], true) ? $type : null;
+    }
+
+    public function targetFor(User $user, Notification $notification): string
+    {
+        $category = $this->storedCategory($notification->type) ?? 'all';
+        $historyIds = $notification->related_type === 'incident_history'
+            ? collect([(int) $notification->related_id])
+            : collect();
+
+        return $this->storedTarget($user, $notification, $this->historyTargets($user, $historyIds))
+            ?? route('notifications.index', ['filter' => $category]);
     }
 
     private function storedTarget(User $user, Notification $notification, Collection $historyTargets): ?string

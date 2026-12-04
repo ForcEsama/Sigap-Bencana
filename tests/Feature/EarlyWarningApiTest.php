@@ -4,7 +4,9 @@ namespace Tests\Feature;
 
 use App\Models\EarlyWarning;
 use App\Models\EarlyWarningSource;
+use App\Services\BmkgFeltEarthquakeService;
 use App\Services\BmkgNowcastService;
+use App\Services\BnpbWeeklyIncidentService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -56,7 +58,17 @@ class EarlyWarningApiTest extends TestCase
             'source_url' => 'https://www.bmkg.go.id/alerts/nowcast/id/EXPIRED_alert.xml',
         ];
         $this->mock(BmkgNowcastService::class, function ($mock) use ($active, $expired): void {
-            $mock->shouldReceive('warnings')->once()->andReturn(['items' => [$active, $expired]]);
+            $mock->shouldReceive('warnings')->once()->andReturn([
+                'status' => 'available',
+                'fetched_at' => now()->toIso8601String(),
+                'items' => [$active, $expired],
+            ]);
+        });
+        $this->mock(BnpbWeeklyIncidentService::class, function ($mock): void {
+            $mock->shouldReceive('incidents')->once()->andReturn(['items' => []]);
+        });
+        $this->mock(BmkgFeltEarthquakeService::class, function ($mock): void {
+            $mock->shouldReceive('incidents')->once()->andReturn(['items' => []]);
         });
 
         $this->getJson('/api/v1/mobile/warnings')
@@ -66,7 +78,8 @@ class EarlyWarningApiTest extends TestCase
             ->assertJsonPath('data.0.severity', 'Moderate')
             ->assertJsonPath('data.0.urgency', 'Immediate')
             ->assertJsonPath('data.0.source', 'BMKG')
-            ->assertJsonPath('data.0.expires_at', now()->addHour()->toIso8601String());
+            ->assertJsonPath('data.0.expires_at', now()->addHour()->toIso8601String())
+            ->assertJsonPath('meta.sources.bmkg_weather_warnings.status', 'available');
     }
 
     /** @param array<string, mixed> $overrides */

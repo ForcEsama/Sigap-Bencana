@@ -4,49 +4,74 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\EvacuationPost;
-use App\Services\EvacuationPlanningDestinationService;
 use Illuminate\View\View;
 
 class EvacuationPostController extends Controller
 {
-    public function index(EvacuationPlanningDestinationService $planningDestinationService): View
+    public function index(): View
     {
-        $planningDestinations = $planningDestinationService->all();
-
         $posts = EvacuationPost::query()
+            ->publiclyAvailable()
+            ->with('externalRecords')
             ->orderBy('name')
-            ->get([
-                'id',
-                'name',
-                'description',
-                'address',
-                'latitude',
-                'longitude',
-                'capacity',
-                'current_occupancy',
-                'facilities',
-                'contact_person',
-                'contact_phone',
-                'status',
-            ])
-            ->map(fn (EvacuationPost $post): array => $this->toViewData($post));
+            ->get();
 
-        $areas = $posts
-            ->pluck('address')
-            ->filter()
-            ->unique()
-            ->sort()
-            ->values();
+        $destinations = $posts->map(function (EvacuationPost $post): array {
+            $candidate = $post->externalRecords->first();
+            $locationCode = $candidate?->import_location_code ?: 'P'.$post->id;
+            $imageFilename = 'tea-'.strtolower($locationCode).'.jpg';
+            $imagePath = is_file(public_path('images/evacuation/'.$imageFilename))
+                ? 'images/evacuation/'.$imageFilename
+                : null;
 
-        return view('evacuation-posts.index', compact('posts', 'areas', 'planningDestinations'));
+            return [
+                'location_code' => $locationCode,
+                'site_type' => 'TEA',
+                'name' => $post->name,
+                'address' => $post->address ?? '',
+                'description' => $post->description ?? '',
+                'capacity' => null,
+                'latitude' => $post->latitude,
+                'longitude' => $post->longitude,
+                'has_candidate_coordinates' => $post->latitude !== null && $post->longitude !== null,
+                'image_path' => $imagePath,
+                'image_url' => $imagePath === null ? null : asset($imagePath),
+                'status' => $post->status,
+                'status_label' => $post->status === 'available' ? 'Tersedia' : 'Aktif',
+                'source_document' => data_get($candidate?->normalized_payload, 'source_files.0.source_document')
+                    ?? 'Dokumen perencanaan TEA Kota Padang',
+                'source_page' => data_get($candidate?->normalized_payload, 'source_files.0.source_pages', '-'),
+                'detail_url' => route('evacuation-posts.show', $post),
+            ];
+        })->all();
+
+        return view('evacuation-posts.index', [
+            'planningDestinations' => $destinations,
+        ]);
     }
 
     public function show(int $evacuationPost): View
     {
-        $post = EvacuationPost::query()->findOrFail($evacuationPost);
+        $post = EvacuationPost::query()
+            ->publiclyAvailable()
+            ->with(['metadata', 'externalRecords'])
+            ->findOrFail($evacuationPost);
+
+        $viewData = $this->toViewData($post);
+        $candidate = $post->externalRecords->first();
+        $viewData['location_code'] = $candidate?->import_location_code;
+        $viewData['source_document'] = data_get($candidate?->normalized_payload, 'source_files.0.source_document')
+            ?? $viewData['source']['document'] ?? null;
+        $viewData['source_page'] = data_get($candidate?->normalized_payload, 'source_files.0.source_pages')
+            ?? $viewData['source']['page'] ?? null;
+        $viewData['manual_review_note'] = data_get($candidate?->normalized_payload, 'planning_document.manual_review_note');
+        $imageFilename = 'tea-'.strtolower((string) $viewData['location_code']).'.jpg';
+        $viewData['image_path'] = is_file(public_path('images/evacuation/'.$imageFilename))
+            ? 'images/evacuation/'.$imageFilename
+            : null;
 
         return view('evacuation-posts.show', [
-            'post' => $this->toViewData($post),
+            'post' => $viewData,
         ]);
     }
 
@@ -65,6 +90,17 @@ class EvacuationPostController extends Controller
         return [
             'id' => $post->id,
             'name' => $post->name,
+            'category' => $post->category,
+            'administrative_area' => $post->metadata === null ? null : [
+                'district_name' => $post->metadata->district_name,
+                'province_name' => $post->metadata->province_name,
+            ],
+            'source' => $post->metadata === null ? null : [
+                'name' => $post->metadata->source_name,
+                'url' => $post->metadata->source_url,
+                'document' => $post->metadata->source_document,
+                'page' => $post->metadata->source_page,
+            ],
             'description' => $post->description,
             'address' => $post->address,
             'latitude' => $coordinatesAreValid ? $latitude : null,
@@ -76,6 +112,7 @@ class EvacuationPostController extends Controller
             'contact_person' => $post->contact_person,
             'contact_phone' => $post->contact_phone,
             'status' => $post->status,
+            'distance_km' => null,
             'detail_url' => route('evacuation-posts.show', $post->id),
         ];
     }

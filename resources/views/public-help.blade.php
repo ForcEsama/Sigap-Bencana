@@ -5,21 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Panduan penggunaan SIGAP BENCANA dan jawaban atas pertanyaan yang sering diajukan.">
     <title>Pusat Bantuan - SIGAP BENCANA</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <x-app-assets />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { poppins: ['Poppins', 'sans-serif'] },
-                    colors: { sigap: '#D2002F', blush: '#FFECED' }
-                }
-            }
-        };
-    </script>
     <style>
         body { font-family: Poppins, sans-serif; }
         .nav-item { display: flex; align-items: center; gap: 14px; border-radius: 8px; padding: 10px 12px; color: #191919; }
@@ -39,10 +29,10 @@
             <div class="min-w-0 flex-1">
                 <header class="flex items-center justify-between gap-3 bg-white px-5 py-4 shadow-sm lg:hidden">
                     <div class="flex items-center gap-3">
-                        <button type="button" class="text-xl" onclick="toggleMenu()" aria-label="Buka menu"><i class="fa-solid fa-bars"></i></button>
+                        <button type="button" class="inline-flex h-11 w-11 items-center justify-center rounded-lg hover:bg-rose-50 text-xl" onclick="toggleMenu()" aria-label="Buka menu"><i class="fa-solid fa-bars"></i></button>
                         <span class="font-semibold">Pusat Bantuan</span>
                     </div>
-                    <span class="text-sm text-gray-600">{{ auth()->user()->name }}</span>
+                    <span class="min-w-0 truncate text-right text-sm text-gray-600">{{ auth()->user()->name }}</span>
                 </header>
     @else
         <div class="min-h-screen lg:flex">
@@ -50,14 +40,15 @@
             <div class="min-w-0 flex-1">
                 <header class="flex items-center justify-between gap-3 bg-white px-5 py-4 shadow-sm lg:hidden">
                     <div class="flex items-center gap-3">
-                        <button type="button" class="text-xl" onclick="toggleMenu()" aria-label="Buka menu"><i class="fa-solid fa-bars"></i></button>
+                        <button type="button" class="inline-flex h-11 w-11 items-center justify-center rounded-lg hover:bg-rose-50 text-xl" onclick="toggleMenu()" aria-label="Buka menu"><i class="fa-solid fa-bars"></i></button>
                         <span class="font-semibold">Pusat Bantuan</span>
                     </div>
-                    <a href="{{ route('login') }}" class="text-sm font-medium text-sigap">Masuk</a>
+                    <a wire:navigate href="{{ route('login') }}" class="inline-flex min-h-11 items-center text-sm font-medium text-sigap">Masuk</a>
                 </header>
     @endauth
 
-    <main>
+    <main wire:transition.navigate>
+        <x-context-bar :title="'Pusat Bantuan'" />
         <section class="bg-gradient-to-br from-[#ffeced] via-white to-rose-50">
             <div class="mx-auto max-w-7xl px-6 py-12 sm:py-16 md:px-12 lg:px-16">
                 <p class="mb-3 text-sm font-semibold uppercase tracking-[.16em] text-sigap">Panduan Pengguna</p>
@@ -152,18 +143,18 @@
                     </div>
                 </div>
                 @guest
-                    <a href="{{ route('login') }}" class="mt-5 inline-flex min-h-11 items-center justify-center rounded-md bg-sigap px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-red-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sigap focus-visible:ring-offset-2">Masuk untuk melihat Kontak Darurat</a>
+                    <a wire:navigate href="{{ route('login') }}" class="mt-5 inline-flex min-h-11 items-center justify-center rounded-md bg-sigap px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-red-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sigap focus-visible:ring-offset-2">Masuk untuk melihat Kontak Darurat</a>
                 @elseif (auth()->user()->role === 'masyarakat')
-                    <a href="{{ route('emergency-contacts.index') }}" class="mt-5 inline-flex min-h-11 items-center justify-center rounded-md bg-sigap px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-red-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sigap focus-visible:ring-offset-2">Buka Kontak Darurat</a>
+                    <a wire:navigate href="{{ route('emergency-contacts.index') }}" class="mt-5 inline-flex min-h-11 items-center justify-center rounded-md bg-sigap px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-red-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sigap focus-visible:ring-offset-2">Buka Kontak Darurat</a>
                 @endguest
             </div>
             <div class="rounded-xl border border-rose-100 bg-white p-5 shadow-sm sm:p-7">
                 <h2 class="font-semibold">Masih ingin mengenal aplikasi?</h2>
                 <p class="mt-2 text-sm leading-6 text-gray-600">Baca penjelasan fitur, tujuan, dan batasan informasi SIGAP BENCANA sebelum menggunakan aplikasi.</p>
                 <div class="mt-5 flex flex-wrap gap-3">
-                    <a href="{{ route('about.index') }}" class="inline-flex min-h-11 items-center justify-center rounded-md border border-sigap px-5 py-2.5 text-sm font-semibold text-sigap transition hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sigap">Tentang SIGAP BENCANA</a>
+                    <a wire:navigate href="{{ route('about.index') }}" class="inline-flex min-h-11 items-center justify-center rounded-md border border-sigap px-5 py-2.5 text-sm font-semibold text-sigap transition hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sigap">Tentang SIGAP BENCANA</a>
                     @guest
-                        <a href="{{ route('register') }}" class="inline-flex min-h-11 items-center justify-center rounded-md px-4 py-2.5 text-sm font-semibold text-gray-800 transition hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sigap">Daftar Akun</a>
+                        <a wire:navigate href="{{ route('register') }}" class="inline-flex min-h-11 items-center justify-center rounded-md px-4 py-2.5 text-sm font-semibold text-gray-800 transition hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sigap">Daftar Akun</a>
                     @endguest
                 </div>
             </div>

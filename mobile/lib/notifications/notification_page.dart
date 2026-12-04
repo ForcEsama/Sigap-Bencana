@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../profile/profile_local_data.dart';
 import '../profile/profile_page.dart';
@@ -12,6 +12,8 @@ import '../warnings/disaster_warning.dart';
 import '../warnings/warning_detail_page.dart';
 import '../warnings/warning_service.dart';
 import '../widgets/app_bottom_navigation.dart';
+import '../widgets/app_navigation.dart';
+import '../widgets/app_status_widgets.dart';
 import 'notification_item.dart';
 import 'notification_service.dart';
 
@@ -257,26 +259,16 @@ class _NotificationPageState extends State<NotificationPage> {
   }
 
   void _selectDestination(AppDestination destination) {
-    switch (destination) {
-      case AppDestination.home:
-        Navigator.of(context).popUntil((route) => route.isFirst);
-        break;
-      case AppDestination.map:
-        Navigator.of(context)
-            .push(MaterialPageRoute<void>(builder: (_) => const RiskMapPage()));
-        break;
-      case AppDestination.profile:
-        Navigator.of(context)
-            .push(MaterialPageRoute<void>(builder: (_) => const ProfilePage()));
-        break;
-      case AppDestination.sos:
-        Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => const SosActivationPage()),
-        );
-        break;
-      case AppDestination.notifications:
-        break;
-    }
+    AppDestinationNavigator.select(
+      context,
+      selected: AppDestination.notifications,
+      destination: destination,
+      pages: {
+        AppDestination.map: () => const RiskMapPage(),
+        AppDestination.profile: () => const ProfilePage(),
+        AppDestination.sos: () => const SosActivationPage(),
+      },
+    );
   }
 
   @override
@@ -354,7 +346,11 @@ class _NotificationPageState extends State<NotificationPage> {
 
   Widget _content() {
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator(color: _red));
+      return SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(16),
+        child: AppSkeletonList(rows: 4),
+      );
     }
     if (_error != null) {
       return Center(
@@ -445,6 +441,7 @@ class _NotificationPageState extends State<NotificationPage> {
       onRefresh: _loadNotifications,
       color: _red,
       child: ListView.separated(
+        key: const PageStorageKey('notifications-list-scroll'),
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
         itemCount: cards.length,
         separatorBuilder: (_, index) => const SizedBox(height: 10),

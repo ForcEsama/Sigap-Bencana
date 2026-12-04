@@ -4,8 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use App\Services\BmkgEarthquakeService;
+use App\Services\BmkgFeltEarthquakeService;
 use App\Services\BmkgNowcastService;
 use App\Services\BnpbNewsService;
+use App\Services\BnpbWeeklyIncidentService;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
@@ -91,6 +93,69 @@ class DisasterAlertFeedsTest extends TestCase
             ->assertDontSee('Gempa M 5.2');
     }
 
+    public function test_empty_filter_values_from_the_form_do_not_hide_matching_cards(): void
+    {
+        $this->fakeAllSources();
+
+        $this->actingAs(new User(['name' => 'Masyarakat']))
+            ->get(route('disaster-alerts.index', ['q' => '', 'type' => 'Hujan Lebat', 'region' => '']))
+            ->assertOk()
+            ->assertSee('Peringatan Hujan dari BMKG')
+            ->assertDontSee('Gempa M 5.2');
+
+        $this->actingAs(new User(['name' => 'Masyarakat']))
+            ->get(route('disaster-alerts.index', ['q' => '', 'type' => '', 'region' => 'Wilayah Uji']))
+            ->assertOk()
+            ->assertSee('Peringatan Hujan dari BMKG')
+            ->assertDontSee('Gempa M 5.2');
+    }
+
+    public function test_warning_page_uses_numbered_pagination_instead_of_show_all(): void
+    {
+        $items = [];
+        for ($index = 1; $index <= 15; $index++) {
+            $items[] = [
+                'type' => 'Hujan Lebat dan Petir',
+                'title' => 'Peringatan uji '.str_pad((string) $index, 2, '0', STR_PAD_LEFT),
+                'summary' => 'Ringkasan pengujian halaman.',
+                'region' => 'Wilayah Uji '.$index,
+                'published_at' => now()->subMinutes($index)->toIso8601String(),
+                'effective' => now()->subMinutes($index + 1)->toIso8601String(),
+                'expires' => now()->addHour()->toIso8601String(),
+                'severity' => 'Moderate',
+                'urgency' => 'Immediate',
+                'certainty' => 'Observed',
+                'source' => 'BMKG',
+                'source_url' => 'https://www.bmkg.go.id/alerts/nowcast/id/PAGE_'.$index.'.xml',
+            ];
+        }
+
+        $this->mock(BmkgNowcastService::class, function ($mock) use ($items): void {
+            $mock->shouldReceive('warnings')->andReturn([
+                'status' => 'available',
+                'fetched_at' => now()->toIso8601String(),
+                'items' => $items,
+            ]);
+        });
+        $this->mock(BnpbWeeklyIncidentService::class, function ($mock): void {
+            $mock->shouldReceive('incidents')->andReturn(['status' => 'available', 'items' => []]);
+        });
+        $this->mock(BmkgFeltEarthquakeService::class, function ($mock): void {
+            $mock->shouldReceive('incidents')->andReturn(['status' => 'available', 'items' => []]);
+        });
+
+        $this->get(route('disaster-alerts.index'))
+            ->assertOk()
+            ->assertSee('Peringatan uji 01')
+            ->assertDontSee('Peringatan uji 13')
+            ->assertSee('?page=2', false);
+
+        $this->get(route('disaster-alerts.index', ['page' => 2]))
+            ->assertOk()
+            ->assertSee('Peringatan uji 13')
+            ->assertDontSee('Peringatan uji 01');
+    }
+
     public function test_page_renders_a_simple_empty_state_when_sources_are_unavailable(): void
     {
         $capUrl = 'https://www.bmkg.go.id/alerts/nowcast/id/expired_alert.xml';
@@ -106,8 +171,39 @@ class DisasterAlertFeedsTest extends TestCase
         $this->actingAs(new User(['name' => 'Masyarakat']))
             ->get(route('disaster-alerts.index'))
             ->assertOk()
-            ->assertSee('Peringatan resmi belum dapat dimuat.')
+            ->assertSee('Informasi bencana belum dapat dimuat.')
             ->assertDontSee('Peringatan lama');
+    }
+
+    public function test_stale_bnpb_incidents_are_hidden_when_the_source_cannot_be_refreshed(): void
+    {
+        Cache::store('file')->put('sigap:feed:last-success:bnpb-weekly-incidents-v3', [
+            'status' => 'available',
+            'fetched_at' => now()->subDays(2)->toIso8601String(),
+            'items' => [[
+                'title' => 'Catatan BNPB lama yang tidak boleh dianggap terbaru',
+                'disaster_type' => 'Banjir',
+                'affected_area' => 'Wilayah Uji',
+                'published_at' => now()->subDays(2)->toIso8601String(),
+                'source' => 'BNPB - Kejadian Bencana Mingguan',
+                'source_url' => 'https://gis.bnpb.go.id/server/rest/services/Kejadian_Bencana_Mingguan/MapServer/25',
+            ]],
+        ], now()->addDays(7));
+
+        Http::fake([
+            'https://www.bmkg.go.id/alerts/nowcast/id' => Http::response('<rss><channel><item><link>https://www.bmkg.go.id/alerts/nowcast/id/unavailable.xml</link></item></channel></rss>', 200),
+            'https://www.bmkg.go.id/alerts/nowcast/id/unavailable.xml' => Http::failedConnection(),
+            'https://gis.bnpb.go.id/server/rest/services/Kejadian_Bencana_Mingguan/MapServer/25/query*' => Http::failedConnection(),
+            'https://data.bmkg.go.id/DataMKG/TEWS/*' => Http::response(['Infogempa' => ['gempa' => []]], 200),
+            '*' => Http::response('<html></html>', 200),
+        ]);
+
+        $this->actingAs(new User(['name' => 'Masyarakat']))
+            ->get(route('disaster-alerts.index'))
+            ->assertOk()
+            ->assertSee('Catatan kejadian BNPB belum dapat dimuat dari sumber resmi.')
+            ->assertDontSee('Catatan kejadian BNPB menggunakan data tersimpan')
+            ->assertDontSee('Catatan BNPB lama yang tidak boleh dianggap terbaru');
     }
 
     public function test_expired_cap_alert_is_not_shown_as_active(): void
@@ -133,7 +229,7 @@ class DisasterAlertFeedsTest extends TestCase
         $this->actingAs(new User(['name' => 'Masyarakat']))
             ->get(route('disaster-alerts.index'))
             ->assertOk()
-            ->assertSee('Peringatan resmi belum dapat dimuat.')
+            ->assertSee('Informasi bencana belum dapat dimuat.')
             ->assertDontSee('Artikel BNPB Terverifikasi');
     }
 

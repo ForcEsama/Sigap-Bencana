@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard {{ $role->label() }} - SIGAP BENCANA</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <x-app-assets />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <style>
@@ -20,10 +20,11 @@
     @include('components.information-sidebar', ['active' => 'dashboard'])
 
     <div class="min-w-0 flex-1">
-    <main class="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-8">
+    <main wire:transition.navigate class="w-full space-y-5 px-4 py-8 sm:px-7 lg:px-10">
+        @include('components.operational-user-header')
         <div class="lg:hidden">
-            <button type="button" onclick="toggleMenu()" aria-label="Buka menu" class="inline-flex items-center gap-2 rounded-lg border border-rose-200 bg-white px-3 py-2 text-sm font-medium text-gray-800 shadow-sm">
-                <i class="fa-solid fa-bars" aria-hidden="true"></i> Menu
+            <button type="button" onclick="toggleMenu()" aria-label="Buka menu" class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-rose-200 bg-white px-3 text-sm font-medium text-gray-800 shadow-sm">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg> Menu
             </button>
         </div>
         @if (session('success'))
@@ -33,31 +34,36 @@
             <div role="alert" class="rounded-lg border border-rose-200 bg-white px-4 py-3 text-sm text-rose-800">{{ $errors->first() }}</div>
         @endif
 
-        <section class="rounded-2xl bg-gradient-to-r from-[#c9002c] to-[#f04b5e] p-6 text-white shadow-sm sm:p-8">
-            <p class="text-sm font-medium text-white/80">SIGAP BENCANA · ruang kerja {{ $role->label() }}</p>
-            <h1 class="mt-2 text-2xl font-semibold sm:text-3xl">Halo, {{ auth()->user()->name }}</h1>
-            <p class="mt-3 max-w-3xl leading-relaxed text-white/90">{{ $summary }}</p>
-        </section>
+        <header class="pb-5">
+            <p class="text-xs font-medium text-rose-600">Ruang kerja {{ $role->label() }}</p>
+            <h1 class="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">{{ auth()->user()->name }}</h1>
+            <p class="mt-2 max-w-2xl text-sm leading-relaxed text-gray-600">{{ $summary }}</p>
+        </header>
 
         @if ($role->value === 'admin')
-            <section class="grid gap-4 sm:grid-cols-3" aria-label="Ringkasan operasional">
-                @foreach ([['Laporan menunggu verifikasi', $pendingReportCount, 'fa-file-circle-exclamation'], ['SOS dalam penanganan', $openSosCount, 'fa-tower-broadcast'], ['Petugas aktif', $fieldOfficerCount, 'fa-user-shield']] as [$label, $count, $icon])
-                    <article class="rounded-xl border border-rose-100 bg-white p-5 shadow-sm">
-                        <div class="flex items-center justify-between gap-3">
-                            <span class="text-sm text-gray-600">{{ $label }}</span>
-                            <i class="fa-solid {{ $icon }} text-lg text-[#d50032]" aria-hidden="true"></i>
-                        </div>
-                        <p class="mt-3 text-3xl font-semibold">{{ $count }}</p>
-                    </article>
+            <dl class="grid grid-cols-2 divide-x divide-gray-100 rounded-lg border border-gray-200 bg-white sm:grid-cols-3" aria-label="Ringkasan operasional">
+                @foreach ([['Laporan menunggu verifikasi', 'fa-file-circle-exclamation', $pendingReportCount], ['SOS dalam penanganan', 'fa-tower-broadcast', $openSosCount], ['Petugas aktif', 'fa-user-shield', $fieldOfficerCount]] as [$label, $icon, $count])
+                    <div class="px-5 py-4">
+                        <dt class="flex items-center gap-2 text-sm text-gray-600">
+                            <i class="fa-solid {{ $icon }} text-base text-sigap" aria-hidden="true"></i>
+                            <span>{{ $label }}</span>
+                        </dt>
+                        <dd class="mt-1 text-2xl font-semibold tabular-nums">{{ $count }}</dd>
+                    </div>
                 @endforeach
-            </section>
+            </dl>
 
-            <section class="rounded-xl border border-rose-100 bg-white p-5 shadow-sm sm:p-6">
-                <div class="mb-4">
-                    <h2 class="text-xl font-semibold">Laporan kejadian</h2>
-                    <p class="mt-1 text-sm text-gray-600">Laporan pending perlu diverifikasi. Laporan terverifikasi dapat ditugaskan dan diperbarui progresnya.</p>
-                </div>
-                @forelse ($reports as $report)
+            <div class="grid gap-5 xl:grid-cols-[minmax(0,1.55fr)_minmax(340px,1fr)]">
+                <section class="flex flex-col rounded-xl border border-rose-100 bg-white p-5 shadow-sm sm:p-6 xl:row-span-2">
+                    <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+                        <div>
+                            <h2 class="text-xl font-semibold">Laporan kejadian</h2>
+                            <p class="mt-1 max-w-xl text-sm text-gray-600">Laporan pending perlu diverifikasi. Laporan terverifikasi dapat ditugaskan dan diperbarui progresnya.</p>
+                        </div>
+                        <span class="text-xs text-gray-500">{{ $reports->count() }} laporan</span>
+                    </div>
+                    <div class="flex min-h-0 max-h-[46rem] flex-1 flex-col overflow-y-auto pr-1">
+                    @forelse ($reports as $report)
                     <article class="border-t border-gray-100 py-4 first:border-0 first:pt-0">
                         <div class="flex flex-wrap items-start justify-between gap-2">
                             <div>
@@ -72,13 +78,13 @@
                                 <form method="POST" action="{{ route('operational.reports.verify', $report->id) }}" class="flex flex-wrap gap-2">
                                     @csrf @method('PATCH')
                                     <input type="hidden" name="decision" value="verified">
-                                    <input name="notes" maxlength="2000" placeholder="Catatan verifikasi (opsional)" class="min-w-48 flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm">
+                                    <input name="notes" maxlength="2000" placeholder="Catatan verifikasi (opsional)" class="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm">
                                     <button class="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-medium text-white">Verifikasi</button>
                                 </form>
                                 <form method="POST" action="{{ route('operational.reports.verify', $report->id) }}" class="flex flex-wrap gap-2">
                                     @csrf @method('PATCH')
                                     <input type="hidden" name="decision" value="rejected">
-                                    <input required name="notes" maxlength="2000" placeholder="Alasan penolakan" class="min-w-48 flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm">
+                                    <input required name="notes" maxlength="2000" placeholder="Alasan penolakan" class="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm">
                                     <button class="rounded-lg border border-rose-300 px-3 py-2 text-sm font-medium text-rose-700">Tolak</button>
                                 </form>
                             </div>
@@ -92,7 +98,7 @@
                                             <option value="{{ $officer->id }}" @selected($report->assignment?->assigned_to === $officer->id)>{{ $officer->name }}</option>
                                         @endforeach
                                     </select>
-                                    <button class="rounded-lg bg-[#d50032] px-3 py-2 text-sm font-medium text-white">Tugaskan</button>
+                                    <button class="rounded-lg bg-sigap px-3 py-2 text-sm font-medium text-white">Tugaskan</button>
                                 </form>
                                 @if ($report->assignment)
                                     <form method="POST" action="{{ route('operational.reports.handling', $report->id) }}" class="flex gap-2">
@@ -101,7 +107,7 @@
                                             @if ($report->handling_status === 'unhandled') <option value="in_progress">Mulai ditangani</option> @endif
                                             @if ($report->handling_status === 'in_progress') <option value="resolved">Selesai</option> @endif
                                         </select>
-                                        <input name="notes" maxlength="2000" placeholder="Catatan / hasil" class="min-w-28 flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm">
+                                        <input name="notes" maxlength="2000" placeholder="Catatan / hasil" class="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm">
                                         <button class="rounded-lg border border-gray-300 px-3 py-2 text-sm">Simpan</button>
                                     </form>
                                 @endif
@@ -109,23 +115,28 @@
                         @endif
                     </article>
                 @empty
-                    <p class="rounded-lg bg-gray-50 px-4 py-8 text-center text-sm text-gray-600">Belum ada laporan yang memerlukan tindakan.</p>
+                    <p class="my-auto border border-dashed border-gray-300 px-4 py-8 text-center text-sm text-gray-500">Belum ada laporan yang memerlukan tindakan.</p>
                 @endforelse
-            </section>
+                    </div>
+                </section>
 
-            <section class="rounded-xl border border-rose-100 bg-white p-5 shadow-sm sm:p-6">
-                <div class="mb-4">
-                    <h2 class="text-xl font-semibold">Pengguna dan akses</h2>
-                    <p class="mt-1 text-sm text-gray-600">Kelola role dari tiga jenis akun. Kata sandi tidak ditampilkan atau dapat diedit dari daftar ini.</p>
-                </div>
-                <div class="space-y-3">
+                <section class="rounded-xl border border-rose-100 bg-white p-5 shadow-sm sm:p-6">
+                    <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+                        <div>
+                            <h2 class="text-xl font-semibold">Pengguna dan akses</h2>
+                            <p class="mt-1 text-sm text-gray-600">Kelola role dari tiga jenis akun. Kata sandi tidak ditampilkan atau dapat diedit dari daftar ini.</p>
+                        </div>
+                        <span class="text-xs text-gray-500">{{ $managedUsers->count() }} akun</span>
+                    </div>
+                    <div class="max-h-96 space-y-3 overflow-y-auto pr-1">
                     @foreach ($managedUsers as $managedUser)
-                        <form method="POST" action="{{ route('operational.users.access', $managedUser->id) }}" class="grid gap-2 rounded-lg border border-gray-100 p-3 sm:grid-cols-[1fr_12rem_9rem_auto] sm:items-center">
+                        <form method="POST" action="{{ route('operational.users.access', $managedUser->id) }}" class="grid gap-2 rounded-lg border border-gray-100 p-3 sm:grid-cols-[1fr_12rem_9rem_auto] sm:items-center xl:grid-cols-1">
                             @csrf @method('PATCH')
                             <div>
                                 <p class="font-medium">{{ $managedUser->name }}</p>
-                                <p class="text-xs text-gray-600">{{ $managedUser->email }}</p>
+                                <p class="text-xs text-gray-600 break-all">{{ $managedUser->email }}</p>
                             </div>
+                            <div class="grid grid-cols-2 gap-2">
                             <select name="role" class="rounded-lg border border-gray-300 px-3 py-2 text-sm" @disabled($managedUser->id === auth()->id())>
                                 @foreach (\App\UserRole::cases() as $userRole)
                                     <option value="{{ $userRole->value }}" @selected($managedUser->role === $userRole->value)>{{ $userRole->label() }}</option>
@@ -135,18 +146,23 @@
                                 <option value="1" @selected($managedUser->is_active)>Aktif</option>
                                 <option value="0" @selected(! $managedUser->is_active)>Nonaktif</option>
                             </select>
-                            <button type="submit" @disabled($managedUser->id === auth()->id()) class="rounded-lg bg-[#d50032] px-3 py-2 text-sm font-medium text-white disabled:cursor-not-allowed disabled:bg-gray-300">Simpan akses</button>
+                            </div>
+                            <button type="submit" @disabled($managedUser->id === auth()->id()) class="rounded-lg bg-sigap px-3 py-2 text-sm font-medium text-white disabled:cursor-not-allowed disabled:bg-gray-300">Simpan akses</button>
                         </form>
                     @endforeach
-                </div>
-            </section>
+                    </div>
+                </section>
 
-            <section class="rounded-xl border border-rose-100 bg-white p-5 shadow-sm sm:p-6">
-                <div class="mb-4">
-                    <h2 class="text-xl font-semibold">Permintaan SOS</h2>
-                    <p class="mt-1 text-sm text-gray-600">SOS tersimpan di aplikasi. Penugasan di sini tidak mengirim permintaan langsung ke instansi eksternal.</p>
-                </div>
-                @forelse ($sosRequests as $sos)
+                <section class="rounded-xl border border-rose-100 bg-white p-5 shadow-sm sm:p-6">
+                    <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+                        <div>
+                            <h2 class="text-xl font-semibold">Permintaan SOS</h2>
+                            <p class="mt-1 text-sm text-gray-600">SOS tersimpan di aplikasi. Penugasan di sini tidak mengirim permintaan langsung ke instansi eksternal.</p>
+                        </div>
+                        <span class="text-xs text-gray-500">{{ $sosRequests->count() }} permintaan</span>
+                    </div>
+                    <div class="max-h-96 overflow-y-auto pr-1">
+                    @forelse ($sosRequests as $sos)
                     <article class="border-t border-gray-100 py-4 first:border-0 first:pt-0">
                         <div class="flex flex-wrap justify-between gap-2">
                             <div>
@@ -167,7 +183,7 @@
                                             <option value="{{ $officer->id }}" @selected($sos->assigned_to === $officer->id)>{{ $officer->name }}</option>
                                         @endforeach
                                     </select>
-                                    <button class="rounded-lg bg-[#d50032] px-3 py-2 text-sm font-medium text-white">Tugaskan</button>
+                                    <button class="rounded-lg bg-sigap px-3 py-2 text-sm font-medium text-white">Tugaskan</button>
                                 </form>
                                 @if ($sos->status === 'sent')
                                     <form method="POST" action="{{ route('operational.sos.update', $sos->id) }}" class="flex flex-1 gap-2">
@@ -181,22 +197,29 @@
                         @endif
                     </article>
                 @empty
-                    <p class="rounded-lg bg-gray-50 px-4 py-8 text-center text-sm text-gray-600">Belum ada SOS aktif.</p>
+                    <p class="border border-dashed border-gray-300 px-4 py-8 text-center text-sm text-gray-500">Belum ada SOS aktif.</p>
                 @endforelse
-            </section>
+                    </div>
+                </section>
+            </div>
         @else
-            <section class="grid gap-4 sm:grid-cols-2">
-                <article class="rounded-xl border border-rose-100 bg-white p-5 shadow-sm">
-                    <h2 class="font-semibold">Laporan ditugaskan</h2>
-                    <p class="mt-1 text-3xl font-semibold">{{ $reports->count() }}</p>
-                </article>
-                <article class="rounded-xl border border-rose-100 bg-white p-5 shadow-sm">
-                    <h2 class="font-semibold">Permintaan SOS ditugaskan</h2>
-                    <p class="mt-1 text-3xl font-semibold">{{ $sosRequests->count() }}</p>
-                </article>
-            </section>
-            <section class="rounded-xl border border-rose-100 bg-white p-5 shadow-sm sm:p-6">
-                <h2 class="mb-3 text-xl font-semibold">Laporan tugas saya</h2>
+            <dl class="grid grid-cols-2 divide-x divide-gray-100 rounded-lg border border-gray-200 bg-white">
+                <div class="px-5 py-4">
+                    <dt class="text-sm text-gray-600">Laporan ditugaskan</dt>
+                    <dd class="mt-1 text-2xl font-semibold tabular-nums">{{ $reports->count() }}</dd>
+                </div>
+                <div class="px-5 py-4">
+                    <dt class="text-sm text-gray-600">Permintaan SOS ditugaskan</dt>
+                    <dd class="mt-1 text-2xl font-semibold tabular-nums">{{ $sosRequests->count() }}</dd>
+                </div>
+            </dl>
+            <div class="grid gap-5 xl:grid-cols-2">
+            <section class="flex flex-col rounded-xl border border-rose-100 bg-white p-5 shadow-sm sm:p-6">
+                <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+                    <h2 class="text-xl font-semibold">Laporan tugas saya</h2>
+                    <span class="text-xs text-gray-500">{{ $reports->count() }} laporan</span>
+                </div>
+                <div class="flex min-h-0 max-h-[40rem] flex-1 flex-col overflow-y-auto pr-1">
                 @forelse ($reports as $report)
                     <article class="border-t border-gray-100 py-4 first:border-0">
                         <h3 class="font-semibold">{{ $report->title }} · {{ ucfirst($report->disaster_type) }}</h3>
@@ -205,21 +228,26 @@
                         @if ($report->handling_status !== 'resolved')
                             <form method="POST" action="{{ route('operational.reports.handling', $report->id) }}" class="mt-3 flex flex-wrap gap-2">
                                 @csrf @method('PATCH')
-                                <select name="status" class="rounded-lg border border-gray-300 px-3 py-2 text-sm">
+                                <select name="status" class="min-w-0 rounded-lg border border-gray-300 px-3 py-2 text-sm">
                                     @if ($report->handling_status === 'unhandled') <option value="in_progress">Mulai ditangani</option> @endif
                                     @if ($report->handling_status === 'in_progress') <option value="resolved">Selesai</option> @endif
                                 </select>
-                                <input name="notes" maxlength="2000" @required($report->handling_status === 'in_progress') placeholder="Catatan / hasil penanganan" class="min-w-48 flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm">
-                                <button class="rounded-lg bg-[#d50032] px-4 py-2 text-sm font-medium text-white">Simpan progres</button>
+                                <input name="notes" maxlength="2000" @required($report->handling_status === 'in_progress') placeholder="Catatan / hasil penanganan" class="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm">
+                                <button class="rounded-lg bg-sigap px-4 py-2 text-sm font-medium text-white">Simpan progres</button>
                             </form>
                         @endif
                     </article>
                 @empty
-                    <p class="rounded-lg bg-gray-50 px-4 py-8 text-center text-sm text-gray-600">Belum ada laporan yang ditugaskan kepada Anda.</p>
+                    <p class="my-auto border border-dashed border-gray-300 px-4 py-8 text-center text-sm text-gray-500">Belum ada laporan yang ditugaskan kepada Anda.</p>
                 @endforelse
+                </div>
             </section>
-            <section class="rounded-xl border border-rose-100 bg-white p-5 shadow-sm sm:p-6">
-                <h2 class="mb-3 text-xl font-semibold">Tugas SOS saya</h2>
+            <section class="flex flex-col rounded-xl border border-rose-100 bg-white p-5 shadow-sm sm:p-6">
+                <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+                    <h2 class="text-xl font-semibold">Tugas SOS saya</h2>
+                    <span class="text-xs text-gray-500">{{ $sosRequests->count() }} permintaan</span>
+                </div>
+                <div class="flex min-h-0 max-h-[40rem] flex-1 flex-col overflow-y-auto pr-1">
                 @forelse ($sosRequests as $sos)
                     <article class="border-t border-gray-100 py-4 first:border-0">
                         <h3 class="font-semibold">{{ $sos->reference() }} · {{ ucfirst($sos->disaster_type) }}</h3>
@@ -227,19 +255,21 @@
                         <p class="mt-1 text-xs text-gray-500">Status: {{ $sos->status }} · Koordinat: {{ $sos->latitude }}, {{ $sos->longitude }}</p>
                         <form method="POST" action="{{ route('operational.sos.progress', $sos->id) }}" class="mt-3 flex flex-wrap gap-2">
                             @csrf @method('PATCH')
-                            <select name="status" class="rounded-lg border border-gray-300 px-3 py-2 text-sm">
+                            <select name="status" class="min-w-0 rounded-lg border border-gray-300 px-3 py-2 text-sm">
                                 @if ($sos->status === 'assigned') <option value="en_route">Menuju lokasi</option> @endif
                                 @if ($sos->status === 'en_route') <option value="arrived">Tiba di lokasi</option> @endif
                                 @if ($sos->status === 'arrived') <option value="completed">Selesai</option> @endif
                             </select>
-                            <input name="notes" maxlength="2000" @required($sos->status === 'arrived') placeholder="Catatan / hasil penanganan" class="min-w-48 flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm">
-                            <button class="rounded-lg bg-[#d50032] px-4 py-2 text-sm font-medium text-white">Perbarui status</button>
+                            <input name="notes" maxlength="2000" @required($sos->status === 'arrived') placeholder="Catatan / hasil penanganan" class="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm">
+                            <button class="rounded-lg bg-sigap px-4 py-2 text-sm font-medium text-white">Perbarui status</button>
                         </form>
                     </article>
                 @empty
-                    <p class="rounded-lg bg-gray-50 px-4 py-8 text-center text-sm text-gray-600">Belum ada permintaan SOS yang ditugaskan kepada Anda.</p>
+                    <p class="my-auto border border-dashed border-gray-300 px-4 py-8 text-center text-sm text-gray-500">Belum ada permintaan SOS yang ditugaskan kepada Anda.</p>
                 @endforelse
+                </div>
             </section>
+            </div>
         @endif
 
         <aside class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-relaxed text-amber-950">

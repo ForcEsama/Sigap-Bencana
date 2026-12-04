@@ -95,6 +95,11 @@ class User extends Authenticatable
         );
     }
 
+    public function evacuationPostOperationalEvents(): HasMany
+    {
+        return $this->hasMany(EvacuationPostOperationalEvent::class, 'actor_id');
+    }
+
     // Peringatan dini yang dibuat pengguna
     public function earlyWarnings(): HasMany
     {

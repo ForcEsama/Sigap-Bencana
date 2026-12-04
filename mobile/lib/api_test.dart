@@ -6,11 +6,18 @@ import 'config/api_config.dart';
 Future<void> testApiConnection() async {
   try {
     final response = await http
-        .get(Uri.parse(ApiConfig.user))
+        .get(
+          Uri.parse(ApiConfig.riskLayers),
+          headers: const {'Accept': 'application/json'},
+        )
         .timeout(const Duration(seconds: 10));
 
-    debugPrint('Status API: ${response.statusCode}');
-  } catch (e) {
-    debugPrint('Gagal menghubungi API: $e');
+    debugPrint(
+      response.statusCode == 200
+          ? 'Server Laravel berhasil dihubungi.'
+          : 'Server merespons dengan HTTP ${response.statusCode}.',
+    );
+  } catch (_) {
+    debugPrint('Server Laravel tidak dapat dihubungi.');
   }
 }

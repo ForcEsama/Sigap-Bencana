@@ -3,24 +3,19 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Http\Resources\EarlyWarningResource;
-use App\Models\EarlyWarning;
-use App\Models\EarlyWarningSource;
 use App\Models\News;
 use App\Services\BmkgFeltEarthquakeService;
-use App\Services\BmkgNowcastService;
 use App\Services\BnpbWeeklyIncidentService;
 use App\Services\NewsEducationService;
-use Illuminate\Database\Eloquent\Builder;
+use App\Services\PublicWarningFeedService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 
 class MobileContentController extends Controller
 {
     public function __construct(
         private readonly NewsEducationService $newsEducation,
-        private readonly BmkgNowcastService $nowcast,
+        private readonly PublicWarningFeedService $publicWarnings,
         private readonly BnpbWeeklyIncidentService $bnpbIncidents,
         private readonly BmkgFeltEarthquakeService $bmkgEarthquakes,
     ) {}
@@ -67,47 +62,8 @@ class MobileContentController extends Controller
 
     public function warnings(): JsonResponse
     {
-        $databaseWarnings = $this->activeWarningsQuery()
-            ->orderByDesc(EarlyWarningSource::query()
-                ->select('source_published_at')
-                ->whereColumn('early_warning_id', 'early_warnings.id'))
-            ->orderByDesc('id')
-            ->get()
-            ->map(fn (EarlyWarning $warning): array => (new EarlyWarningResource($warning))->toArray(request()))
-            ->all();
-
-        foreach ($databaseWarnings as &$warning) {
-            $warning['kind'] = 'warning';
-        }
-        unset($warning);
-
-        $warningFeed = $this->nowcast->warnings();
-        $officialWarnings = [];
-        foreach ($warningFeed['items'] ?? [] as $warning) {
-            $sourceUrl = $warning['source_url'] ?? null;
-            $expiresAt = $warning['expires'] ?? null;
-            if (! is_string($sourceUrl) || ! is_string($expiresAt) || Carbon::parse($expiresAt)->lessThanOrEqualTo(now())) {
-                continue;
-            }
-
-            $officialWarnings[] = [
-                'id' => (int) hexdec(substr(hash('sha256', $sourceUrl), 0, 7)),
-                'title' => $warning['title'],
-                'disaster_type' => $warning['type'],
-                'description' => $warning['summary'] ?? '',
-                'severity' => $warning['severity'] ?: 'Tidak tersedia dari sumber',
-                'urgency' => $warning['urgency'],
-                'affected_area' => $warning['region'] ?: 'Wilayah tidak dicantumkan',
-                'source' => $warning['source'],
-                'source_url' => $sourceUrl,
-                'published_at' => $warning['published_at'],
-                'starts_at' => $warning['effective'],
-                'expires_at' => $expiresAt,
-                'status' => 'published',
-                'updated_at' => null,
-                'kind' => 'warning',
-            ];
-        }
+        $warningFeed = $this->publicWarnings->warningsWithMeta();
+        $warnings = $warningFeed['items'];
 
         $incidentFeeds = [
             'bnpb_incidents' => $this->bnpbIncidents->incidents(),
@@ -138,7 +94,7 @@ class MobileContentController extends Controller
         }
 
         return response()->json([
-            'data' => [...$databaseWarnings, ...$officialWarnings, ...$incidents],
+            'data' => [...$warnings, ...$incidents],
             'meta' => [
                 'sources' => [
                     'bmkg_weather_warnings' => [
@@ -170,21 +126,6 @@ class MobileContentController extends Controller
             'is_simulation' => (bool) ($article['is_simulation'] ?? false),
             'published_at' => $article['published_at'],
         ];
-    }
-
-    private function activeWarningsQuery(): Builder
-    {
-        return EarlyWarning::query()
-            ->where('status', 'published')
-            ->whereNotNull('source')
-            ->where('expires_at', '>', Carbon::now())
-            ->whereHas('sourceMetadata', function (Builder $query): void {
-                $query->whereNotNull('source_url')->where('source_url', '<>', '');
-            })
-            ->with('sourceMetadata')
-            ->where(function (Builder $query): void {
-                $query->whereNull('starts_at')->orWhere('starts_at', '<=', Carbon::now());
-            });
     }
 
     /** @param array<string, mixed> $feed

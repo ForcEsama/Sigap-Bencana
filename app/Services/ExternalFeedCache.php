@@ -4,13 +4,18 @@ namespace App\Services;
 
 use Closure;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 use Throwable;
 
 /** Feed cache explicitly uses files, never the application's database cache store. */
 class ExternalFeedCache
 {
-    public function remember(string $key, int $ttlSeconds, Closure $loader): array
-    {
+    public function remember(
+        string $key,
+        int $ttlSeconds,
+        Closure $loader,
+        int $failureCooldownSeconds = 60,
+    ): array {
         $cache = Cache::store('file');
         $freshKey = 'sigap:feed:fresh:'.$key;
         $lastKey = 'sigap:feed:last-success:'.$key;
@@ -34,9 +39,19 @@ class ExternalFeedCache
             $this->forget($cache, $failureKey);
 
             return $result;
-        } catch (Throwable) {
+        } catch (Throwable $exception) {
             $message = 'Sumber tidak dapat diperbarui saat ini.';
-            $this->put($cache, $failureKey, ['message' => $message], now()->addMinute());
+            Log::warning('External feed refresh failed.', [
+                'feed_key' => $key,
+                'exception' => $exception::class,
+                'message' => $exception->getMessage(),
+            ]);
+            $this->put(
+                $cache,
+                $failureKey,
+                ['message' => $message],
+                now()->addSeconds($failureCooldownSeconds),
+            );
 
             return $this->fallback($this->get($cache, $lastKey), $message);
         }

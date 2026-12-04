@@ -33,6 +33,42 @@ class OperationalDashboardTest extends TestCase
         }
     }
 
+    public function test_dashboard_panels_use_full_width_bento_layout(): void
+    {
+        $response = $this->actingAs(User::factory()->create([
+            'role' => 'admin',
+            'is_active' => true,
+        ]))->get(route('operational.dashboard'))->assertOk();
+
+        $html = $response->getContent();
+
+        $this->assertStringContainsString('class="w-full space-y-5 px-4 py-8 sm:px-7 lg:px-10"', $html);
+        $this->assertStringNotContainsString('max-w-7xl', $html);
+        $this->assertStringContainsString('xl:grid-cols-[minmax(0,1.55fr)_minmax(340px,1fr)]', $html);
+        $this->assertStringContainsString('xl:row-span-2', $html);
+    }
+
+    public function test_admin_sidebar_navigation_is_fixed_on_every_admin_menu(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+
+        $routes = [
+            route('operational.dashboard'),
+            route('operational.warning-regions.index'),
+            route('operational.evacuation-posts.index'),
+            route('operational.evacuation-candidates.index'),
+        ];
+
+        foreach ($routes as $url) {
+            $html = $this->actingAs($admin)->get($url)->assertOk()->getContent();
+
+            $this->assertMatchesRegularExpression('/#sidebar \{\s*position: fixed;\s*inset: 0 auto 0 0;\s*z-index: 40;\s*width: 238px;\s*overflow-y: auto;\s*\}/', $html, $url);
+            $this->assertStringContainsString('#sidebar ~ main,', $html, $url);
+            $this->assertStringContainsString('#sidebar ~ div.min-w-0.flex-1 {', $html, $url);
+            $this->assertStringContainsString('margin-left: 238px;', $html, $url);
+        }
+    }
+
     public function test_guest_is_redirected_to_login(): void
     {
         $this->get(route('operational.dashboard'))

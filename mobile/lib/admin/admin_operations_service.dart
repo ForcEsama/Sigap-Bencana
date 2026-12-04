@@ -27,6 +27,9 @@ class AdminReport {
     required this.verificationStatus,
     required this.handlingStatus,
     this.address,
+    this.description,
+    this.latitude,
+    this.longitude,
     this.reporter,
     this.assignedTo,
     this.assignedOfficer,
@@ -38,6 +41,9 @@ class AdminReport {
   final String verificationStatus;
   final String handlingStatus;
   final String? address;
+  final String? description;
+  final double? latitude;
+  final double? longitude;
   final String? reporter;
   final int? assignedTo;
   final String? assignedOfficer;
@@ -52,6 +58,9 @@ class AdminReport {
       verificationStatus: json['verification_status']?.toString() ?? '',
       handlingStatus: json['handling_status']?.toString() ?? '',
       address: json['address']?.toString(),
+      description: json['description']?.toString(),
+      latitude: _double(json['latitude']),
+      longitude: _double(json['longitude']),
       reporter: reporter is Map<String, dynamic>
           ? reporter['name']?.toString()
           : null,
@@ -70,6 +79,9 @@ class AdminSosRequest {
     required this.disasterType,
     required this.status,
     this.address,
+    this.description,
+    this.latitude,
+    this.longitude,
     this.requester,
     this.assignedTo,
     this.assignedOfficer,
@@ -80,6 +92,9 @@ class AdminSosRequest {
   final String disasterType;
   final String status;
   final String? address;
+  final String? description;
+  final double? latitude;
+  final double? longitude;
   final String? requester;
   final int? assignedTo;
   final String? assignedOfficer;
@@ -93,6 +108,9 @@ class AdminSosRequest {
       disasterType: json['disaster_type']?.toString() ?? '',
       status: json['status']?.toString() ?? '',
       address: json['address']?.toString(),
+      description: json['description']?.toString(),
+      latitude: _double(json['latitude']),
+      longitude: _double(json['longitude']),
       requester: requester is Map<String, dynamic>
           ? requester['name']?.toString()
           : null,
@@ -124,6 +142,17 @@ class AdminOperationsException implements Exception {
 }
 
 class AdminOperationsService {
+  AdminOperationsService({
+    http.Client? client,
+    Future<String?> Function()? tokenProvider,
+  }) : _client = client ?? http.Client(),
+       _tokenProvider = tokenProvider ?? AuthService.getToken;
+
+  final http.Client _client;
+  final Future<String?> Function() _tokenProvider;
+
+  void close() => _client.close();
+
   Future<AdminQueue> fetchQueue() async {
     final decoded = await _request('GET', ApiConfig.adminQueue);
     final data = decoded['data'];
@@ -172,6 +201,18 @@ class AdminOperationsService {
     );
   }
 
+  Future<void> updateReportHandling(
+    int reportId, {
+    required String status,
+    String? notes,
+  }) async {
+    await _request(
+      'PATCH',
+      ApiConfig.reportHandling(reportId),
+      body: {'status': status, 'notes': notes},
+    );
+  }
+
   Future<void> assignSos(int sosId, int officerId) async {
     await _request(
       'PATCH',
@@ -193,7 +234,7 @@ class AdminOperationsService {
     String url, {
     Map<String, Object?>? body,
   }) async {
-    final token = await AuthService.getToken();
+    final token = await _tokenProvider();
     if (token == null || token.isEmpty) {
       throw const AdminOperationsException(
         'Sesi masuk tidak ditemukan. Silakan masuk kembali.',
@@ -207,10 +248,10 @@ class AdminOperationsService {
         'Authorization': 'Bearer $token',
       };
       final response = method == 'GET'
-          ? await http
+          ? await _client
                 .get(Uri.parse(url), headers: headers)
                 .timeout(const Duration(seconds: 20))
-          : await http
+          : await _client
                 .patch(
                   Uri.parse(url),
                   headers: {...headers, 'Content-Type': 'application/json'},
@@ -259,3 +300,6 @@ class AdminOperationsService {
     }
   }
 }
+
+double? _double(Object? value) =>
+    value is num ? value.toDouble() : double.tryParse(value?.toString() ?? '');

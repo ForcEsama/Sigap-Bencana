@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Hujan lebat dan petir">
+  <rect width="64" height="64" rx="14" fill="#FFF1F1"/>
+  <path d="M17 31a10 10 0 0 1 4-19 13 13 0 0 1 24 3 8 8 0 0 1 2 16H17Z" fill="#5B6B7A"/>
+  <path d="M23 38l-3 7M33 38l-3 7M43 38l-3 7" stroke="#5B6B7A" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M34 34l-7 12h6l-3 9 11-14h-6l4-7z" fill="#D2002F"/>
+</svg>

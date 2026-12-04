@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'emergency_contact_directory_service.dart';
+import '../widgets/app_status_widgets.dart';
 
 class EmergencyContactDirectoryPage extends StatefulWidget {
   const EmergencyContactDirectoryPage({super.key});
@@ -15,7 +16,9 @@ class _EmergencyContactDirectoryPageState
     extends State<EmergencyContactDirectoryPage> {
   static const Color _pink = Color(0xFFFFEEF1);
   static const Color _red = Color(0xFFD50032);
-  static const MethodChannel _channel = MethodChannel('sigap/emergency-contacts');
+  static const MethodChannel _channel = MethodChannel(
+    'sigap/emergency-contacts',
+  );
 
   final EmergencyContactDirectoryService _service =
       EmergencyContactDirectoryService();
@@ -86,7 +89,8 @@ class _EmergencyContactDirectoryPageState
 
   void _showActionError(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   IconData _iconFor(String category) {
@@ -121,9 +125,7 @@ class _EmergencyContactDirectoryPageState
 
   String? _phoneNumber(String value) {
     final sanitized = value.replaceAll(RegExp(r'[^0-9+]'), '');
-    return RegExp(r'^\+?[0-9]{3,30}$').hasMatch(sanitized)
-        ? sanitized
-        : null;
+    return RegExp(r'^\+?[0-9]{3,30}$').hasMatch(sanitized) ? sanitized : null;
   }
 
   @override
@@ -188,7 +190,9 @@ class _EmergencyContactDirectoryPageState
         children: [
           Icon(Icons.cloud_off_outlined),
           SizedBox(width: 8),
-          Expanded(child: Text('Offline · menampilkan data terakhir tersimpan')),
+          Expanded(
+            child: Text('Offline · menampilkan data terakhir tersimpan'),
+          ),
         ],
       ),
     );
@@ -220,14 +224,15 @@ class _EmergencyContactDirectoryPageState
   Widget _contactCard(EmergencyContact contact) {
     final logoAsset = _logoAssetFor(contact.name);
     final phone = _phoneNumber(contact.phone);
-    final location = [contact.region, contact.address]
-        .whereType<String>()
-        .where((part) => part.isNotEmpty)
-        .join(' · ');
+    final location = [
+      contact.region,
+      contact.address,
+    ].whereType<String>().where((part) => part.isNotEmpty).join(' · ');
     final website = contact.websiteUrl == null
         ? null
         : Uri.tryParse(contact.websiteUrl!);
-    final websiteIsValid = website != null &&
+    final websiteIsValid =
+        website != null &&
         website.hasAuthority &&
         {'http', 'https'}.contains(website.scheme.toLowerCase());
 
@@ -269,12 +274,16 @@ class _EmergencyContactDirectoryPageState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(contact.name,
-                        style: const TextStyle(fontWeight: FontWeight.w600)),
+                    Text(
+                      contact.name,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
                     if (contact.category.isNotEmpty) ...[
                       const SizedBox(height: 2),
-                      Text(contact.category,
-                          style: const TextStyle(color: Colors.black54)),
+                      Text(
+                        contact.category,
+                        style: const TextStyle(color: Colors.black54),
+                      ),
                     ],
                   ],
                 ),
@@ -292,7 +301,12 @@ class _EmergencyContactDirectoryPageState
               children: [
                 const Icon(Icons.location_on_outlined, size: 18, color: _red),
                 const SizedBox(width: 5),
-                Expanded(child: Text(location, style: const TextStyle(color: Colors.black54))),
+                Expanded(
+                  child: Text(
+                    location,
+                    style: const TextStyle(color: Colors.black54),
+                  ),
+                ),
               ],
             ),
           ],
@@ -301,9 +315,11 @@ class _EmergencyContactDirectoryPageState
             children: [
               Expanded(
                 child: phone == null
-                    ? Text(contact.phone.isEmpty
-                        ? 'Nomor telepon belum dicantumkan'
-                        : contact.phone)
+                    ? Text(
+                        contact.phone.isEmpty
+                            ? 'Nomor telepon belum dicantumkan'
+                            : contact.phone,
+                      )
                     : TextButton.icon(
                         onPressed: () => _dial(contact),
                         style: TextButton.styleFrom(foregroundColor: _red),
@@ -334,8 +350,10 @@ class _EmergencyContactDirectoryPageState
       child: const Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Tips Saat Menghubungi',
-              style: TextStyle(fontWeight: FontWeight.w600)),
+          Text(
+            'Tips Saat Menghubungi',
+            style: TextStyle(fontWeight: FontWeight.w600),
+          ),
           SizedBox(height: 10),
           Text('• Sampaikan lokasi kejadian sejelas mungkin.'),
           SizedBox(height: 6),
@@ -348,26 +366,10 @@ class _EmergencyContactDirectoryPageState
   }
 
   Widget _emptyState() {
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: const Column(
-        children: [
-          Icon(Icons.call_end_outlined, color: Colors.black45, size: 36),
-          SizedBox(height: 8),
-          Text('Kontak belum tersedia',
-              style: TextStyle(fontWeight: FontWeight.w600)),
-          SizedBox(height: 4),
-          Text(
-            'Belum ada layanan aktif yang dapat ditampilkan saat ini.',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.black54),
-          ),
-        ],
-      ),
+    return const AppEmptyState(
+      title: 'Kontak belum tersedia',
+      message: 'Belum ada layanan aktif yang dapat ditampilkan saat ini.',
+      icon: Icons.call_end_outlined,
     );
   }
 
@@ -375,19 +377,10 @@ class _EmergencyContactDirectoryPageState
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.cloud_off_outlined, size: 42, color: Colors.black45),
-            const SizedBox(height: 12),
-            Text(_error!, textAlign: TextAlign.center),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: _loadContacts,
-              icon: const Icon(Icons.refresh),
-              label: const Text('Coba lagi'),
-            ),
-          ],
+        child: AppErrorState(
+          icon: Icons.cloud_off_outlined,
+          message: _error!,
+          onAction: _loadContacts,
         ),
       ),
     );

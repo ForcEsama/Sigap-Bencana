@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -11,6 +12,13 @@ class NewsService {
 
   final http.Client? client;
   bool lastReadFromCache = false;
+
+  Future<List<NewsArticle>?> fetchCachedArticles({
+    NewsCategory category = NewsCategory.all,
+  }) async {
+    final records = await OfflineCache.read('news_list_${category.name}');
+    return records is List ? _articlesFrom(records) : null;
+  }
 
   Future<List<NewsArticle>> fetchArticles({
     NewsCategory category = NewsCategory.all,
@@ -29,6 +37,16 @@ class NewsService {
       final records = _decodeResponse(response)['data'];
       if (records is! List) {
         throw const NewsApiException('Format respons berita tidak dikenali.');
+      }
+
+      if (records.isEmpty) {
+        final cachedRecords = await OfflineCache.read(
+          'news_list_${category.name}',
+        );
+        if (cachedRecords is List && cachedRecords.isNotEmpty) {
+          lastReadFromCache = true;
+          return _articlesFrom(cachedRecords);
+        }
       }
 
       await OfflineCache.write('news_list_${category.name}', records);
@@ -72,13 +90,25 @@ class NewsService {
     }
   }
 
-  Future<http.Response> _get(Uri uri) {
+  Future<http.Response> _get(Uri uri) async {
     final client = this.client;
-    final request = client == null
-        ? http.get(uri, headers: const {'Accept': 'application/json'})
-        : client.get(uri, headers: const {'Accept': 'application/json'});
+    for (var attempt = 0; attempt < 2; attempt++) {
+      try {
+        final request = client == null
+            ? http.get(uri, headers: const {'Accept': 'application/json'})
+            : client.get(uri, headers: const {'Accept': 'application/json'});
+        final response = await request.timeout(const Duration(seconds: 30));
+        if (response.statusCode < 500 || attempt == 1) return response;
+      } on TimeoutException {
+        rethrow;
+      } catch (_) {
+        if (attempt == 1) rethrow;
+      }
 
-    return request.timeout(const Duration(seconds: 6));
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    }
+
+    throw const NewsApiException('Berita tidak dapat dimuat.');
   }
 
   Map<String, dynamic> _decodeResponse(http.Response response) {

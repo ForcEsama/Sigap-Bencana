@@ -19,6 +19,10 @@ import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
     private val locationPermissionRequestCode = 4821
+    private val locationPermissionPreferences by lazy {
+        getSharedPreferences("sigap_location_permission", MODE_PRIVATE)
+    }
+    private var locationPermissionWasRequested = false
     private val mainHandler = Handler(Looper.getMainLooper())
     private val geocoderExecutor = Executors.newSingleThreadExecutor()
     private var pendingLocationResult: MethodChannel.Result? = null
@@ -41,7 +45,7 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         flutterEngine.platformViewsController.registry.registerViewFactory(
             "sigap/risk-map",
-            RiskMapViewFactory(),
+            RiskMapViewFactory(flutterEngine.dartExecutor.binaryMessenger),
         )
         flutterEngine.platformViewsController.registry.registerViewFactory(
             "sigap/sos-map",
@@ -105,6 +109,9 @@ class MainActivity : FlutterActivity() {
 
         pendingLocationResult = result
         if (!hasLocationPermission()) {
+            locationPermissionWasRequested = locationPermissionPreferences
+                .getBoolean("requested", false)
+            locationPermissionPreferences.edit().putBoolean("requested", true).apply()
             requestPermissions(
                 arrayOf(
                     Manifest.permission.ACCESS_FINE_LOCATION,
@@ -136,8 +143,16 @@ class MainActivity : FlutterActivity() {
         if (hasLocationPermission()) {
             startLocationUpdates()
         } else {
+            val canAskAgain = permissions.any { permission ->
+                shouldShowRequestPermissionRationale(permission)
+            }
+            val errorCode = if (locationPermissionWasRequested && !canAskAgain) {
+                "permissionDeniedForever"
+            } else {
+                "permissionDenied"
+            }
             finishLocationError(
-                "permissionDenied",
+                errorCode,
                 "Izin lokasi tidak diberikan. Aktifkan izin lokasi untuk memakai fitur ini.",
             )
         }

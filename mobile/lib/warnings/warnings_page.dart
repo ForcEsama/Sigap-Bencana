@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'disaster_warning.dart';
 import 'warning_detail_page.dart';
@@ -250,6 +250,7 @@ class _WarningsPageState extends State<WarningsPage> {
                         ),
                       Expanded(
                         child: ListView.separated(
+                          key: const PageStorageKey('warnings-list-scroll'),
                           padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                           itemCount: warnings.length,
                           separatorBuilder: (context, index) =>

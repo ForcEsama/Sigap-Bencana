@@ -39,4 +39,16 @@ return [
         'sync_author_id' => env('NEWS_SYNC_AUTHOR_ID'),
     ],
 
+    'routing' => [
+        'provider' => env('ROUTING_PROVIDER'),
+        'base_url' => env('ROUTING_BASE_URL'),
+        'timeout' => env('ROUTING_TIMEOUT', 8),
+    ],
+
+    'geocoding' => [
+        'base_url' => env('GEOCODING_BASE_URL', 'https://nominatim.openstreetmap.org'),
+        'user_agent' => env('GEOCODING_USER_AGENT', 'SIGAP-BENCANA/1.0 (+'.env('APP_URL', 'http://localhost').')'),
+        'timeout' => env('GEOCODING_TIMEOUT', 6),
+    ],
+
 ];

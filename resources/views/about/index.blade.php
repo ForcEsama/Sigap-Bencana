@@ -4,20 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tentang - SIGAP BENCANA</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <x-app-assets />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { poppins: ['Poppins', 'sans-serif'] },
-                    colors: { sigap: '#D2002F', blush: '#FFECED' },
-                },
-            },
-        };
-    </script>
     <style>
         body { font-family: Poppins, sans-serif; }
         .nav-item { display: flex; align-items: center; gap: 14px; border-radius: 8px; padding: 10px 12px; color: #191919; }
@@ -32,9 +22,10 @@
 <div class="min-h-screen lg:flex">
     <x-information-sidebar active="about" />
 
-    <main class="min-w-0 flex-1 px-4 py-5 sm:px-7 lg:px-10 lg:py-7">
+    <main wire:transition.navigate class="min-w-0 flex-1 px-4 py-5 sm:px-7 lg:px-10 lg:py-7">
+        <x-context-bar :title="'Tentang Sigap Bencana'" />
         <header class="mb-6 flex items-start gap-3">
-            <button type="button" class="mt-1 text-xl lg:hidden" onclick="toggleMenu()" aria-label="Buka menu"><i class="fa-solid fa-bars"></i></button>
+            <button type="button" class="mt-1 inline-flex h-11 w-11 shrink-0 items-center justify-center text-xl lg:hidden" onclick="toggleMenu()" aria-label="Buka menu"><i class="fa-solid fa-bars"></i></button>
             <div>
                 <h1 class="text-2xl font-semibold sm:text-3xl">Tentang Sigap Bencana</h1>
                 <p class="mt-1 text-sm text-gray-600 sm:text-base">Informasi aplikasi dan fitur komunitas yang tersedia</p>
@@ -60,19 +51,19 @@
             <section class="rounded-lg bg-white p-5 shadow-sm sm:p-7">
                 <h2 class="mb-4 text-xl font-semibold">Fitur komunitas</h2>
                 <div class="grid gap-4 sm:grid-cols-2">
-                    <a href="{{ route('reports.create') }}" class="group rounded-lg border border-gray-200 p-4 transition hover:border-rose-300 hover:bg-[#fffafa] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sigap">
+                    <a wire:navigate href="{{ route('reports.create') }}" class="group rounded-lg border border-gray-200 p-4 transition hover:border-rose-300 hover:bg-[#fffafa] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sigap">
                         <h3 class="font-semibold group-hover:text-sigap"><i class="fa-solid fa-file-circle-plus mr-2 text-sigap" aria-hidden="true"></i>Lapor Kejadian</h3>
                         <p class="mt-2 text-sm leading-6 text-gray-600">Kirim informasi kejadian, lokasi, deskripsi, dan foto opsional melalui formulir.</p>
                     </a>
-                    <a href="{{ route('reports.index') }}" class="group rounded-lg border border-gray-200 p-4 transition hover:border-rose-300 hover:bg-[#fffafa] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sigap">
+                    <a wire:navigate href="{{ route('reports.index') }}" class="group rounded-lg border border-gray-200 p-4 transition hover:border-rose-300 hover:bg-[#fffafa] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sigap">
                         <h3 class="font-semibold group-hover:text-sigap"><i class="fa-solid fa-clock-rotate-left mr-2 text-sigap" aria-hidden="true"></i>Riwayat Laporan Saya</h3>
                         <p class="mt-2 text-sm leading-6 text-gray-600">Lihat daftar dan detail laporan yang dikirim dari akun Anda, termasuk status yang tersedia.</p>
                     </a>
-                    <a href="{{ route('profile.edit') }}" class="group rounded-lg border border-gray-200 p-4 transition hover:border-rose-300 hover:bg-[#fffafa] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sigap">
+                    <a wire:navigate href="{{ route('profile.edit') }}" class="group rounded-lg border border-gray-200 p-4 transition hover:border-rose-300 hover:bg-[#fffafa] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sigap">
                         <h3 class="font-semibold group-hover:text-sigap"><i class="fa-regular fa-user mr-2 text-sigap" aria-hidden="true"></i>Profil</h3>
                         <p class="mt-2 text-sm leading-6 text-gray-600">Kelola informasi profil dan kata sandi akun Anda.</p>
                     </a>
-                    <a href="{{ route('risk-map.index') }}" class="group rounded-lg border border-gray-200 p-4 transition hover:border-rose-300 hover:bg-[#fffafa] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sigap">
+                    <a data-navigate-ignore href="{{ route('risk-map.index') }}" class="group rounded-lg border border-gray-200 p-4 transition hover:border-rose-300 hover:bg-[#fffafa] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sigap">
                         <h3 class="font-semibold group-hover:text-sigap"><i class="fa-solid fa-map-location-dot mr-2 text-sigap" aria-hidden="true"></i>Peta Risiko</h3>
                         <p class="mt-2 text-sm leading-6 text-gray-600">Lihat zona risiko lokal yang tersedia dan prototipe overlay risiko banjir InaRISK.</p>
                     </a>

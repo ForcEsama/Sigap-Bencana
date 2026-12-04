@@ -5,21 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Kenali tujuan, informasi, dan fitur SIGAP BENCANA untuk mendukung kesiapsiagaan masyarakat.">
     <title>Tentang SIGAP BENCANA</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <x-app-assets />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { poppins: ['Poppins', 'sans-serif'] },
-                    colors: { sigap: '#D2002F', blush: '#FFECED' }
-                }
-            }
-        };
-    </script>
     <style>
         .nav-item { display: flex; align-items: center; gap: 14px; border-radius: 8px; padding: 10px 12px; color: #191919; }
         .nav-item.active { color: #c9002c; background: #ffb8bd; }
@@ -32,7 +22,11 @@
 <body class="min-h-screen bg-[#fff8f8] font-poppins text-gray-900">
     <div class="min-h-screen lg:flex">
         <x-guest-sidebar active="about" />
-    <main class="min-w-0 flex-1">
+    <main wire:transition.navigate class="min-w-0 flex-1">
+        <x-context-bar :title="'Tentang SIGAP BENCANA'" />
+        <div class="px-5 lg:hidden">
+            <button type="button" onclick="toggleMenu()" class="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-rose-200 bg-white text-xl text-gray-700" aria-label="Buka menu"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
+        </div>
         <section class="relative overflow-hidden bg-gradient-to-br from-[#ffeced] via-white to-rose-50">
             <div class="mx-auto max-w-7xl px-6 py-14 sm:py-20 md:px-12 lg:px-16">
                 <p class="mb-3 text-sm font-semibold uppercase tracking-[.16em] text-sigap">Tentang Kami</p>
@@ -40,9 +34,9 @@
                 <p class="mt-4 max-w-3xl text-base leading-7 text-gray-700 sm:text-lg">Kenali SIGAP BENCANA, platform informasi dan kesiapsiagaan kebencanaan untuk masyarakat.</p>
                 <p class="mt-5 max-w-3xl text-sm leading-7 text-gray-600 sm:text-base">SIGAP BENCANA merupakan aplikasi web yang membantu masyarakat mengakses informasi kebencanaan, melihat informasi risiko yang tersedia, membuat laporan, dan menemukan panduan kesiapsiagaan. Fitur dan informasi dapat memiliki cakupan serta ketersediaan yang berbeda.</p>
                 <div class="mt-7 flex flex-col gap-3 sm:flex-row">
-                    <a href="{{ route('landing') }}" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-sigap px-6 py-3 font-semibold text-white transition hover:bg-red-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sigap focus-visible:ring-offset-2"><i class="fa-solid fa-house" aria-hidden="true"></i>Kembali ke Beranda</a>
-                    <a href="{{ route('help.index') }}" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-sigap bg-white px-6 py-3 font-semibold text-sigap transition hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sigap focus-visible:ring-offset-2"><i class="fa-regular fa-circle-question" aria-hidden="true"></i>Lihat Bantuan</a>
-                    <a href="{{ route('login') }}" class="inline-flex min-h-12 items-center justify-center rounded-md px-5 py-3 font-semibold text-gray-800 transition hover:bg-white/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sigap">Masuk ke SIGAP BENCANA</a>
+                    <a wire:navigate href="{{ route('landing') }}" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-sigap px-6 py-3 font-semibold text-white transition hover:bg-red-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sigap focus-visible:ring-offset-2"><i class="fa-solid fa-house" aria-hidden="true"></i>Kembali ke Beranda</a>
+                    <a wire:navigate href="{{ route('help.index') }}" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-sigap bg-white px-6 py-3 font-semibold text-sigap transition hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sigap focus-visible:ring-offset-2"><i class="fa-regular fa-circle-question" aria-hidden="true"></i>Lihat Bantuan</a>
+                    <a wire:navigate href="{{ route('login') }}" class="inline-flex min-h-12 items-center justify-center rounded-md px-5 py-3 font-semibold text-gray-800 transition hover:bg-white/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sigap">Masuk ke SIGAP BENCANA</a>
                 </div>
             </div>
         </section>
@@ -93,7 +87,7 @@
                 @endphp
                 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     @foreach ($features as $feature)
-                        <a href="{{ route($feature['route']) }}" class="group rounded-xl border border-rose-100 bg-[#fffafa] p-5 transition hover:-translate-y-0.5 hover:border-rose-300 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sigap">
+                        <a wire:navigate href="{{ route($feature['route']) }}" class="group rounded-xl border border-rose-100 bg-[#fffafa] p-5 transition hover:-translate-y-0.5 hover:border-rose-300 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sigap">
                             <span class="mb-4 flex h-11 w-11 items-center justify-center rounded-lg bg-[#ffeced] text-lg text-sigap"><i class="fa-solid {{ $feature['icon'] }}" aria-hidden="true"></i></span>
                             <h3 class="font-semibold group-hover:text-sigap">{{ $feature['title'] }}<i class="fa-solid fa-arrow-up-right-from-square ml-2 text-xs" aria-hidden="true"></i></h3>
                             <p class="mt-2 text-sm leading-6 text-gray-600">{{ $feature['text'] }}</p>
