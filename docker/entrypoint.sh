@@ -23,8 +23,11 @@ if [ ! -L /var/www/html/public/storage ]; then
     php artisan storage:link --no-interaction || true
 fi
 
-# Warm Laravel production caches safely at boot
-php artisan config:clear --no-interaction
+# Refresh package discovery & production caches at boot
+rm -f /var/www/html/bootstrap/cache/config.php \
+      /var/www/html/bootstrap/cache/routes-*.php \
+      /var/www/html/bootstrap/cache/events.php
+php artisan package:discover --no-interaction
 php artisan config:cache --no-interaction
 php artisan route:cache --no-interaction
 php artisan view:cache --no-interaction
@@ -33,5 +36,8 @@ php artisan view:cache --no-interaction
 if [ "${RUN_MIGRATIONS:-false}" = "true" ]; then
     php artisan migrate --force --no-interaction
 fi
+
+# Ensure Apache worker (www-data) owns all generated cache & compiled view files
+chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
 
 exec apache2-foreground
