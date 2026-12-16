@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/sigap_theme.dart';
+import '../widgets/sigap_civic_widgets.dart';
 import 'sos_location_page.dart';
 
 class SosDisasterTypePage extends StatefulWidget {
@@ -18,7 +20,7 @@ class _SosDisasterTypePageState extends State<SosDisasterTypePage> {
       key: 'gempa',
       label: 'Gempa Bumi',
       icon: Icons.cyclone,
-      color: Color(0xFFD50032),
+      color: Color(0xFFD2002F),
     ),
     (
       key: 'banjir',
@@ -63,8 +65,19 @@ class _SosDisasterTypePageState extends State<SosDisasterTypePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _pink,
-      appBar: AppBar(backgroundColor: _pink),
-      body: SafeArea(
+      appBar: AppBar(
+        backgroundColor: SigapColors.paper,
+        title: const Text('Panggilan Darurat SOS'),
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(2),
+          child: ColoredBox(
+            color: SigapColors.sigap,
+            child: SizedBox(height: 2, width: double.infinity),
+          ),
+        ),
+      ),
+      body: SigapCivicBackdrop(
+        child: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -93,51 +106,44 @@ class _SosDisasterTypePageState extends State<SosDisasterTypePage> {
                 itemBuilder: (context, index) {
                   final type = _types[index];
                   final selected = _selectedType == type.key;
-                  return Material(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(10),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(10),
-                      onTap: () => setState(() => _selectedType = type.key),
-                      child: Container(
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          border: Border.all(
-                            color: selected ? _red : const Color(0xFF999999),
-                            width: selected ? 2 : 1,
+                  return SigapCivicCard(
+                    onTap: () => setState(() => _selectedType = type.key),
+                    borderRadius: 12,
+                    borderColor: selected ? _red : SigapColors.blushBorder,
+                    borderWidth: selected ? 2 : 1,
+                    backgroundColor: selected
+                        ? const Color(0xFFFFF5F6)
+                        : SigapColors.paper,
+                    padding: const EdgeInsets.all(14),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 46,
+                          height: 46,
+                          decoration: BoxDecoration(
+                            color: type.color.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(10),
                           ),
-                          borderRadius: BorderRadius.circular(10),
+                          child: Icon(
+                            type.icon,
+                            color: type.color,
+                            size: 26,
+                          ),
                         ),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 48,
-                              height: 48,
-                              decoration: BoxDecoration(
-                                color: type.color.withValues(alpha: 0.15),
-                                borderRadius: BorderRadius.circular(9),
-                              ),
-                              child: Icon(
-                                type.icon,
-                                color: type.color,
-                                size: 29,
-                              ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Text(
+                            type.label,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              color: SigapColors.ink,
                             ),
-                            const SizedBox(width: 15),
-                            Expanded(
-                              child: Text(
-                                type.label,
-                                style: const TextStyle(
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ),
-                            if (selected)
-                              const Icon(Icons.check_circle, color: _red),
-                          ],
+                          ),
                         ),
-                      ),
+                        if (selected)
+                          const Icon(Icons.check_circle, color: _red),
+                      ],
                     ),
                   );
                 },
@@ -159,6 +165,7 @@ class _SosDisasterTypePageState extends State<SosDisasterTypePage> {
             ),
           ],
         ),
+      ),
       ),
     );
   }

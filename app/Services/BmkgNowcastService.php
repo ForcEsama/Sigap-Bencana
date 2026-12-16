@@ -20,9 +20,9 @@ class BmkgNowcastService
     {
         $result = $this->cache->remember(
             'bmkg-nowcast-id',
-            120,
+            180,
             fn (): array => $this->load(),
-            failureCooldownSeconds: 5,
+            failureCooldownSeconds: 30,
         );
         $now = now();
         $result['items'] = array_values(array_filter($result['items'] ?? [], static function (array $item) use ($now): bool {
@@ -38,7 +38,7 @@ class BmkgNowcastService
 
     private function load(): array
     {
-        $response = Http::timeout(20)->connectTimeout(5)->withOptions(['allow_redirects' => false])
+        $response = Http::timeout(6)->connectTimeout(3)->withOptions(['allow_redirects' => false])
             ->accept('application/rss+xml, application/xml, text/xml')->get(self::FEED_URL);
         if (! $response->successful()) {
             throw new RuntimeException('BMKG RSS returned HTTP '.$response->status());
@@ -65,7 +65,7 @@ class BmkgNowcastService
             $responses = Http::pool(function (Pool $pool) use ($capUrls) {
                 $requests = [];
                 foreach ($capUrls as $index => $url) {
-                    $requests[] = $pool->as((string) $index)->timeout(8)->connectTimeout(4)
+                    $requests[] = $pool->as((string) $index)->timeout(4)->connectTimeout(2)
                         ->withOptions(['allow_redirects' => false])->accept('application/xml, text/xml')->get($url);
                 }
 

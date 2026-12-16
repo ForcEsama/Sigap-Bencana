@@ -17,8 +17,9 @@ class RiskMapLayerFilterTest extends TestCase
         $response = $this->actingAs($user)->get(route('risk-map.index'));
 
         $response->assertOk()
+            ->assertSee('id="study-type-filter"', false)
             ->assertSee('id="risk-type-filter"', false)
-            ->assertSee('Peta Risiko Banjir')
+            ->assertSee('Peta Bahaya Banjir')
             ->assertSee('Banjir Bandang')
             ->assertSee('Gempa Bumi')
             ->assertSee('Tsunami')
@@ -36,6 +37,6 @@ class RiskMapLayerFilterTest extends TestCase
             ->assertDontSee('Legenda Zona Risiko SIGAP BENCANA')
             ->assertDontSee('Risiko tinggi')
             ->assertSee('Tanggal data tidak dicantumkan pada metadata REST yang diverifikasi')
-            ->assertSee('Layer peta bahaya, kerentanan, dan kejadian terkini tidak dicampur pada filter ini.');
+            ->assertSee('Pilih kajian bahaya atau kerentanan yang diterbitkan InaRISK.');
     }
 }

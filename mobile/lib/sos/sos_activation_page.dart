@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import '../theme/sigap_theme.dart';
+import '../widgets/sigap_civic_widgets.dart';
 import 'sos_disaster_type_page.dart';
 
 class SosActivationPage extends StatefulWidget {
@@ -116,8 +118,35 @@ class _SosActivationPageState extends State<SosActivationPage>
             ),
           ),
 
-          // DARK OVERLAY
-          const Positioned.fill(child: ColoredBox(color: Color(0xB8000000))),
+          // ATMOSPHERIC OBSIDIAN-CRIMSON SCRIM + RADAR OVERLAY
+          const Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: [0.0, 0.45, 1.0],
+                  colors: [
+                    Color(0xE60F0A12),
+                    Color(0xCC5E0314),
+                    Color(0xF20D121C),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          const Positioned.fill(
+            child: IgnorePointer(
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  painter: SigapCivicRadarPainter(
+                    centerYFactor: 0.52,
+                    showSweep: true,
+                  ),
+                ),
+              ),
+            ),
+          ),
 
           // MAIN CONTENT
           SafeArea(
@@ -215,9 +244,27 @@ class _SosActivationPageState extends State<SosActivationPage>
                             Container(
                               width: 98,
                               height: 98,
-                              decoration: const BoxDecoration(
-                                color: Color(0xFFFF0520),
+                              decoration: BoxDecoration(
                                 shape: BoxShape.circle,
+                                gradient: const LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: [
+                                    SigapColors.sigapBright,
+                                    SigapColors.sigapDark,
+                                  ],
+                                ),
+                                border: Border.all(
+                                  color: Colors.white,
+                                  width: 2.5,
+                                ),
+                                boxShadow: const [
+                                  BoxShadow(
+                                    color: Color(0x8CF11D48),
+                                    blurRadius: 24,
+                                    spreadRadius: 2,
+                                  ),
+                                ],
                               ),
                               alignment: Alignment.center,
                               child: const Text(
@@ -225,7 +272,7 @@ class _SosActivationPageState extends State<SosActivationPage>
                                 style: TextStyle(
                                   color: Colors.white,
                                   fontSize: 25,
-                                  fontWeight: FontWeight.w600,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
                             ),

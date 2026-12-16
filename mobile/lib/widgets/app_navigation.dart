@@ -36,9 +36,18 @@ class AppDestinationNavigator {
       return;
     }
 
+    final route = NoTransitionPageRoute<void>(builder: (_) => page);
     if (shouldPopToRoot?.call(destination) ?? false) {
-      navigator.popUntil((route) => route.isFirst);
+      navigator.popUntil((r) => r.isFirst);
+      navigator.push(route);
+      return;
     }
-    navigator.push(NoTransitionPageRoute<void>(builder: (_) => page));
+
+    if (selected != AppDestination.home) {
+      navigator.pushReplacement(route);
+      return;
+    }
+
+    navigator.push(route);
   }
 }

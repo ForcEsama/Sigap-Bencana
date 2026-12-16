@@ -14,8 +14,8 @@ class EmergencyContactDirectoryPage extends StatefulWidget {
 
 class _EmergencyContactDirectoryPageState
     extends State<EmergencyContactDirectoryPage> {
-  static const Color _pink = Color(0xFFFFEEF1);
-  static const Color _red = Color(0xFFD50032);
+  static const Color _pink = Color(0xFFFFECED);
+  static const Color _red = Color(0xFFD2002F);
   static const MethodChannel _channel = MethodChannel(
     'sigap/emergency-contacts',
   );

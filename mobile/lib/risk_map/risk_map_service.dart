@@ -71,23 +71,6 @@ class RiskMapLayer {
     );
   }
 
-  Map<String, Object?> toPlatformMap() => {
-    'id': id,
-    'name': name,
-    'label': label,
-    'disaster_type': disasterType,
-    'classification': classification,
-    'classification_label': classificationLabel,
-    'service_url': serviceUrl.toString(),
-    'service_type': serviceType,
-    'metadata_url': metadataUrl.toString(),
-    'legend_url': legendUrl.toString(),
-    'legend_fallback': legendFallback,
-    'source': source,
-    'catalog_url': catalogUrl.toString(),
-    'data_date': dataDate,
-  };
-
   static String _requiredString(Map<String, dynamic> json, String key) {
     final value = json[key];
     if (value is! String || value.trim().isEmpty) {

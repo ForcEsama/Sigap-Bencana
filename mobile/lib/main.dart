@@ -3,7 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 
 import 'config/api_config.dart';
+import 'config/server_config_dialog.dart';
 import 'services/auth_service.dart';
+import 'theme/sigap_theme.dart';
+import 'widgets/sigap_civic_widgets.dart';
 import 'register_page.dart';
 import 'login_page.dart';
 import 'profile/profile_page.dart';
@@ -12,17 +15,18 @@ import 'services/role_home_page.dart';
 import 'home_page.dart';
 import 'profile/emergency_contact_directory_page.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await ApiConfig.loadSavedBaseUrl();
   ApiConfig.validate();
 
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
-      statusBarColor: Color(0xFFFFEEF1),
+      statusBarColor: SigapColors.blush,
       statusBarIconBrightness: Brightness.dark,
-      systemNavigationBarColor: Color(0xFFFFEEF1),
+      systemNavigationBarColor: SigapColors.blush,
       systemNavigationBarIconBrightness: Brightness.dark,
-      systemNavigationBarDividerColor: Color(0xFFFFEEF1),
+      systemNavigationBarDividerColor: SigapColors.blush,
     ),
   );
 
@@ -38,7 +42,10 @@ Future<void> testApiConnection(BuildContext context) async {
     final response = await http
         .get(
           Uri.parse(ApiConfig.riskLayers),
-          headers: const {'Accept': 'application/json'},
+          headers: const {
+            'Accept': 'application/json',
+            'ngrok-skip-browser-warning': 'true',
+          },
         )
         .timeout(const Duration(seconds: 10));
 
@@ -82,12 +89,7 @@ class SigapBencanaApp extends StatelessWidget {
       locale: const Locale('id'),
       supportedLocales: const [Locale('id'), Locale('en')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      theme: ThemeData(
-        useMaterial3: true,
-        fontFamily: 'Poppins',
-        scaffoldBackgroundColor: const Color(0xFFFFEEF1),
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFD50032)),
-      ),
+      theme: SigapTheme.light,
       routes: {
         '/welcome': (_) => const WelcomePage(),
         '/login': (_) => const LoginPage(),
@@ -120,6 +122,7 @@ class _SessionGateState extends State<SessionGate> {
   }
 
   Future<void> _restoreSession() async {
+    await ApiConfig.ensureReachableServer();
     final status = await AuthService.restoreSession();
     final savedUser = await AuthService.getSavedUser();
     final savedToken = await AuthService.getToken();
@@ -145,7 +148,7 @@ class _SessionGateState extends State<SessionGate> {
 
     if (_status == SessionRestoreStatus.accessDenied) {
       return Scaffold(
-        backgroundColor: const Color(0xFFFFEEF1),
+        backgroundColor: SigapColors.blush,
         body: SafeArea(
           child: Center(
             child: Padding(
@@ -218,6 +221,16 @@ class _SessionGateState extends State<SessionGate> {
                   onPressed: _restoreSession,
                   child: const Text('Coba Lagi'),
                 ),
+                TextButton.icon(
+                  onPressed: () async {
+                    final changed = await showServerConfigDialog(context);
+                    if (changed && mounted) {
+                      _restoreSession();
+                    }
+                  },
+                  icon: const Icon(Icons.dns_outlined, size: 18),
+                  label: const Text('Atur Alamat Server'),
+                ),
                 TextButton(
                   onPressed: () => setState(() {
                     _status = SessionRestoreStatus.signedOut;
@@ -240,12 +253,10 @@ class _SessionGateState extends State<SessionGate> {
 class _SplashArtScreen extends StatelessWidget {
   const _SplashArtScreen();
 
-  static const Color _navigationBarColor = Color(0xFF260209);
+  static const Color _navigationBarColor = SigapColors.obsidian;
 
   @override
   Widget build(BuildContext context) {
-    final screenSize = MediaQuery.sizeOf(context);
-
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
@@ -259,56 +270,169 @@ class _SplashArtScreen extends StatelessWidget {
         body: Stack(
           fit: StackFit.expand,
           children: [
+            // Full-bleed volcano artwork from app assets
             Image.asset(
               'assets/images/SplashArt.png',
               fit: BoxFit.cover,
               alignment: Alignment.topCenter,
             ),
-            Positioned(
-              top: screenSize.height * 0.15,
-              left: 0,
-              right: 0,
-              child: Center(
-                child: SizedBox(
-                  width: 366,
-                  height: 213,
-                  child: Image.asset(
-                    'assets/images/logo_sigap_putih_transparan.png',
-                    fit: BoxFit.contain,
-                  ),
+            // Layered atmospheric crimson-obsidian scrim
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: [0.0, 0.38, 0.68, 1.0],
+                  colors: [
+                    Color(0xB817050A),
+                    Color(0x47730312),
+                    Color(0x6B120D14),
+                    Color(0xEB0D121C),
+                  ],
                 ),
               ),
             ),
-            Positioned(
-              top: screenSize.height * 0.44,
-              left: 28,
-              right: 28,
-              child: const Text(
-                'Bersama lebih siap\nhadapi bencana',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 24,
-                  height: 1.4,
-                  fontWeight: FontWeight.w500,
+            // Cartographic graticule + volcano radar rings
+            const IgnorePointer(
+              child: RepaintBoundary(
+                child: CustomPaint(
+                  painter: SigapCivicRadarPainter(centerYFactor: 0.56),
                 ),
               ),
             ),
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 48,
-              child: Center(
-                child: SizedBox(
-                  width: 220,
-                  height: 6,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: const LinearProgressIndicator(
-                      backgroundColor: Color(0x66FFFFFF),
-                      color: Colors.white,
+            // Foreground Swiss Civic layout
+            SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 18, 24, 28),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 5,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xE6D2002F),
+                                borderRadius: BorderRadius.circular(3),
+                                border: Border.all(
+                                  color: const Color(0x40FFFFFF),
+                                ),
+                              ),
+                              child: const Text(
+                                'BMKG · BNPB · IRBI',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w600,
+                                  letterSpacing: 0.7,
+                                ),
+                              ),
+                            ),
+                            const Text(
+                              '-0.947° S · 100.417° E',
+                              style: TextStyle(
+                                color: Color(0xB8FFFFFF),
+                                fontSize: 10,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 18),
+                        Image.asset(
+                          'assets/images/logo_sigap_putih_transparan.png',
+                          width: 142,
+                          height: 84,
+                          fit: BoxFit.contain,
+                          alignment: Alignment.centerLeft,
+                        ),
+                        const SizedBox(height: 14),
+                        const Text(
+                          'Siaga Sebelum\nBencana Tiba.',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 28,
+                            height: 1.2,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.6,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        const Text(
+                          'Peringatan dini resmi, peta indeks risiko IRBI, posko evakuasi terverifikasi, dan tombol darurat SOS dalam satu genggaman.',
+                          style: TextStyle(
+                            color: Color(0xE6FFEDEF),
+                            fontSize: 13,
+                            height: 1.5,
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
+                    // Bottom Auto-Discovery Status Card
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xD10F151F),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: const Color(0x2EFFFFFF)),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                'AUTO-DISCOVERY LAN · AKTIF',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w600,
+                                  letterSpacing: 0.5,
+                                ),
+                              ),
+                              Text(
+                                'v2.0',
+                                style: TextStyle(
+                                  color: Color(0xFFFFA6B3),
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(4),
+                            child: const LinearProgressIndicator(
+                              minHeight: 4,
+                              backgroundColor: Color(0x2EFFFFFF),
+                              color: SigapColors.sigap,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          const Text(
+                            'Menyambungkan ke server SIGAP BENCANA...',
+                            style: TextStyle(
+                              color: Color(0xD9D1D9E6),
+                              fontSize: 11,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -322,8 +446,8 @@ class _SplashArtScreen extends StatelessWidget {
 class WelcomePage extends StatelessWidget {
   const WelcomePage({super.key});
 
-  static const Color pinkBackground = Color(0xFFFFEEF1);
-  static const Color red = Color(0xFFD50032);
+  static const Color pinkBackground = SigapColors.blush;
+  static const Color red = SigapColors.sigap;
 
   @override
   Widget build(BuildContext context) {
@@ -331,57 +455,114 @@ class WelcomePage extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: pinkBackground,
-      body: DecoratedBox(
-        decoration: const BoxDecoration(
-          image: DecorationImage(
-            image: AssetImage('assets/images/registration-page-background.png'),
-            fit: BoxFit.cover,
-            alignment: Alignment.topCenter,
-          ),
-        ),
+      body: SigapCivicBackdrop(
         child: SafeArea(
           child: Column(
             children: [
-              Expanded(
-                child: Align(
-                  alignment: Alignment.topCenter,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Image.asset(
-                          'assets/images/SigapBencanaLogo1.png',
-                          width: 275,
-                          height: 183,
-                          fit: BoxFit.contain,
-                        ),
-                        const SizedBox(height: 12),
-                        const Text(
-                          'Informasi, Peringatan\n'
-                          'dan Bantuan Bencana\n'
-                          'untuk Indonesia yang lebih aman.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 18,
-                            height: 1.4,
-                            fontWeight: FontWeight.w500,
-                            color: Colors.black,
-                          ),
-                        ),
-                      ],
+              // Swiss Masthead
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 12,
+                ),
+                decoration: const BoxDecoration(
+                  color: SigapColors.paper,
+                  border: Border(
+                    bottom: BorderSide(color: SigapColors.sigap, width: 2),
+                  ),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Image.asset(
+                      'assets/images/logo.png',
+                      height: 28,
+                      fit: BoxFit.contain,
                     ),
+                    const SigapStatusBadge(
+                      label: 'ID · v2.0',
+                      backgroundColor: SigapColors.blush,
+                      foregroundColor: SigapColors.sigapDark,
+                      borderColor: SigapColors.blushBorder,
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.fromLTRB(
+                    20,
+                    size.height < 700 ? 16 : 22,
+                    20,
+                    12,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        '00 / AKSES PUBLIK & DARURAT',
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.8,
+                          color: SigapColors.sigap,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Kenali Risiko.\nSiapkan Diri.',
+                        style: TextStyle(
+                          fontSize: 30,
+                          height: 1.15,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.7,
+                          color: SigapColors.ink,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      const Text(
+                        'Informasi, Peringatan dan Bantuan Bencana untuk Indonesia yang lebih aman.',
+                        style: TextStyle(
+                          fontSize: 14,
+                          height: 1.45,
+                          color: SigapColors.slate,
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      SigapCivicCard(
+                        padding: EdgeInsets.zero,
+                        child: Column(
+                          children: const [
+                            _WelcomeFeatureRow(
+                              index: '01',
+                              title: 'Peringatan Dini Resmi',
+                              subtitle: 'Feed cuaca ekstrem & gempa BMKG/BNPB',
+                            ),
+                            Divider(height: 1, color: SigapColors.blushBorder),
+                            _WelcomeFeatureRow(
+                              index: '02',
+                              title: 'Peta Risiko IRBI & InaRISK',
+                              subtitle: 'Analisis zona bahaya berbasis GPS',
+                            ),
+                            Divider(height: 1, color: SigapColors.blushBorder),
+                            _WelcomeFeatureRow(
+                              index: '03',
+                              title: 'SOS & Laporan Kejadian',
+                              subtitle: 'Terhubung ke Pusdalops & BPBD',
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-
-              // Tombol Masuk, Daftar Akun, dan Tes API
               Padding(
                 padding: EdgeInsets.fromLTRB(
-                  24,
-                  18,
-                  24,
-                  size.height < 700 ? 20 : 28,
+                  20,
+                  10,
+                  20,
+                  size.height < 700 ? 16 : 22,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -402,12 +583,15 @@ class WelcomePage extends StatelessWidget {
                           foregroundColor: Colors.white,
                           elevation: 0,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(5),
+                            borderRadius: BorderRadius.circular(10),
                           ),
                         ),
                         child: const Text(
                           'Masuk',
-                          style: TextStyle(fontSize: 15),
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ),
@@ -424,28 +608,26 @@ class WelcomePage extends StatelessWidget {
                           );
                         },
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: red,
+                          foregroundColor: SigapColors.ink,
                           backgroundColor: Colors.white,
-                          side: const BorderSide(color: red),
+                          side: const BorderSide(
+                            color: SigapColors.ink,
+                            width: 1.4,
+                          ),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(5),
+                            borderRadius: BorderRadius.circular(10),
                           ),
                         ),
                         child: const Text(
                           'Daftar Akun',
-                          style: TextStyle(fontSize: 15),
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ),
                     const SizedBox(height: 6),
-                    TextButton.icon(
-                      onPressed: () => testApiConnection(context),
-                      icon: const Icon(Icons.wifi, size: 18),
-                      label: const Text('Tes Koneksi API'),
-                      style: TextButton.styleFrom(
-                        foregroundColor: Colors.blueGrey,
-                      ),
-                    ),
                     TextButton(
                       onPressed: () {
                         Navigator.of(context).pushReplacement(
@@ -454,7 +636,26 @@ class WelcomePage extends StatelessWidget {
                           ),
                         );
                       },
-                      child: const Text('Masuk sebagai Guest'),
+                      style: TextButton.styleFrom(
+                        foregroundColor: SigapColors.ink,
+                        backgroundColor: const Color(0xFFEBEFF3),
+                        minimumSize: const Size.fromHeight(46),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                      ),
+                      child: const Text(
+                        'Masuk sebagai Guest',
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                    TextButton.icon(
+                      onPressed: () => showServerConfigDialog(context),
+                      icon: const Icon(Icons.wifi, size: 16),
+                      label: const Text('Atur & Tes Server API'),
+                      style: TextButton.styleFrom(
+                        foregroundColor: SigapColors.slate,
+                      ),
                     ),
                   ],
                 ),
@@ -462,6 +663,62 @@ class WelcomePage extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _WelcomeFeatureRow extends StatelessWidget {
+  const _WelcomeFeatureRow({
+    required this.index,
+    required this.title,
+    required this.subtitle,
+  });
+
+  final String index;
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            index,
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: SigapColors.sigap,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: SigapColors.ink,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: SigapColors.muted,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

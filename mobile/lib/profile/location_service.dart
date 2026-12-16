@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter/services.dart';
 
+import 'browser_geolocation.dart';
+
 class CurrentLocation {
   const CurrentLocation({
     required this.latitude,
@@ -44,6 +46,45 @@ class CurrentLocation {
       '${latitude.toStringAsFixed(6)}, ${longitude.toStringAsFixed(6)}';
 
   String get displayLabel => address ?? formattedCoordinates;
+
+  /// Kota atau kabupaten tempat perangkat berada, dibaca dari [address] hasil
+  /// geocoding balik (contoh "Kota Padang"). Mengembalikan null bila alamat
+  /// tidak memuat komponen kota atau kabupaten.
+  String? get displayCity {
+    final parts = _addressParts;
+
+    for (final part in parts) {
+      if (_cityOrRegencyPattern.hasMatch(part)) {
+        return part;
+      }
+    }
+
+    // Alamat tanpa awalan "Kota"/"Kabupaten" tetap menyimpan kota tepat
+    // sebelum komponen provinsi, misalnya "Padang, Sumatera Barat".
+    return parts.length >= 2 ? parts[parts.length - 2] : null;
+  }
+
+  List<String> get _addressParts {
+    final value = address;
+    if (value == null || value.trim().isEmpty) {
+      return const [];
+    }
+
+    return value
+        .split(',')
+        .map((part) => part.trim())
+        .where((part) => part.isNotEmpty)
+        .where((part) => part.toLowerCase() != 'indonesia')
+        .where((part) => !_purePostalCodePattern.hasMatch(part))
+        .toList(growable: false);
+  }
+
+  static final RegExp _cityOrRegencyPattern = RegExp(
+    r'^(kota|kabupaten|kab)\b',
+    caseSensitive: false,
+  );
+
+  static final RegExp _purePostalCodePattern = RegExp(r'^\d{4,6}$');
 }
 
 class LocationService {
@@ -80,9 +121,7 @@ class LocationService {
 
   Future<CurrentLocation> getCurrentLocation() async {
     try {
-      final result = await _channel.invokeMapMethod<Object?, Object?>(
-        'getCurrentLocation',
-      );
+      final result = await _readLocationFromPlatform();
       if (result == null ||
           result['latitude'] is! num ||
           result['longitude'] is! num ||
@@ -101,9 +140,17 @@ class LocationService {
       );
     } on MissingPluginException {
       throw const LocationServiceException(
-        'Deteksi lokasi hanya tersedia pada aplikasi Android.',
+        'Deteksi lokasi tidak tersedia pada perangkat ini.',
       );
     }
+  }
+
+  Future<Map<Object?, Object?>?> _readLocationFromPlatform() {
+    if (supportsBrowserGeolocation) {
+      return readBrowserLocation();
+    }
+
+    return _channel.invokeMapMethod<Object?, Object?>('getCurrentLocation');
   }
 }
 

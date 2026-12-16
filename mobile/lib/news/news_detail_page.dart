@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../theme/sigap_theme.dart';
+import '../widgets/app_status_widgets.dart';
+import '../widgets/sigap_civic_widgets.dart';
 import 'news_article.dart';
 import 'news_service.dart';
 
@@ -21,7 +24,7 @@ class NewsDetailPage extends StatefulWidget {
 }
 
 class _NewsDetailPageState extends State<NewsDetailPage> {
-  static const Color _pink = Color(0xFFFFEEF1);
+  static const Color _pink = SigapColors.blush;
   late final NewsService _newsService = widget.newsService ?? NewsService();
   NewsArticle? _article;
   Object? _loadError;
@@ -82,55 +85,46 @@ class _NewsDetailPageState extends State<NewsDetailPage> {
 
   void _showMessage(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _pink,
-      body: SafeArea(
-        child: Column(
-          children: [
-            Align(
-              alignment: Alignment.centerLeft,
-              child: IconButton(
-                onPressed: () => Navigator.of(context).maybePop(),
-                icon: const Icon(Icons.arrow_back),
-                tooltip: 'Kembali',
-              ),
-            ),
-            Expanded(child: _buildContent()),
-          ],
+      appBar: AppBar(
+        backgroundColor: SigapColors.paper,
+        title: const Text('Artikel & Edukasi'),
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(2),
+          child: ColoredBox(
+            color: SigapColors.sigap,
+            child: SizedBox(height: 2, width: double.infinity),
+          ),
         ),
       ),
+      body: SigapCivicBackdrop(child: _buildContent()),
     );
   }
 
   Widget _buildContent() {
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
+      return const Padding(
+        padding: EdgeInsets.all(16),
+        child: AppSkeletonList(rows: 3),
+      );
     }
 
     if (_loadError != null) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.wifi_off, size: 36, color: Colors.black54),
-              const SizedBox(height: 12),
-              const Text(
+      return Padding(
+        padding: const EdgeInsets.all(20),
+        child: Center(
+          child: AppErrorState(
+            message:
                 'Artikel tidak dapat dimuat. Periksa koneksi lalu coba lagi.',
-                textAlign: TextAlign.center,
-              ),
-              TextButton(
-                onPressed: _loadArticle,
-                child: const Text('Coba lagi'),
-              ),
-            ],
+            onAction: _loadArticle,
           ),
         ),
       );
@@ -138,17 +132,17 @@ class _NewsDetailPageState extends State<NewsDetailPage> {
 
     final article = _article;
     if (article == null) {
-      return const Center(child: Text('Artikel tidak tersedia.'));
+      return const Padding(
+        padding: EdgeInsets.all(20),
+        child: Center(child: AppEmptyState(message: 'Artikel tidak tersedia.')),
+      );
     }
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-      child: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        clipBehavior: Clip.antiAlias,
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+      child: SigapCivicCard(
+        borderRadius: 12,
+        padding: EdgeInsets.zero,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -156,25 +150,27 @@ class _NewsDetailPageState extends State<NewsDetailPage> {
               Image.network(
                 article.imageUrl!,
                 width: double.infinity,
-                height: 210,
+                height: 215,
                 fit: BoxFit.cover,
                 errorBuilder: (context, error, stackTrace) =>
                     const SizedBox.shrink(),
               ),
             Padding(
-              padding: const EdgeInsets.all(18),
+              padding: const EdgeInsets.fromLTRB(18, 18, 18, 22),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     article.isSimulation
-                        ? 'SIMULASI — bukan laporan kejadian aktual'
-                        : article.category,
+                        ? 'SIMULASI — BUKAN LAPORAN KEJADIAN AKTUAL'
+                        : article.category.toUpperCase(),
                     style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.7,
                       color: article.isSimulation
                           ? const Color(0xFF9A5200)
-                          : const Color(0xFFD2002F),
-                      fontWeight: FontWeight.w600,
+                          : SigapColors.sigap,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -182,45 +178,85 @@ class _NewsDetailPageState extends State<NewsDetailPage> {
                     article.title,
                     style: const TextStyle(
                       fontSize: 22,
-                      height: 1.3,
-                      fontWeight: FontWeight.w600,
+                      height: 1.26,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.4,
+                      color: SigapColors.ink,
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    '${article.formattedDate} • Sumber: ${article.source}',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: Color(0xFF77717A),
-                    ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.schedule,
+                        size: 14,
+                        color: SigapColors.muted,
+                      ),
+                      const SizedBox(width: 5),
+                      Expanded(
+                        child: Text(
+                          '${article.formattedDate} • Sumber: ${article.source}',
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            color: SigapColors.muted,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                  const Divider(height: 28),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 16),
+                    child: Divider(height: 1, color: SigapColors.blushBorder),
+                  ),
                   SelectableText(
                     article.readableContent,
-                    textAlign: TextAlign.justify,
-                    style: const TextStyle(fontSize: 14, height: 1.65),
-                  ),
-                  const SizedBox(height: 18),
-                  const Text(
-                    'Sumber artikel',
-                    style: TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 5),
-                  SelectableText(
-                    article.sourceUrl,
                     style: const TextStyle(
-                      fontSize: 12,
-                      color: Color(0xFF555555),
+                      fontSize: 14.5,
+                      height: 1.72,
+                      color: SigapColors.ink,
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  OutlinedButton.icon(
-                    onPressed: () => _openSource(article.sourceUrl),
-                    icon: const Icon(Icons.open_in_new, size: 16),
-                    label: const Text('Buka website asli'),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFFD50032),
-                      side: const BorderSide(color: Color(0xFFD50032)),
+                  const SizedBox(height: 22),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: SigapColors.blushSurface,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: SigapColors.blushBorder),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'SUMBER ARTIKEL RESMI',
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.6,
+                            color: SigapColors.sigapDark,
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        SelectableText(
+                          article.sourceUrl,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: SigapColors.slate,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        OutlinedButton.icon(
+                          onPressed: () => _openSource(article.sourceUrl),
+                          icon: const Icon(Icons.open_in_new, size: 16),
+                          label: const Text('Buka website asli'),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: SigapColors.sigap,
+                            backgroundColor: SigapColors.paper,
+                            side: const BorderSide(color: SigapColors.sigap),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],

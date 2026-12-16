@@ -23,8 +23,8 @@ class BnpbWeeklyIncidentService
     /** @return array{status: string, items: array<int, array<string, mixed>>, source_url: string, message: ?string} */
     private function load(): array
     {
-        $response = Http::connectTimeout(4)
-            ->timeout(8)
+        $response = Http::connectTimeout(2)
+            ->timeout(5)
             ->acceptJson()
             ->get(self::QUERY_URL, [
                 'where' => '1=1',

@@ -44,16 +44,8 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         flutterEngine.platformViewsController.registry.registerViewFactory(
-            "sigap/risk-map",
-            RiskMapViewFactory(flutterEngine.dartExecutor.binaryMessenger),
-        )
-        flutterEngine.platformViewsController.registry.registerViewFactory(
             "sigap/sos-map",
             SosMapViewFactory(),
-        )
-        flutterEngine.platformViewsController.registry.registerViewFactory(
-            "sigap/evacuation-map",
-            EvacuationMapViewFactory(),
         )
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,

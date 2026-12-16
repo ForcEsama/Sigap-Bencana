@@ -1,15 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../reports/report_list_page.dart';
 import '../notifications/notification_page.dart';
+import '../reports/report_list_page.dart';
 import '../risk_map/risk_map_page.dart';
 import '../services/auth_service.dart';
 import '../sos/sos_activation_page.dart';
+import '../theme/sigap_theme.dart';
 import '../widgets/app_bottom_navigation.dart';
 import '../widgets/app_navigation.dart';
-import 'profile_tools_pages.dart';
-import 'profile_service.dart';
+import '../widgets/sigap_civic_widgets.dart';
 import 'emergency_contact_directory_page.dart';
+import 'profile_service.dart';
+import 'profile_tools_pages.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -19,9 +21,6 @@ class ProfilePage extends StatefulWidget {
 }
 
 class _ProfilePageState extends State<ProfilePage> {
-  static const Color _red = Color(0xFFD50032);
-  static const Color _pink = Color(0xFFFFEEF1);
-
   Map<String, dynamic>? _profile;
   String? _error;
   bool _isLoading = true;
@@ -33,26 +32,41 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Future<void> _loadProfile() async {
-    setState(() {
-      _isLoading = true;
-      _error = null;
-    });
+    if (_profile == null) {
+      final cached = await AuthService.getSavedUser();
+      if (!mounted) return;
+      if (cached != null) {
+        setState(() {
+          _profile = cached;
+          _isLoading = false;
+          _error = null;
+        });
+      } else {
+        setState(() {
+          _isLoading = true;
+          _error = null;
+        });
+      }
+    }
 
     try {
       final profile = await ProfileService.fetchProfile();
       if (!mounted) return;
       setState(() {
         _profile = profile;
+        _error = null;
         _isLoading = false;
       });
     } on ProfileSessionExpired {
       if (mounted) _goToWelcome();
     } on ProfileServiceException catch (error) {
       if (!mounted) return;
-      setState(() {
-        _error = error.message;
-        _isLoading = false;
-      });
+      if (_profile == null) {
+        setState(() {
+          _error = error.message;
+          _isLoading = false;
+        });
+      }
     }
   }
 
@@ -103,17 +117,34 @@ class _ProfilePageState extends State<ProfilePage> {
     final shouldLogout = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Keluar dari akun?'),
+        backgroundColor: SigapColors.paper,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        title: const Text(
+          'Keluar dari akun?',
+          style: TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w700,
+            color: SigapColors.ink,
+          ),
+        ),
         content: const Text(
           'Sesi SIGAP Bencana di perangkat ini akan dihapus.',
+          style: TextStyle(fontSize: 13, color: SigapColors.slate, height: 1.4),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Batal'),
+            child: const Text(
+              'Batal',
+              style: TextStyle(color: SigapColors.slate),
+            ),
           ),
-          TextButton(
+          FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
+            style: FilledButton.styleFrom(
+              backgroundColor: SigapColors.sigap,
+              minimumSize: const Size(88, 40),
+            ),
             child: const Text('Keluar'),
           ),
         ],
@@ -128,13 +159,33 @@ class _ProfilePageState extends State<ProfilePage> {
       await showDialog<void>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: const Text('Sesi perangkat dihapus'),
+          backgroundColor: SigapColors.paper,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          title: const Text(
+            'Sesi perangkat dihapus',
+            style: TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
+              color: SigapColors.ink,
+            ),
+          ),
           content: const Text(
             'Server belum mengonfirmasi pencabutan token. Token server mungkin masih aktif sampai dicabut saat koneksi tersedia.',
+            style: TextStyle(
+              fontSize: 13,
+              color: SigapColors.slate,
+              height: 1.4,
+            ),
           ),
           actions: [
-            TextButton(
+            FilledButton(
               onPressed: () => Navigator.pop(dialogContext),
+              style: FilledButton.styleFrom(
+                backgroundColor: SigapColors.sigap,
+                minimumSize: const Size(96, 40),
+              ),
               child: const Text('Mengerti'),
             ),
           ],
@@ -145,113 +196,242 @@ class _ProfilePageState extends State<ProfilePage> {
     if (mounted) _goToWelcome();
   }
 
+  String _roleLabel(String? role) {
+    return switch (role) {
+      'admin' => 'ADMIN',
+      'petugas_lapangan' => 'PETUGAS LAPANGAN',
+      _ => 'AKUN WARGA',
+    };
+  }
+
+  String _initials(String name) {
+    final parts = name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((p) => p.isNotEmpty)
+        .toList();
+    if (parts.isEmpty) return 'P';
+    if (parts.length == 1) return parts.first[0].toUpperCase();
+    return '${parts.first[0]}${parts[1][0]}'.toUpperCase();
+  }
+
   @override
   Widget build(BuildContext context) {
     final profile = _profile;
 
     return Scaffold(
-      backgroundColor: _pink,
-      body: SafeArea(
-        child: _isLoading
-            ? const Center(child: CircularProgressIndicator(color: _red))
-            : _error != null
-            ? _errorState()
-            : SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(18, 18, 18, 20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+      backgroundColor: SigapColors.blush,
+      extendBody: true,
+      body: SigapCivicBackdrop(
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              // Crisp Swiss Masthead with 2px crimson bottom hairline
+              Container(
+                padding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
+                decoration: const BoxDecoration(
+                  color: SigapColors.paper,
+                  border: Border(
+                    bottom: BorderSide(color: SigapColors.sigap, width: 2),
+                  ),
+                ),
+                child: Row(
                   children: [
-                    Row(
+                    const Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Expanded(
-                          child: Text(
-                            'Profil Saya',
-                            style: TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.w600,
-                            ),
+                        Text(
+                          '00 · AKUN SIGAP',
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.9,
+                            color: SigapColors.sigap,
+                            fontFeatures: [FontFeature.tabularFigures()],
                           ),
                         ),
-                        IconButton(
-                          onPressed: () => _openProfilePage(
-                            const NotificationPreferencesPage(),
+                        SizedBox(height: 1),
+                        Text(
+                          'Profil Saya',
+                          style: TextStyle(
+                            fontSize: 19,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.4,
+                            color: SigapColors.ink,
                           ),
-                          icon: const Icon(Icons.settings_outlined),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
-                    _identityCard(profile!),
-                    const SizedBox(height: 12),
-                    _profileItem(
-                      icon: Icons.person,
-                      color: const Color(0xFF22A6E8),
-                      title: 'Data Pribadi',
-                      subtitle: 'Lihat dan edit informasi akun',
-                      onTap: _openPersonalInfo,
-                    ),
-                    _profileItem(
-                      icon: Icons.location_on,
-                      color: const Color(0xFFFF777F),
-                      title: 'Lokasi Tersimpan',
-                      subtitle: 'Kelola alamat domisili dan lokasi penting',
-                      onTap: () => _openProfilePage(const SavedLocationsPage()),
-                    ),
-                    _profileItem(
-                      icon: Icons.notifications,
-                      color: const Color(0xFF00C88A),
-                      title: 'Preferensi Notifikasi',
-                      subtitle: 'Atur jenis notifikasi yang diterima',
-                      onTap: () =>
-                          _openProfilePage(const NotificationPreferencesPage()),
-                    ),
-                    _profileItem(
-                      icon: Icons.call,
-                      color: const Color(0xFFFF1744),
-                      title: 'Kontak Darurat',
-                      subtitle: 'Lihat layanan darurat yang tersedia',
-                      onTap: () => _openProfilePage(
-                        const EmergencyContactDirectoryPage(),
+                    const Spacer(),
+                    IconButton(
+                      onPressed: () => _openProfilePage(
+                        const NotificationPreferencesPage(),
                       ),
-                    ),
-                    _profileItem(
-                      icon: Icons.folder,
-                      color: const Color(0xFF9C4DDF),
-                      title: 'Riwayat Laporan',
-                      subtitle: 'Lihat laporan yang pernah Anda kirim',
-                      onTap: _openReportHistory,
-                    ),
-                    const Divider(height: 22),
-                    _profileItem(
-                      icon: Icons.help,
-                      color: const Color(0xFF078ABD),
-                      title: 'Pusat Bantuan',
-                      subtitle: 'Pertanyaan umum dan panduan',
-                      onTap: () => _openProfilePage(const HelpCenterPage()),
-                    ),
-                    _profileItem(
-                      icon: Icons.info,
-                      color: const Color(0xFF078ABD),
-                      title: 'Tentang Aplikasi',
-                      subtitle: 'Versi 1.0.0',
-                      onTap: () => _openProfilePage(const AboutAppPage()),
-                    ),
-                    const SizedBox(height: 8),
-                    ListTile(
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 12,
+                      tooltip: 'Preferensi Notifikasi',
+                      style: IconButton.styleFrom(
+                        backgroundColor: SigapColors.blush,
+                        foregroundColor: SigapColors.sigapDark,
+                        minimumSize: const Size(42, 42),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          side: const BorderSide(
+                            color: SigapColors.blushBorder,
+                          ),
+                        ),
                       ),
-                      leading: const Icon(Icons.logout, color: _red),
-                      title: const Text(
-                        'Keluar',
-                        style: TextStyle(color: _red),
-                      ),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: _logout,
+                      icon: const Icon(Icons.tune_rounded, size: 20),
                     ),
                   ],
                 ),
               ),
+              Expanded(
+                child: _isLoading
+                    ? const Center(
+                        child: CircularProgressIndicator(
+                          color: SigapColors.sigap,
+                        ),
+                      )
+                    : _error != null
+                    ? _errorState()
+                    : RefreshIndicator(
+                        color: SigapColors.sigap,
+                        onRefresh: _loadProfile,
+                        child: SingleChildScrollView(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          padding: EdgeInsets.fromLTRB(
+                            16,
+                            16,
+                            16,
+                            AppBottomNavigation.scrollPadding(context),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _identityCard(profile!),
+                              const SizedBox(height: 18),
+                              _sectionHeader('01', 'Akun & Kesiapsiagaan'),
+                              const SizedBox(height: 10),
+                              _menuGroup([
+                                _ProfileMenuRow(
+                                  icon: Icons.person_outline_rounded,
+                                  accent: SigapColors.sigap,
+                                  tint: SigapColors.blush,
+                                  title: 'Data Pribadi',
+                                  subtitle: 'Lihat dan edit informasi akun',
+                                  onTap: _openPersonalInfo,
+                                ),
+                                _ProfileMenuRow(
+                                  icon: Icons.location_on_outlined,
+                                  accent: SigapColors.sigapDark,
+                                  tint: SigapColors.blush,
+                                  title: 'Lokasi Tersimpan',
+                                  subtitle:
+                                      'Kelola alamat domisili dan lokasi penting',
+                                  onTap: () => _openProfilePage(
+                                    const SavedLocationsPage(),
+                                  ),
+                                ),
+                                _ProfileMenuRow(
+                                  icon: Icons.notifications_none_rounded,
+                                  accent: SigapColors.amber,
+                                  tint: SigapColors.amberSoft,
+                                  title: 'Preferensi Notifikasi',
+                                  subtitle:
+                                      'Atur jenis peringatan yang diterima',
+                                  onTap: () => _openProfilePage(
+                                    const NotificationPreferencesPage(),
+                                  ),
+                                ),
+                                _ProfileMenuRow(
+                                  icon: Icons.phone_in_talk_outlined,
+                                  accent: SigapColors.emerald,
+                                  tint: SigapColors.emeraldSoft,
+                                  title: 'Kontak Darurat',
+                                  subtitle:
+                                      'Lihat nomor layanan darurat tersedia',
+                                  onTap: () => _openProfilePage(
+                                    const EmergencyContactDirectoryPage(),
+                                  ),
+                                ),
+                                _ProfileMenuRow(
+                                  icon: Icons.folder_open_rounded,
+                                  accent: SigapColors.ink,
+                                  tint: const Color(0xFFF3F4F6),
+                                  title: 'Riwayat Laporan',
+                                  subtitle:
+                                      'Lihat laporan yang pernah Anda kirim',
+                                  onTap: _openReportHistory,
+                                ),
+                              ]),
+                              const SizedBox(height: 18),
+                              _sectionHeader('02', 'Informasi & Bantuan'),
+                              const SizedBox(height: 10),
+                              _menuGroup([
+                                _ProfileMenuRow(
+                                  icon: Icons.help_outline_rounded,
+                                  accent: SigapColors.ink,
+                                  tint: const Color(0xFFF3F4F6),
+                                  title: 'Pusat Bantuan',
+                                  subtitle: 'Pertanyaan umum dan panduan',
+                                  onTap: () => _openProfilePage(
+                                    const HelpCenterPage(),
+                                  ),
+                                ),
+                                _ProfileMenuRow(
+                                  icon: Icons.info_outline_rounded,
+                                  accent: SigapColors.slate,
+                                  tint: const Color(0xFFF3F4F6),
+                                  title: 'Tentang Aplikasi',
+                                  subtitle: 'SIGAP BENCANA · Versi 1.0.0',
+                                  onTap: () => _openProfilePage(
+                                    const AboutAppPage(),
+                                  ),
+                                ),
+                              ]),
+                              const SizedBox(height: 16),
+                              SigapCivicCard(
+                                onTap: _logout,
+                                borderRadius: 12,
+                                borderColor: SigapColors.blushLine,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 13,
+                                ),
+                                child: const Row(
+                                  children: [
+                                    Icon(
+                                      Icons.logout_rounded,
+                                      color: SigapColors.sigap,
+                                      size: 20,
+                                    ),
+                                    SizedBox(width: 12),
+                                    Expanded(
+                                      child: Text(
+                                        'Keluar dari Akun',
+                                        style: TextStyle(
+                                          fontSize: 13.5,
+                                          fontWeight: FontWeight.w700,
+                                          color: SigapColors.sigap,
+                                        ),
+                                      ),
+                                    ),
+                                    Icon(
+                                      Icons.chevron_right_rounded,
+                                      color: SigapColors.sigap,
+                                      size: 20,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+              ),
+            ],
+          ),
+        ),
       ),
       bottomNavigationBar: AppBottomNavigation(
         selected: AppDestination.profile,
@@ -260,27 +440,72 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
+  Widget _sectionHeader(String index, String title) {
+    return Container(
+      padding: const EdgeInsets.only(top: 10),
+      decoration: const BoxDecoration(
+        border: Border(
+          top: BorderSide(color: SigapColors.blushLine, width: 1),
+        ),
+      ),
+      child: Row(
+        children: [
+          Text(
+            index,
+            style: const TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: SigapColors.sigap,
+              fontFeatures: [FontFeature.tabularFigures()],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 15.5,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.25,
+              color: SigapColors.ink,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _errorState() {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(
-              Icons.cloud_off_outlined,
-              size: 42,
-              color: Colors.black45,
-            ),
-            const SizedBox(height: 12),
-            Text(_error!, textAlign: TextAlign.center),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: _loadProfile,
-              icon: const Icon(Icons.refresh),
-              label: const Text('Coba lagi'),
-            ),
-          ],
+        child: SigapCivicCard(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.cloud_off_outlined,
+                size: 40,
+                color: SigapColors.muted,
+              ),
+              const SizedBox(height: 12),
+              Text(
+                _error!,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: SigapColors.slate,
+                  height: 1.4,
+                ),
+              ),
+              const SizedBox(height: 14),
+              FilledButton.icon(
+                onPressed: _loadProfile,
+                icon: const Icon(Icons.refresh_rounded, size: 18),
+                label: const Text('Coba lagi'),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -288,48 +513,168 @@ class _ProfilePageState extends State<ProfilePage> {
 
   Widget _identityCard(Map<String, dynamic> profile) {
     final name = profile['name']?.toString() ?? 'Pengguna';
+    final email = profile['email']?.toString() ?? 'Email belum tersedia';
+    final phone = profile['phone']?.toString() ?? '';
+    final role = _roleLabel(profile['role']?.toString());
 
     return Container(
-      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFC3CA),
         borderRadius: BorderRadius.circular(14),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color(0xFF140B10),
+            Color(0xFF2B0B14),
+            Color(0xFF7B041B),
+          ],
+        ),
+        boxShadow: SigapColors.crimsonShadows,
       ),
-      child: Row(
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const CircleAvatar(
-            radius: 38,
-            backgroundColor: Colors.white,
-            child: Icon(Icons.person_outline, size: 48, color: Colors.black54),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
+          Container(height: 3, color: SigapColors.sigapBright),
+          Padding(
+            padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w600,
+                Row(
+                  children: [
+                    Container(
+                      width: 54,
+                      height: 54,
+                      decoration: BoxDecoration(
+                        color: const Color(0x26FFFFFF),
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: const Color(0x59FFFFFF),
+                          width: 1.5,
+                        ),
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        _initials(name),
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2.5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0x26FFFFFF),
+                              borderRadius: BorderRadius.circular(5),
+                              border: Border.all(
+                                color: const Color(0x3DFFFFFF),
+                              ),
+                            ),
+                            child: Text(
+                              role,
+                              style: const TextStyle(
+                                fontSize: 9.5,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 0.7,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            name,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: -0.3,
+                              height: 1.18,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Container(
+                  padding: const EdgeInsets.only(top: 12),
+                  decoration: const BoxDecoration(
+                    border: Border(
+                      top: BorderSide(color: Color(0x26FFFFFF), width: 1),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              email,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 11.5,
+                                color: Colors.white,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            if (phone.isNotEmpty) ...[
+                              const SizedBox(height: 2),
+                              Text(
+                                phone,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  color: Colors.white70,
+                                  fontFeatures: [FontFeature.tabularFigures()],
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      SizedBox(
+                        height: 34,
+                        child: ElevatedButton(
+                          onPressed: _openPersonalInfo,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.white,
+                            foregroundColor: SigapColors.sigapDark,
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                          child: const Text(
+                            'Detail Akun',
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  profile['email']?.toString() ?? 'Email belum tersedia',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 12),
-                ),
-                if ((profile['phone']?.toString() ?? '').isNotEmpty) ...[
-                  const SizedBox(height: 4),
-                  Text(
-                    profile['phone'].toString(),
-                    style: const TextStyle(fontSize: 12),
-                  ),
-                ],
               ],
             ),
           ),
@@ -338,44 +683,100 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
-  Widget _profileItem({
-    required IconData icon,
-    required Color color,
-    required String title,
-    required String subtitle,
-    required VoidCallback onTap,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 7),
-      child: Material(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        clipBehavior: Clip.antiAlias,
-        child: ListTile(
-          onTap: onTap,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 10,
-            vertical: 3,
-          ),
-          leading: Container(
-            width: 42,
-            height: 42,
-            decoration: BoxDecoration(
-              color: color,
-              borderRadius: BorderRadius.circular(8),
+  Widget _menuGroup(List<_ProfileMenuRow> items) {
+    return SigapCivicCard(
+      padding: EdgeInsets.zero,
+      borderRadius: 12,
+      child: Column(
+        children: [
+          for (final entry in items.indexed) ...[
+            if (entry.$1 > 0)
+              const Divider(
+                height: 1,
+                indent: 62,
+                color: SigapColors.blushBorder,
+              ),
+            InkWell(
+              onTap: entry.$2.onTap,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 13,
+                  vertical: 12,
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 38,
+                      height: 38,
+                      decoration: BoxDecoration(
+                        color: entry.$2.tint,
+                        borderRadius: BorderRadius.circular(9),
+                      ),
+                      child: Icon(
+                        entry.$2.icon,
+                        color: entry.$2.accent,
+                        size: 20,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            entry.$2.title,
+                            style: const TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w600,
+                              color: SigapColors.ink,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            entry.$2.subtitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: SigapColors.muted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    const Icon(
+                      Icons.chevron_right_rounded,
+                      size: 20,
+                      color: SigapColors.muted,
+                    ),
+                  ],
+                ),
+              ),
             ),
-            child: Icon(icon, color: Colors.white, size: 23),
-          ),
-          title: Text(
-            title,
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
-          ),
-          subtitle: Text(subtitle, style: const TextStyle(fontSize: 11)),
-          trailing: const Icon(Icons.chevron_right, size: 21),
-        ),
+          ],
+        ],
       ),
     );
   }
+}
+
+class _ProfileMenuRow {
+  const _ProfileMenuRow({
+    required this.icon,
+    required this.accent,
+    required this.tint,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final Color accent;
+  final Color tint;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
 }
 
 class ProfileDetailsPage extends StatefulWidget {
@@ -388,7 +789,6 @@ class ProfileDetailsPage extends StatefulWidget {
 }
 
 class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
-  static const Color _red = Color(0xFFD50032);
   late Map<String, dynamic> _profile;
 
   @override
@@ -407,35 +807,97 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
     }
   }
 
-  Widget _dataRow(IconData icon, String label, String value) {
+  String _initials(String name) {
+    final parts = name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((p) => p.isNotEmpty)
+        .toList();
+    if (parts.isEmpty) return 'P';
+    if (parts.length == 1) return parts.first[0].toUpperCase();
+    return '${parts.first[0]}${parts[1][0]}'.toUpperCase();
+  }
+
+  Widget _dataCard(List<(IconData, String, String)> rows) {
+    return SigapCivicCard(
+      padding: EdgeInsets.zero,
+      borderRadius: 12,
+      child: Column(
+        children: [
+          for (final entry in rows.indexed) ...[
+            if (entry.$1 > 0)
+              const Divider(
+                height: 1,
+                indent: 48,
+                color: SigapColors.blushBorder,
+              ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(entry.$2.$1, color: SigapColors.sigap, size: 19),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          entry.$2.$2,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: SigapColors.muted,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          entry.$2.$3,
+                          style: const TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w600,
+                            color: SigapColors.ink,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _sectionLabel(String index, String title) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: const Color.fromARGB(255, 255, 255, 255),
-        borderRadius: BorderRadius.circular(10),
+      padding: const EdgeInsets.only(top: 10),
+      decoration: const BoxDecoration(
+        border: Border(
+          top: BorderSide(color: SigapColors.blushLine, width: 1),
+        ),
       ),
       child: Row(
         children: [
-          Icon(icon, color: _red, size: 21),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  value,
-                  style: const TextStyle(fontSize: 12, color: Colors.black54),
-                ),
-              ],
+          Text(
+            index,
+            style: const TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: SigapColors.sigap,
+              fontFeatures: [FontFeature.tabularFigures()],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 15.5,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.25,
+              color: SigapColors.ink,
             ),
           ),
         ],
@@ -445,95 +907,156 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final name = _profile['name']?.toString() ?? 'Pengguna';
+
     return Scaffold(
-      backgroundColor: const Color(0xFFFFEEF1),
+      backgroundColor: SigapColors.blush,
       appBar: AppBar(
-        backgroundColor: const Color(0xFFFFEEF1),
-        title: const Text('Profil Saya'),
+        backgroundColor: SigapColors.paper,
+        foregroundColor: SigapColors.ink,
+        title: const Text('Data Pribadi'),
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(2),
+          child: ColoredBox(
+            color: SigapColors.sigap,
+            child: SizedBox(height: 2, width: double.infinity),
+          ),
+        ),
         actions: [
-          TextButton(
-            onPressed: _editProfile,
-            child: const Text(
-              'Edit',
-              style: TextStyle(color: _red, fontSize: 15),
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: TextButton.icon(
+              onPressed: _editProfile,
+              style: TextButton.styleFrom(foregroundColor: SigapColors.sigap),
+              icon: const Icon(Icons.edit_outlined, size: 17),
+              label: const Text(
+                'Edit',
+                style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
+              ),
             ),
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
-        children: [
-          const Center(
-            child: CircleAvatar(
-              radius: 52,
-              backgroundColor: Colors.white,
-              child: Icon(
-                Icons.person_outline,
-                size: 64,
-                color: Colors.black54,
+      body: SigapCivicBackdrop(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+          children: [
+            SigapCivicCard(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  Container(
+                    width: 56,
+                    height: 56,
+                    decoration: BoxDecoration(
+                      color: SigapColors.blush,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: SigapColors.sigap,
+                        width: 1.5,
+                      ),
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                      _initials(name),
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                        color: SigapColors.sigapDark,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          name,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.3,
+                            color: SigapColors.ink,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          _profile['email']?.toString() ?? '—',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: SigapColors.slate,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
-          ),
-          const SizedBox(height: 22),
-          const Text(
-            'Informasi Pribadi',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: 10),
-          _dataRow(
-            Icons.person,
-            'Nama Lengkap',
-            _profile['name']?.toString() ?? '—',
-          ),
-          _dataRow(
-            Icons.email_outlined,
-            'Email',
-            _profile['email']?.toString() ?? '—',
-          ),
-          _dataRow(
-            Icons.phone_outlined,
-            'Nomor Telepon',
-            _profile['phone']?.toString() ?? 'Belum tersedia',
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            'Informasi Tambahan',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: 8),
-          _dataRow(
-            Icons.location_on_outlined,
-            'Alamat Domisili',
-            _profileValue('domicile_address'),
-          ),
-          _dataRow(Icons.map_outlined, 'Provinsi', _profileValue('province')),
-          _dataRow(
-            Icons.location_city_outlined,
-            'Kabupaten/Kota',
-            _profileValue('regency_city'),
-          ),
-          _dataRow(Icons.map_outlined, 'Kecamatan', _profileValue('district')),
-          _dataRow(
-            Icons.location_on_outlined,
-            'Kelurahan/Desa',
-            _profileValue('village'),
-          ),
-          _dataRow(
-            Icons.markunread_mailbox_outlined,
-            'Kode Pos',
-            _profileValue('postal_code'),
-          ),
-          _dataRow(
-            Icons.calendar_month_outlined,
-            'Tanggal Lahir',
-            _formatDate(_profile['date_of_birth']?.toString()),
-          ),
-          _dataRow(
-            Icons.person_outline,
-            'Jenis Kelamin',
-            _profileValue('gender'),
-          ),
-        ],
+            const SizedBox(height: 18),
+            _sectionLabel('01', 'Informasi Pribadi'),
+            const SizedBox(height: 10),
+            _dataCard([
+              (
+                Icons.person_outline_rounded,
+                'Nama Lengkap',
+                _profile['name']?.toString() ?? '—',
+              ),
+              (
+                Icons.email_outlined,
+                'Email',
+                _profile['email']?.toString() ?? '—',
+              ),
+              (
+                Icons.phone_outlined,
+                'Nomor Telepon',
+                _profile['phone']?.toString() ?? 'Belum tersedia',
+              ),
+            ]),
+            const SizedBox(height: 18),
+            _sectionLabel('02', 'Informasi Tambahan'),
+            const SizedBox(height: 10),
+            _dataCard([
+              (
+                Icons.location_on_outlined,
+                'Alamat Domisili',
+                _profileValue('domicile_address'),
+              ),
+              (Icons.map_outlined, 'Provinsi', _profileValue('province')),
+              (
+                Icons.location_city_outlined,
+                'Kabupaten/Kota',
+                _profileValue('regency_city'),
+              ),
+              (Icons.map_outlined, 'Kecamatan', _profileValue('district')),
+              (
+                Icons.location_on_outlined,
+                'Kelurahan/Desa',
+                _profileValue('village'),
+              ),
+              (
+                Icons.markunread_mailbox_outlined,
+                'Kode Pos',
+                _profileValue('postal_code'),
+              ),
+              (
+                Icons.calendar_month_outlined,
+                'Tanggal Lahir',
+                _formatDate(_profile['date_of_birth']?.toString()),
+              ),
+              (
+                Icons.person_outline_rounded,
+                'Jenis Kelamin',
+                _profileValue('gender'),
+              ),
+            ]),
+          ],
+        ),
       ),
     );
   }
@@ -563,7 +1086,6 @@ class EditProfilePage extends StatefulWidget {
 }
 
 class _EditProfilePageState extends State<EditProfilePage> {
-  static const Color _red = Color(0xFFD50032);
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameController;
   late final TextEditingController _emailController;
@@ -670,10 +1192,21 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
   InputDecoration _decoration(String label, IconData icon) => InputDecoration(
     labelText: label,
-    prefixIcon: Icon(icon, color: _red),
+    prefixIcon: Icon(icon, color: SigapColors.sigap, size: 19),
     filled: true,
-    fillColor: Colors.white,
-    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+    fillColor: SigapColors.paper,
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(10),
+      borderSide: const BorderSide(color: SigapColors.blushBorder),
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(10),
+      borderSide: const BorderSide(color: SigapColors.blushBorder),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(10),
+      borderSide: const BorderSide(color: SigapColors.sigap, width: 1.5),
+    ),
   );
 
   Future<void> _selectDateOfBirth() async {
@@ -700,164 +1233,243 @@ class _EditProfilePageState extends State<EditProfilePage> {
       '${date.month.toString().padLeft(2, '0')}-'
       '${date.day.toString().padLeft(2, '0')}';
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFFFEEF1),
-      appBar: AppBar(
-        backgroundColor: const Color(0xFFFFEEF1),
-        title: const Text('Edit Profil'),
-        actions: [
-          TextButton(
-            onPressed: _isSaving ? null : _save,
-            child: _isSaving
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Text(
-                    'Simpan',
-                    style: TextStyle(color: _red, fontSize: 15),
-                  ),
+  Widget _sectionLabel(String index, String title) {
+    return Container(
+      padding: const EdgeInsets.only(top: 10),
+      decoration: const BoxDecoration(
+        border: Border(
+          top: BorderSide(color: SigapColors.blushLine, width: 1),
+        ),
+      ),
+      child: Row(
+        children: [
+          Text(
+            index,
+            style: const TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: SigapColors.sigap,
+              fontFeatures: [FontFeature.tabularFigures()],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 15.5,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.25,
+              color: SigapColors.ink,
+            ),
           ),
         ],
       ),
-      body: Form(
-        key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
-          children: [
-            const Center(
-              child: CircleAvatar(
-                radius: 54,
-                backgroundColor: Colors.white,
-                child: Icon(
-                  Icons.person_outline,
-                  size: 66,
-                  color: Colors.black54,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: SigapColors.blush,
+      appBar: AppBar(
+        backgroundColor: SigapColors.paper,
+        foregroundColor: SigapColors.ink,
+        title: const Text('Edit Profil'),
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(2),
+          child: ColoredBox(
+            color: SigapColors.sigap,
+            child: SizedBox(height: 2, width: double.infinity),
+          ),
+        ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: TextButton(
+              onPressed: _isSaving ? null : _save,
+              child: _isSaving
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: SigapColors.sigap,
+                      ),
+                    )
+                  : const Text(
+                      'Simpan',
+                      style: TextStyle(
+                        color: SigapColors.sigap,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+            ),
+          ),
+        ],
+      ),
+      body: SigapCivicBackdrop(
+        child: Form(
+          key: _formKey,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+            children: [
+              _sectionLabel('01', 'Informasi Pribadi'),
+              const SizedBox(height: 10),
+              SigapCivicCard(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  children: [
+                    TextFormField(
+                      controller: _nameController,
+                      decoration: _decoration(
+                        'Nama Lengkap',
+                        Icons.person_outline,
+                      ),
+                      validator: (value) =>
+                          value == null || value.trim().isEmpty
+                          ? 'Nama wajib diisi.'
+                          : null,
+                    ),
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: _emailController,
+                      keyboardType: TextInputType.emailAddress,
+                      decoration: _decoration('Email', Icons.email_outlined),
+                      validator: (value) {
+                        if (value == null || value.trim().isEmpty) {
+                          return 'Email wajib diisi.';
+                        }
+                        if (!value.contains('@')) {
+                          return 'Format email tidak valid.';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: _phoneController,
+                      keyboardType: TextInputType.phone,
+                      decoration: _decoration(
+                        'Nomor Telepon',
+                        Icons.phone_outlined,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ),
-            const SizedBox(height: 8),
-            const Center(
-              child: Text(
-                'Foto profil belum didukung',
-                style: TextStyle(fontSize: 11, color: Colors.black54),
+              const SizedBox(height: 18),
+              _sectionLabel('02', 'Informasi Tambahan'),
+              const SizedBox(height: 10),
+              SigapCivicCard(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  children: [
+                    TextFormField(
+                      controller: _domicileAddressController,
+                      maxLength: 255,
+                      maxLines: 2,
+                      decoration: _decoration(
+                        'Alamat Domisili',
+                        Icons.location_on_outlined,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    TextFormField(
+                      controller: _provinceController,
+                      maxLength: 100,
+                      decoration: _decoration('Provinsi', Icons.map_outlined),
+                    ),
+                    const SizedBox(height: 10),
+                    TextFormField(
+                      controller: _regencyCityController,
+                      maxLength: 100,
+                      decoration: _decoration(
+                        'Kabupaten/Kota',
+                        Icons.location_city_outlined,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    TextFormField(
+                      controller: _districtController,
+                      maxLength: 100,
+                      decoration: _decoration('Kecamatan', Icons.map_outlined),
+                    ),
+                    const SizedBox(height: 10),
+                    TextFormField(
+                      controller: _villageController,
+                      maxLength: 100,
+                      decoration: _decoration(
+                        'Kelurahan/Desa',
+                        Icons.location_on_outlined,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    TextFormField(
+                      controller: _postalCodeController,
+                      maxLength: 10,
+                      keyboardType: TextInputType.number,
+                      decoration: _decoration(
+                        'Kode Pos',
+                        Icons.markunread_mailbox_outlined,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    TextFormField(
+                      controller: _dateOfBirthController,
+                      readOnly: true,
+                      onTap: _isSaving ? null : _selectDateOfBirth,
+                      decoration: _decoration(
+                        'Tanggal Lahir',
+                        Icons.calendar_month_outlined,
+                      ).copyWith(
+                        suffixIcon: const Icon(
+                          Icons.calendar_today_outlined,
+                          size: 18,
+                          color: SigapColors.slate,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<String>(
+                      initialValue: _gender,
+                      decoration: _decoration(
+                        'Jenis Kelamin',
+                        Icons.person_outline,
+                      ),
+                      items: const [
+                        DropdownMenuItem(
+                          value: 'laki-laki',
+                          child: Text('Laki-laki'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'perempuan',
+                          child: Text('Perempuan'),
+                        ),
+                      ],
+                      onChanged: _isSaving
+                          ? null
+                          : (value) => setState(() => _gender = value),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: 24),
-            const Text(
-              'Informasi Pribadi',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _nameController,
-              decoration: _decoration('Nama Lengkap', Icons.person_outline),
-              validator: (value) => value == null || value.trim().isEmpty
-                  ? 'Nama wajib diisi.'
-                  : null,
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _emailController,
-              keyboardType: TextInputType.emailAddress,
-              decoration: _decoration('Email', Icons.email_outlined),
-              validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return 'Email wajib diisi.';
-                }
-                if (!value.contains('@')) {
-                  return 'Format email tidak valid.';
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _phoneController,
-              keyboardType: TextInputType.phone,
-              decoration: _decoration('Nomor Telepon', Icons.phone_outlined),
-            ),
-            const SizedBox(height: 22),
-            const Text(
-              'Informasi Tambahan',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(height: 8),
-            TextFormField(
-              controller: _domicileAddressController,
-              maxLength: 255,
-              maxLines: 2,
-              decoration: _decoration(
-                'Alamat Domisili',
-                Icons.location_on_outlined,
+              const SizedBox(height: 18),
+              FilledButton(
+                onPressed: _isSaving ? null : _save,
+                child: _isSaving
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Text('Simpan Perubahan'),
               ),
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _provinceController,
-              maxLength: 100,
-              decoration: _decoration('Provinsi', Icons.map_outlined),
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _regencyCityController,
-              maxLength: 100,
-              decoration: _decoration(
-                'Kabupaten/Kota',
-                Icons.location_city_outlined,
-              ),
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _districtController,
-              maxLength: 100,
-              decoration: _decoration('Kecamatan', Icons.map_outlined),
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _villageController,
-              maxLength: 100,
-              decoration: _decoration(
-                'Kelurahan/Desa',
-                Icons.location_on_outlined,
-              ),
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _postalCodeController,
-              maxLength: 10,
-              keyboardType: TextInputType.number,
-              decoration: _decoration(
-                'Kode Pos',
-                Icons.markunread_mailbox_outlined,
-              ),
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _dateOfBirthController,
-              readOnly: true,
-              onTap: _isSaving ? null : _selectDateOfBirth,
-              decoration: _decoration(
-                'Tanggal Lahir',
-                Icons.calendar_month_outlined,
-              ).copyWith(suffixIcon: const Icon(Icons.calendar_today_outlined)),
-            ),
-            const SizedBox(height: 12),
-            DropdownButtonFormField<String>(
-              initialValue: _gender,
-              decoration: _decoration('Jenis Kelamin', Icons.person_outline),
-              items: const [
-                DropdownMenuItem(value: 'laki-laki', child: Text('Laki-laki')),
-                DropdownMenuItem(value: 'perempuan', child: Text('Perempuan')),
-              ],
-              onChanged: _isSaving
-                  ? null
-                  : (value) => setState(() => _gender = value),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

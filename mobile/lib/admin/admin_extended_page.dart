@@ -14,8 +14,8 @@ class AdminExtendedPage extends StatefulWidget {
 
 class _AdminExtendedPageState extends State<AdminExtendedPage>
     with SingleTickerProviderStateMixin {
-  static const _red = Color(0xFFD50032);
-  static const _pink = Color(0xFFFFEEF1);
+  static const _red = Color(0xFFD2002F);
+  static const _pink = Color(0xFFFFECED);
   late final AdminExtendedService _service =
       widget.service ?? AdminExtendedService();
   late final bool _ownsService = widget.service == null;
@@ -325,7 +325,7 @@ class _CandidateDetailPage extends StatefulWidget {
 }
 
 class _CandidateDetailPageState extends State<_CandidateDetailPage> {
-  static const _red = Color(0xFFD50032);
+  static const _red = Color(0xFFD2002F);
   bool _saving = false;
   Map<String, dynamic> get _candidate => widget.candidate;
   int get _id => (_candidate['id'] as num).toInt();
@@ -611,10 +611,10 @@ class _CandidateDetailPageState extends State<_CandidateDetailPage> {
     final revisions = (_candidate['revisions'] as List? ?? const [])
         .cast<Map<String, dynamic>>();
     return Scaffold(
-      backgroundColor: const Color(0xFFFFEEF1),
+      backgroundColor: const Color(0xFFFFECED),
       appBar: AppBar(
         title: const Text('Detail kandidat'),
-        backgroundColor: const Color(0xFFFFEEF1),
+        backgroundColor: const Color(0xFFFFECED),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
@@ -732,7 +732,7 @@ class _WarningRegionsPage extends StatefulWidget {
 }
 
 class _WarningRegionsPageState extends State<_WarningRegionsPage> {
-  static const _red = Color(0xFFD50032);
+  static const _red = Color(0xFFD2002F);
   Map<String, dynamic>? _regions;
   String? _error;
   bool _loading = true;
@@ -893,10 +893,10 @@ class _WarningRegionsPageState extends State<_WarningRegionsPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: const Color(0xFFFFEEF1),
+    backgroundColor: const Color(0xFFFFECED),
     appBar: AppBar(
       title: const Text('Wilayah terdampak'),
-      backgroundColor: const Color(0xFFFFEEF1),
+      backgroundColor: const Color(0xFFFFECED),
       actions: [
         IconButton(
           onPressed: _add,

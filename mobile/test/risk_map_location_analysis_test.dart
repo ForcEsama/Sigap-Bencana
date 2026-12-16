@@ -8,8 +8,58 @@ import 'package:mobile/profile/location_service.dart';
 import 'package:mobile/risk_map/location_analysis_service.dart';
 import 'package:mobile/risk_map/risk_map_page.dart';
 import 'package:mobile/risk_map/risk_map_service.dart';
+import 'package:mobile/risk_map/widgets/risk_map_legend.dart';
 
 void main() {
+  for (final size in const [
+    Size(320, 640),
+    Size(375, 812),
+    Size(430, 932),
+    Size(800, 1280),
+    Size(812, 375),
+    Size(640, 360),
+  ]) {
+    testWidgets('keeps the location button above the legend at $size', (
+      tester,
+    ) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: RiskMapPage(
+            riskMapService: catalogService(),
+            locationService: FakeLocationService(
+              code: 'permissionDeniedForever',
+            ),
+            locationAnalysisService: LocationAnalysisService(
+              client: MockClient((_) async => http.Response('{}', 200)),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expectLocationButtonAligned(tester);
+
+      // Opening the analysis card must not push the button into the legend or
+      // push the card under the top chrome.
+      await tester.tap(find.byTooltip('Gunakan lokasi saya'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Analisis lokasi saya'), findsOneWidget);
+      expectLocationButtonAligned(tester);
+
+      final card = tester.getRect(find.text('Analisis lokasi saya'));
+      final button = tester.getRect(
+        find.widgetWithIcon(IconButton, Icons.my_location),
+      );
+      expect(card.bottom, lessThan(button.top));
+    });
+  }
+
   testWidgets('does not request permission until the user taps location', (
     tester,
   ) async {
@@ -209,6 +259,29 @@ void main() {
   });
 }
 
+void expectLocationButtonAligned(WidgetTester tester) {
+  final button = tester.getRect(
+    find.widgetWithIcon(IconButton, Icons.my_location),
+  );
+  final legend = tester.getRect(find.byType(RiskMapLegend));
+  final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
+
+  // Directly above the legend, separated only by the designed gap.
+  expect(button.bottom, lessThanOrEqualTo(legend.top));
+  expect(legend.top - button.bottom, closeTo(12, 0.5));
+
+  // Right-aligned with the legend's own inset on every width.
+  expect(button.right, closeTo(legend.right, 0.5));
+  expect(button.left, greaterThanOrEqualTo(legend.left));
+
+  // Never overlapping the legend or leaving the viewport.
+  expect(button.left, greaterThanOrEqualTo(0));
+  expect(button.right, lessThanOrEqualTo(screen.width));
+  expect(legend.left, greaterThanOrEqualTo(0));
+  expect(legend.right, lessThanOrEqualTo(screen.width));
+  expect(legend.bottom, lessThanOrEqualTo(screen.height));
+}
+
 RiskMapService catalogService() {
   return RiskMapService(
     client: MockClient(
@@ -216,16 +289,16 @@ RiskMapService catalogService() {
         jsonEncode({
           'data': [
             {
-              'id': 'banjir',
-              'name': 'layer_risiko_banjir',
+              'id': 'bahaya_banjir',
+              'name': 'layer_bahaya_banjir',
               'label': 'Banjir',
               'disaster_type': 'banjir',
-              'classification': 'risk',
-              'classification_label': 'Peta risiko',
-              'service_url': 'https://gis.bnpb.go.id/server/rest/services/inarisk/layer_risiko_banjir/ImageServer',
+              'classification': 'bahaya',
+              'classification_label': 'Kajian bahaya',
+              'service_url': 'https://gis.bnpb.go.id/server/rest/services/inarisk/layer_bahaya_banjir/ImageServer',
               'service_type': 'ImageServer',
-              'metadata_url': 'https://gis.bnpb.go.id/server/rest/services/inarisk/layer_risiko_banjir/ImageServer?f=json',
-              'legend_url': 'https://gis.bnpb.go.id/server/rest/services/inarisk/layer_risiko_banjir/ImageServer/legend?f=json',
+              'metadata_url': 'https://gis.bnpb.go.id/server/rest/services/inarisk/layer_bahaya_banjir/ImageServer?f=json',
+              'legend_url': 'https://gis.bnpb.go.id/server/rest/services/inarisk/layer_bahaya_banjir/ImageServer/legend?f=json',
               'legend_fallback': 'Legenda tidak tersedia',
               'source': 'InaRISK / BNPB',
               'catalog_url':
@@ -233,7 +306,7 @@ RiskMapService catalogService() {
               'data_date': null,
             },
           ],
-          'meta': {'default_layer': 'banjir'},
+          'meta': {'default_layer': 'bahaya_banjir'},
         }),
         200,
       ),

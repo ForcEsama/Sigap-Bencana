@@ -20,6 +20,17 @@ class NotificationSessionExpired implements Exception {
 class NotificationService {
   bool lastReadFromCache = false;
 
+  Future<List<NotificationItem>?> fetchCachedNotifications({
+    String? category,
+  }) async {
+    final cacheKey = 'notifications_${category ?? 'all'}';
+    final cached = await OfflineCache.read(cacheKey, accountScoped: true);
+    if (cached is List) {
+      return _itemsFrom(cached);
+    }
+    return null;
+  }
+
   Future<List<NotificationItem>> fetchNotifications({String? category}) async {
     lastReadFromCache = false;
     final cacheKey = 'notifications_${category ?? 'all'}';

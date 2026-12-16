@@ -12,12 +12,17 @@ class RiskMapConfigurationController extends Controller
         $configuration = config('risk_map');
         $layers = [];
 
-        foreach ($configuration['layers'] as $id => $layer) {
+        $studyLayers = array_merge(
+            $configuration['hazard_layers'] ?? [],
+            $configuration['vulnerability_layers'] ?? []
+        );
+
+        foreach ($studyLayers as $id => $layer) {
             $layers[] = [
                 'id' => $id,
                 'name' => $layer['service_name'],
                 'label' => $layer['label'],
-                'disaster_type' => $id,
+                'disaster_type' => $layer['disaster_type'] ?? (explode('_', $id, 2)[1] ?? $id),
                 'classification' => $layer['classification'],
                 'classification_label' => $layer['classification_label'],
                 'service_url' => $layer['service_url'],
@@ -34,7 +39,7 @@ class RiskMapConfigurationController extends Controller
         return response()->json([
             'data' => $layers,
             'meta' => [
-                'default_layer' => $configuration['default_layer'],
+                'default_layer' => $configuration['default_hazard_layer'] ?? 'bahaya_banjir',
                 'source' => $configuration['catalog_url'],
             ],
         ]);

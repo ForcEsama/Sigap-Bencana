@@ -29,6 +29,8 @@ Route::get('/', function (Request $request) {
     return view('welcome');
 })->name('landing');
 
+Route::view('/demo', 'demo')->name('demo.index');
+
 Route::view('/bantuan', 'public-help')->name('help.index');
 
 Route::get('/tentang', function (Request $request) {

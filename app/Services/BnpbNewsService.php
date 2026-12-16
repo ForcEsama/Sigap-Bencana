@@ -16,16 +16,51 @@ class BnpbNewsService
 {
     private const INDEX_URL = 'https://www.bnpb.go.id/berita';
 
+    private const CACHE_KEY = 'bnpb-news';
+
+    private const CACHE_TTL_SECONDS = 600;
+
     public function __construct(private readonly ExternalFeedCache $cache) {}
 
     public function news(): array
     {
-        return $this->cache->remember('bnpb-news', 1800, fn (): array => $this->load());
+        return $this->cache->rememberStaleWhileRevalidate(
+            self::CACHE_KEY,
+            self::CACHE_TTL_SECONDS,
+            coldLoader: fn (): array => $this->load(indexTimeoutSeconds: 15, detailTimeoutSeconds: 8, retryTimes: 2, retrySleepMilliseconds: 500),
+            backgroundLoader: fn (): array => $this->load(indexTimeoutSeconds: 25, detailTimeoutSeconds: 12, retryTimes: 2, retrySleepMilliseconds: 1500),
+        );
     }
 
-    private function load(): array
-    {
-        $response = Http::timeout(8)->connectTimeout(4)->withOptions(['allow_redirects' => false])->accept('text/html')->get(self::INDEX_URL);
+    public function refresh(
+        int $indexTimeoutSeconds = 25,
+        int $detailTimeoutSeconds = 12,
+        int $retryTimes = 2,
+        int $retrySleepMilliseconds = 1500,
+    ): array {
+        return $this->cache->refresh(
+            self::CACHE_KEY,
+            self::CACHE_TTL_SECONDS,
+            fn (): array => $this->load($indexTimeoutSeconds, $detailTimeoutSeconds, $retryTimes, $retrySleepMilliseconds),
+        );
+    }
+
+    private function load(
+        int $indexTimeoutSeconds = 8,
+        int $detailTimeoutSeconds = 5,
+        int $retryTimes = 1,
+        int $retrySleepMilliseconds = 0,
+    ): array {
+        $request = Http::timeout($indexTimeoutSeconds)
+            ->connectTimeout(min(8, $indexTimeoutSeconds))
+            ->withOptions(['allow_redirects' => false])
+            ->accept('text/html');
+
+        if ($retryTimes > 1) {
+            $request = $request->retry($retryTimes, $retrySleepMilliseconds, throw: false);
+        }
+
+        $response = $request->get(self::INDEX_URL);
         if (! $response->successful() || strlen($response->body()) > 5_000_000) {
             throw new RuntimeException('Halaman berita BNPB tidak tersedia atau terlalu besar.');
         }
@@ -56,10 +91,15 @@ class BnpbNewsService
         }
         $urls = array_keys($cards);
         try {
-            $details = Http::pool(function (Pool $pool) use ($urls) {
+            $details = Http::pool(function (Pool $pool) use ($urls, $detailTimeoutSeconds) {
                 $requests = [];
                 foreach ($urls as $index => $url) {
-                    $requests[] = $pool->as((string) $index)->timeout(5)->connectTimeout(3)->withOptions(['allow_redirects' => false])->accept('text/html')->get($url);
+                    $requests[] = $pool->as((string) $index)
+                        ->timeout($detailTimeoutSeconds)
+                        ->connectTimeout(min(5, $detailTimeoutSeconds))
+                        ->withOptions(['allow_redirects' => false])
+                        ->accept('text/html')
+                        ->get($url);
                 }
 
                 return $requests;

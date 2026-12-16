@@ -1,4 +1,6 @@
 *.log
+*.sql
+*.sql.gz
 .DS_Store
 .env
 .env.backup
@@ -13,6 +15,7 @@
 /.vscode
 /.zed
 /auth.json
+/database/dumps
 /node_modules
 /public/build
 /public/fonts-manifest.dev.json

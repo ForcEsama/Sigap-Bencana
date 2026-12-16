@@ -14,8 +14,8 @@ class AdminEvacuationPage extends StatefulWidget {
 }
 
 class _AdminEvacuationPageState extends State<AdminEvacuationPage> {
-  static const Color _pink = Color(0xFFFFEEF1);
-  static const Color _red = Color(0xFFD50032);
+  static const Color _pink = Color(0xFFFFECED);
+  static const Color _red = Color(0xFFD2002F);
 
   late final AdminEvacuationService _service =
       widget.service ?? AdminEvacuationService();
@@ -607,7 +607,7 @@ class _OperationalHistorySheetState extends State<_OperationalHistorySheet> {
                   if (!snapshot.hasData) {
                     return const Center(
                       child: CircularProgressIndicator(
-                        color: Color(0xFFD50032),
+                        color: Color(0xFFD2002F),
                       ),
                     );
                   }

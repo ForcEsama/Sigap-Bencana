@@ -77,8 +77,10 @@ class WarmInaRiskLayerCache extends Command
      */
     private function selectedLayers(): array
     {
-        $layers = config('risk_map.layers');
-        $layers = is_array($layers) ? $layers : [];
+        $layers = array_merge(
+            (array) config('risk_map.hazard_layers', []),
+            (array) config('risk_map.vulnerability_layers', []),
+        );
 
         $only = $this->option('layer');
 

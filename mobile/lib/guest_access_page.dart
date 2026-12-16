@@ -8,6 +8,7 @@ import 'risk_map/risk_map_page.dart';
 import 'warnings/warnings_page.dart';
 import 'widgets/app_bottom_navigation.dart';
 import 'widgets/app_navigation.dart';
+import 'widgets/sigap_civic_widgets.dart';
 
 class GuestAccessPage extends StatelessWidget {
   const GuestAccessPage({
@@ -23,8 +24,8 @@ class GuestAccessPage extends StatelessWidget {
   final IconData icon;
   final AppDestination selectedDestination;
 
-  static const Color _pink = Color(0xFFFFEEF1);
-  static const Color _red = Color(0xFFD50032);
+  static const Color _pink = Color(0xFFFFECED);
+  static const Color _red = Color(0xFFD2002F);
 
   Widget? _guestPage(AppDestination destination) {
     return switch (destination) {
@@ -68,9 +69,16 @@ class GuestAccessPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _pink,
-      appBar: AppBar(backgroundColor: _pink, title: Text(title)),
-      body: ListView(
-        padding: const EdgeInsets.all(18),
+      extendBody: true,
+      appBar: AppBar(backgroundColor: Colors.white, title: Text(title)),
+      body: SigapCivicBackdrop(
+        child: ListView(
+          padding: EdgeInsets.fromLTRB(
+            18,
+            18,
+            18,
+            AppBottomNavigation.scrollPadding(context),
+          ),
         children: [
           Container(
             padding: const EdgeInsets.all(16),
@@ -198,6 +206,7 @@ class GuestAccessPage extends StatelessWidget {
             ),
           ),
         ],
+        ),
       ),
       bottomNavigationBar: AppBottomNavigation(
         selected: selectedDestination,

@@ -66,25 +66,408 @@ html:active-view-transition-type(navigate)::view-transition-new(livewire-navigat
     }
 }
 
-.sigap-enter {
-    opacity: 0;
-    transform: translate3d(0, 18px, 0) scale(0.985);
-    transition: opacity 260ms cubic-bezier(0.16, 1, 0.3, 1), transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
-    transition-delay: 0ms;
+@layer base {
+    ::selection {
+        background-color: var(--color-sigap);
+        color: #ffffff;
+    }
+
+    .bg-sigap ::selection,
+    .bg-sigap::selection {
+        background-color: #ffffff;
+        color: var(--color-sigap);
+    }
+
+    a[href],
+    button:not(:disabled),
+    summary,
+    [role="button"]:not([aria-disabled="true"]) {
+        cursor: pointer;
+    }
+
+    button:disabled,
+    [aria-disabled="true"] {
+        cursor: not-allowed;
+    }
 }
 
+/* ==========================================================================
+   Cartographic Graticule Canvas (SIGAP GIS Identity)
+   Wide 96px map-coordinate grid with subtle intersection ticks, pure CSS/SVG.
+   Solid cards stay matte on top to create clear foreground/background depth.
+   ========================================================================== */
+:root {
+    --sigap-graticule-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cpath d='M96 0H0V96' fill='none' stroke='%231F2937' stroke-opacity='0.055' stroke-width='1'/%3E%3Cpath d='M0 3V0H3M93 0H96V3M0 93V96H3' fill='none' stroke='%23D2002F' stroke-opacity='0.22' stroke-width='1.2'/%3E%3C/svg%3E");
+    --sigap-graticule-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cpath d='M96 0H0V96' fill='none' stroke='%23F3F4F6' stroke-opacity='0.055' stroke-width='1'/%3E%3Cpath d='M0 3V0H3M93 0H96V3M0 93V96H3' fill='none' stroke='%23FF5C7A' stroke-opacity='0.24' stroke-width='1.2'/%3E%3C/svg%3E");
+}
+
+.sigap-graticule-canvas,
+body.bg-blush,
+body.bg-\[\#fff8f8\],
+body.bg-\[\#fff3f4\] {
+    background-image:
+        radial-gradient(ellipse 80% 50% at 50% 0%, rgba(210, 0, 47, 0.045), transparent 70%),
+        var(--sigap-graticule-light);
+    background-size: 100% 100%, 72px 72px;
+    background-position: top center, top left;
+}
+
+.sigap-graticule-blush {
+    background-image:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 236, 237, 0) 35%, rgba(210, 0, 47, 0.035) 100%),
+        var(--sigap-graticule-light);
+    background-size: 100% 100%, 72px 72px;
+    background-position: top center, top left;
+}
+
+@media (min-width: 640px) {
+    .sigap-graticule-canvas,
+    .sigap-graticule-blush,
+    body.bg-blush,
+    body.bg-\[\#fff8f8\],
+    body.bg-\[\#fff3f4\] {
+        background-size: 100% 100%, 96px 96px;
+    }
+}
+
+html[data-theme="dark"] .sigap-graticule-canvas,
+html[data-theme="dark"] .sigap-graticule-blush,
+html[data-theme="dark"] body.bg-blush,
+html[data-theme="dark"] body.bg-\[\#fff8f8\],
+html[data-theme="dark"] body.bg-\[\#fff3f4\] {
+    background-image:
+        radial-gradient(ellipse 80% 45% at 50% 0%, rgba(210, 0, 47, 0.085), transparent 72%),
+        var(--sigap-graticule-dark);
+}
+
+.sigap-enter,
 .sigap-enter.is-visible {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-    transition-delay: var(--enter-delay, 0ms);
+    transform: none;
+}
+
+@keyframes sigap-hero-ken-burns {
+    0% {
+        transform: scale(1) translate3d(0, 0, 0);
+    }
+    100% {
+        transform: scale(1.07) translate3d(-1.5%, -1%, 0);
+    }
+}
+
+@keyframes sigap-phone-float {
+    0% {
+        transform: translate3d(0, 0, 0);
+    }
+    100% {
+        transform: translate3d(0, -6px, 0);
+    }
+}
+
+.hero-media-img {
+    animation: sigap-hero-ken-burns 18s ease-in-out infinite alternate;
+    transform-origin: center center;
+    will-change: transform;
+}
+
+.hero-phone-float {
+    animation: sigap-phone-float 5.5s ease-in-out infinite alternate;
+    will-change: transform;
+}
+
+.hero-chip-float-1 {
+    animation: sigap-phone-float 4.6s ease-in-out infinite alternate;
+    will-change: transform;
+}
+
+.hero-chip-float-2 {
+    animation: sigap-phone-float 5.4s ease-in-out 0.8s infinite alternate;
+    will-change: transform;
+}
+
+.hero-chip-float-3 {
+    animation: sigap-phone-float 5s ease-in-out 1.4s infinite alternate;
+    will-change: transform;
+}
+
+.hero-chip-float-1:hover,
+.hero-chip-float-2:hover,
+.hero-chip-float-3:hover {
+    animation-play-state: paused;
+}
+
+@keyframes sigap-radar-spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes sigap-type-reveal {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, 108%, 0);
+    }
+    100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes sigap-fade-rise {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0);
+    }
+    100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes sigap-rule-draw {
+    0% {
+        transform: scaleX(0);
+    }
+    100% {
+        transform: scaleX(1);
+    }
+}
+
+@keyframes sigap-contours-drift {
+    0% {
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    100% {
+        transform: translate3d(10px, -8px, 0) scale(1.025);
+    }
+}
+
+@keyframes sigap-beacon-ring {
+    0% {
+        opacity: 0.55;
+        transform: scale(0.95);
+    }
+    70% {
+        opacity: 0;
+        transform: scale(1.85);
+    }
+    100% {
+        opacity: 0;
+        transform: scale(1.85);
+    }
+}
+
+@keyframes sigap-cursor-blink {
+    0%, 49% {
+        opacity: 1;
+    }
+    50%, 100% {
+        opacity: 0;
+    }
+}
+
+.home-type-cursor {
+    display: inline-block;
+    width: 0.07em;
+    min-width: 3px;
+    height: 0.9em;
+    margin-left: 0.08em;
+    vertical-align: -0.06em;
+    background-color: #d50032;
+    animation: sigap-cursor-blink 1s steps(1, end) infinite;
+    will-change: opacity;
+}
+
+@keyframes sigap-typo-mask {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, 108%, 0);
+    }
+    100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes sigap-typo-wipe {
+    0% {
+        opacity: 0.25;
+        clip-path: inset(0 100% 0 0);
+        transform: translate3d(-10px, 0, 0);
+    }
+    100% {
+        opacity: 1;
+        clip-path: inset(0 0 0 0);
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes sigap-typo-track {
+    0% {
+        opacity: 0.2;
+        letter-spacing: 0.12em;
+        transform: translate3d(0, 8px, 0);
+    }
+    100% {
+        opacity: 1;
+        letter-spacing: -0.025em;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes sigap-typo-stamp {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, 12px, 0) scale(0.92);
+    }
+    100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+.typo-anim-mask.is-animated {
+    animation: sigap-typo-mask 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    will-change: transform, opacity;
+}
+
+.typo-anim-wipe.is-animated {
+    animation: sigap-typo-wipe 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    will-change: clip-path, transform, opacity;
+}
+
+.typo-anim-track.is-animated {
+    animation: sigap-typo-track 720ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    will-change: transform, opacity;
+}
+
+.typo-anim-stamp.is-animated {
+    animation: sigap-typo-stamp 560ms cubic-bezier(0.22, 1.28, 0.36, 1) both;
+    will-change: transform, opacity;
+}
+
+.home-type-mask {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.06em;
+}
+
+.home-type-reveal {
+    display: block;
+    animation: sigap-type-reveal 620ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms) both;
+    will-change: transform, opacity;
+}
+
+.home-fade-rise {
+    animation: sigap-fade-rise 540ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms) both;
+    will-change: transform, opacity;
+}
+
+.home-rule-draw {
+    transform-origin: left center;
+    animation: sigap-rule-draw 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    will-change: transform;
+}
+
+.hero-contours-drift {
+    animation: sigap-contours-drift 22s ease-in-out infinite alternate;
+    transform-origin: center center;
+    will-change: transform;
+}
+
+.hero-pin-beacon {
+    animation: sigap-beacon-ring 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    will-change: transform, opacity;
+}
+
+.hero-radar-sweep {
+    animation: sigap-radar-spin 12s linear infinite;
+    transform-origin: center center;
+    will-change: transform;
+}
+
+.home-hero-section.is-paused .hero-contours-drift,
+.home-hero-section.is-paused .hero-pin-beacon,
+.home-hero-section.is-paused .home-type-cursor,
+.hero-showcase-stage.is-paused .hero-media-img,
+.hero-showcase-stage.is-paused .hero-phone-float,
+.hero-showcase-stage.is-paused .hero-radar-sweep,
+.hero-showcase-stage.is-paused .hero-chip-float-1,
+.hero-showcase-stage.is-paused .hero-chip-float-2,
+.hero-showcase-stage.is-paused .hero-chip-float-3,
+.hero-showcase-stage.is-paused .hero-pin-beacon,
+.hero-media-img.is-paused {
+    animation-play-state: paused;
+}
+
+.hero-float-chip {
+    background-color: rgba(20, 23, 30, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
+}
+
+.hero-float-chip:hover {
+    background-color: rgba(210, 0, 47, 0.34);
+    border-color: #ff5c7a;
+    transform: translateY(-2px);
+}
+
+.hero-float-chip:active {
+    transform: translateY(0);
+}
+
+.hero-float-chip:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+}
+
+/* Keep the phone's inner white alert card crisp in both light and dark modes */
+html[data-theme="dark"] .hero-phone-alert-card {
+    background-color: #ffffff !important;
+    color: #1f2937 !important;
+}
+
+html[data-theme="dark"] .hero-phone-alert-card .hero-phone-alert-title {
+    color: #111827 !important;
+}
+
+html[data-theme="dark"] .hero-phone-alert-card .hero-phone-alert-desc {
+    color: #4b5563 !important;
+}
+
+html[data-theme="dark"] .hero-phone-alert-card .hero-phone-alert-icon {
+    color: #d2002f !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
     .sigap-enter,
-    .sigap-enter.is-visible {
+    .sigap-enter.is-visible,
+    .home-type-reveal,
+    .home-type-cursor,
+    .typo-anim-mask.is-animated,
+    .typo-anim-wipe.is-animated,
+    .typo-anim-track.is-animated,
+    .typo-anim-stamp.is-animated,
+    .home-fade-rise,
+    .home-rule-draw,
+    .hero-contours-drift,
+    .hero-pin-beacon,
+    .hero-media-img,
+    .hero-phone-float,
+    .hero-radar-sweep,
+    .hero-chip-float-1,
+    .hero-chip-float-2,
+    .hero-chip-float-3 {
         opacity: 1;
         transform: none;
         transition: none;
+        animation: none;
     }
 }
 
@@ -107,5 +490,516 @@ html:active-view-transition-type(navigate)::view-transition-new(livewire-navigat
 @media (prefers-reduced-motion: reduce) {
     .sigap-skeleton::after {
         animation: none;
+    }
+}
+
+/* ==========================================================================
+   Global Dark Mode (html[data-theme="dark"])
+   Palette: Neutral dark charcoal surfaces paired with SIGAP crimson accents.
+   All text/surface pairings meet WCAG AA (>= 4.5:1 normal, >= 3:1 large).
+   ========================================================================== */
+html[data-theme="dark"] {
+    color-scheme: dark;
+    background-color: #111318;
+    color: #f3f4f6;
+}
+
+html[data-theme="dark"] body {
+    background-color: #111318 !important;
+    color: #f3f4f6 !important;
+}
+
+/* Primary elevated surfaces */
+html[data-theme="dark"] .bg-white,
+html[data-theme="dark"] .bg-white\/95,
+html[data-theme="dark"] .bg-white\/90,
+html[data-theme="dark"] .bg-white\/80,
+html[data-theme="dark"] #sidebar,
+html[data-theme="dark"] .sigap-theme-floating,
+html[data-theme="dark"] [aria-label="Akun dan notifikasi"],
+html[data-theme="dark"] #notification-bell-panel,
+html[data-theme="dark"] [data-notification-popup] {
+    background-color: #181b22 !important;
+    color: #f3f4f6;
+}
+
+html[data-theme="dark"] .bg-white\/90,
+html[data-theme="dark"] .bg-white\/80 {
+    background-color: rgba(24, 27, 34, 0.92) !important;
+}
+
+/* Tinted / recessed surfaces */
+html[data-theme="dark"] .bg-blush,
+html[data-theme="dark"] .bg-rose-50,
+html[data-theme="dark"] .bg-rose-50\/75,
+html[data-theme="dark"] .bg-\[\#fff8f8\],
+html[data-theme="dark"] .bg-\[\#fff3f4\],
+html[data-theme="dark"] .bg-\[\#fff5f6\],
+html[data-theme="dark"] .bg-\[\#fffafa\],
+html[data-theme="dark"] .bg-\[\#ffedef\],
+html[data-theme="dark"] .bg-\[\#ffe2e5\],
+html[data-theme="dark"] .bg-gray-50,
+html[data-theme="dark"] .bg-gray-100,
+html[data-theme="dark"] .bg-slate-50,
+html[data-theme="dark"] .bg-slate-100 {
+    background-color: #1f242d !important;
+}
+
+html[data-theme="dark"] .bg-\[\#ffeced\],
+html[data-theme="dark"] .bg-\[\#ffb8bd\],
+html[data-theme="dark"] .bg-\[\#ffaab1\],
+html[data-theme="dark"] .bg-rose-200 {
+    background-color: rgba(210, 0, 47, 0.22) !important;
+}
+
+/* Preserve intentionally dark / brand-red sections & white elements inside them */
+html[data-theme="dark"] .bg-ink {
+    background-color: #0d0f14 !important;
+}
+
+html[data-theme="dark"] .bg-sigap {
+    background-color: #d2002f !important;
+    color: #ffffff !important;
+}
+
+html[data-theme="dark"] .home-editorial-dark .bg-white,
+html[data-theme="dark"] aside.bg-ink .bg-white {
+    background-color: #ffffff !important;
+    color: #1f2937 !important;
+}
+
+html[data-theme="dark"] .home-editorial-dark .bg-white.text-sigap {
+    color: #d2002f !important;
+}
+
+/* Gradients used on hero headers */
+html[data-theme="dark"] .from-\[\#ffeced\],
+html[data-theme="dark"] .from-rose-50 {
+    --tw-gradient-from: #231419 !important;
+    --tw-gradient-via: rgba(24, 27, 34, 0.82) !important;
+    --tw-gradient-to: #16181f !important;
+}
+
+/* Typography & WCAG AA contrast */
+html[data-theme="dark"] .text-ink,
+html[data-theme="dark"] .text-black,
+html[data-theme="dark"] .text-gray-950,
+html[data-theme="dark"] .text-gray-900,
+html[data-theme="dark"] .text-gray-800,
+html[data-theme="dark"] .text-slate-900,
+html[data-theme="dark"] .text-slate-800,
+html[data-theme="dark"] .text-\[\#181818\],
+html[data-theme="dark"] .text-\[\#191919\] {
+    color: #f3f4f6 !important;
+}
+
+html[data-theme="dark"] .text-gray-700,
+html[data-theme="dark"] .text-gray-600,
+html[data-theme="dark"] .text-slate-700,
+html[data-theme="dark"] .text-slate-600,
+html[data-theme="dark"] .text-\[\#6B5B58\] {
+    color: #c5ccd6 !important;
+}
+
+html[data-theme="dark"] .text-gray-500,
+html[data-theme="dark"] .text-gray-400,
+html[data-theme="dark"] .text-slate-500 {
+    color: #9ca3af !important;
+}
+
+html[data-theme="dark"] .text-sigap,
+html[data-theme="dark"] .text-\[\#c9002c\],
+html[data-theme="dark"] .text-\[\#ff465a\],
+html[data-theme="dark"] .text-rose-600,
+html[data-theme="dark"] .text-rose-700,
+html[data-theme="dark"] .text-rose-800,
+html[data-theme="dark"] .text-rose-900,
+html[data-theme="dark"] .text-red-600,
+html[data-theme="dark"] .text-red-700,
+html[data-theme="dark"] .text-red-800,
+html[data-theme="dark"] .text-red-950 {
+    color: #ff5c7a !important;
+}
+
+html[data-theme="dark"] .home-editorial-dark .bg-white.text-sigap,
+html[data-theme="dark"] .home-editorial-dark .bg-white .text-sigap {
+    color: #d2002f !important;
+}
+
+/* Semantic badges & alerts */
+html[data-theme="dark"] .bg-emerald-50,
+html[data-theme="dark"] .bg-emerald-100,
+html[data-theme="dark"] .bg-green-50 {
+    background-color: rgba(16, 185, 129, 0.16) !important;
+}
+html[data-theme="dark"] .text-emerald-600,
+html[data-theme="dark"] .text-emerald-700,
+html[data-theme="dark"] .text-emerald-800,
+html[data-theme="dark"] .text-emerald-900,
+html[data-theme="dark"] .text-emerald-950,
+html[data-theme="dark"] .text-green-800 {
+    color: #6ee7b7 !important;
+}
+
+html[data-theme="dark"] .bg-amber-50,
+html[data-theme="dark"] .bg-amber-100,
+html[data-theme="dark"] .bg-yellow-50 {
+    background-color: rgba(245, 158, 11, 0.18) !important;
+}
+html[data-theme="dark"] .text-amber-700,
+html[data-theme="dark"] .text-amber-800,
+html[data-theme="dark"] .text-amber-900,
+html[data-theme="dark"] .text-amber-950 {
+    color: #fcd34d !important;
+}
+
+html[data-theme="dark"] .bg-rose-100,
+html[data-theme="dark"] .bg-red-50,
+html[data-theme="dark"] .bg-red-100 {
+    background-color: rgba(244, 63, 94, 0.18) !important;
+}
+
+html[data-theme="dark"] .bg-sky-50,
+html[data-theme="dark"] .bg-sky-100,
+html[data-theme="dark"] .bg-blue-50,
+html[data-theme="dark"] .bg-blue-100 {
+    background-color: rgba(56, 189, 248, 0.18) !important;
+}
+html[data-theme="dark"] .text-sky-700,
+html[data-theme="dark"] .text-sky-900,
+html[data-theme="dark"] .text-blue-700,
+html[data-theme="dark"] .text-blue-800,
+html[data-theme="dark"] .text-blue-900 {
+    color: #7dd3fc !important;
+}
+
+html[data-theme="dark"] .bg-indigo-50,
+html[data-theme="dark"] .bg-violet-100 {
+    background-color: rgba(139, 92, 246, 0.2) !important;
+}
+html[data-theme="dark"] .text-violet-700 {
+    color: #c4b5fd !important;
+}
+
+/* Borders & dividers */
+html[data-theme="dark"] .border-gray-100,
+html[data-theme="dark"] .border-gray-200,
+html[data-theme="dark"] .border-gray-300,
+html[data-theme="dark"] .border-slate-200,
+html[data-theme="dark"] .border-rose-100,
+html[data-theme="dark"] .border-rose-200,
+html[data-theme="dark"] .border-rose-300,
+html[data-theme="dark"] .border-\[\#E8D5D2\],
+html[data-theme="dark"] .border-ink\/15,
+html[data-theme="dark"] .border-ink\/10,
+html[data-theme="dark"] .divide-gray-100 > :not(:first-child),
+html[data-theme="dark"] .divide-gray-200 > :not(:first-child),
+html[data-theme="dark"] .divide-ink\/10 > :not(:first-child) {
+    border-color: #2e3543 !important;
+}
+
+html[data-theme="dark"] .border-emerald-200 {
+    border-color: rgba(16, 185, 129, 0.35) !important;
+}
+
+html[data-theme="dark"] .bg-gray-200,
+html[data-theme="dark"] .bg-slate-200,
+html[data-theme="dark"] .bg-ink\/10 {
+    background-color: #2e3543 !important;
+}
+
+/* Sidebar & navigation items */
+html[data-theme="dark"] #sidebar {
+    border-right: 1px solid #2e3543;
+}
+
+html[data-theme="dark"] #sidebar .nav-item {
+    color: #e5e7eb;
+}
+
+html[data-theme="dark"] #sidebar .nav-item:hover {
+    background-color: #252a35 !important;
+}
+
+html[data-theme="dark"] #sidebar .nav-item.active {
+    color: #ff7a92;
+    background-color: rgba(210, 0, 47, 0.22);
+}
+
+/* Interactive hover states */
+html[data-theme="dark"] .hover\:bg-blush:hover,
+html[data-theme="dark"] .hover\:bg-rose-50:hover,
+html[data-theme="dark"] .hover\:bg-rose-100:hover,
+html[data-theme="dark"] .hover\:bg-red-50:hover,
+html[data-theme="dark"] .hover\:bg-gray-50:hover,
+html[data-theme="dark"] .hover\:bg-gray-100:hover {
+    background-color: #252a35 !important;
+}
+
+html[data-theme="dark"] .sigap-theme-toggle {
+    color: #e5e7eb !important;
+}
+
+html[data-theme="dark"] .sigap-theme-toggle:hover {
+    background-color: #252a35 !important;
+    color: #ff7a92 !important;
+}
+
+html[data-theme="dark"] .sigap-theme-toggle:active {
+    background-color: #303745 !important;
+}
+
+/* Form controls */
+html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(.bg-transparent),
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+    background-color: #1f242d !important;
+    border-color: #3a4254 !important;
+    color: #f3f4f6 !important;
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+    color: #9ca3af !important;
+}
+
+html[data-theme="dark"] select option {
+    background-color: #181b22;
+    color: #f3f4f6;
+}
+
+/* Focus indicators */
+html[data-theme="dark"] :focus-visible {
+    outline-color: #ff5c7a;
+}
+
+/* Leaflet map controls, tabs, basemap switcher & popups */
+html[data-theme="dark"] .map-tabs {
+    border-bottom-color: #2e3543;
+}
+
+html[data-theme="dark"] .map-tab {
+    color: #b8c0cc;
+}
+
+html[data-theme="dark"] .map-tab:hover,
+html[data-theme="dark"] .map-tab[aria-selected="true"] {
+    color: #f3f4f6;
+}
+
+html[data-theme="dark"] .map-tab[aria-selected="true"]::after {
+    background: #ff5c7a;
+}
+
+html[data-theme="dark"] .unified-fullscreen {
+    background: #181b22;
+    color: #f3f4f6;
+    border: 1px solid #2e3543;
+}
+
+html[data-theme="dark"] .sigap-basemap-control {
+    background: #181b22;
+    border-color: #2e3543;
+}
+
+html[data-theme="dark"] .sigap-basemap-control button {
+    color: #e5e7eb;
+    border-left-color: #2e3543;
+}
+
+html[data-theme="dark"] .sigap-basemap-control button[aria-pressed="true"] {
+    background: #d2002f;
+    color: #ffffff;
+}
+
+html[data-theme="dark"] .leaflet-popup-content-wrapper,
+html[data-theme="dark"] .leaflet-popup-tip,
+html[data-theme="dark"] .leaflet-control-layers,
+html[data-theme="dark"] .leaflet-control-layers-expanded {
+    background-color: #181b22;
+    color: #f3f4f6;
+    border-color: #2e3543;
+}
+
+html[data-theme="dark"] .leaflet-control-attribution {
+    background-color: rgba(24, 27, 34, 0.85) !important;
+    color: #c5ccd6 !important;
+}
+
+html[data-theme="dark"] .leaflet-control-attribution a {
+    color: #ff7a92 !important;
+}
+
+html[data-theme="dark"] .leaflet-control-scale-line {
+    background-color: rgba(24, 27, 34, 0.82);
+    color: #f3f4f6;
+    border-color: #9ca3af;
+}
+
+html[data-theme="dark"] .leaflet-bar a {
+    background-color: #181b22;
+    color: #f3f4f6;
+    border-color: #2e3543;
+}
+
+html[data-theme="dark"] .leaflet-bar a:hover {
+    background-color: #252a35;
+}
+
+/* Profile & report custom form controls */
+html[data-theme="dark"] .field {
+    background-color: #1f242d;
+    border-color: #3a4254;
+    color: #f3f4f6;
+}
+
+html[data-theme="dark"] .profile-row {
+    background-color: #1f242d;
+}
+
+html[data-theme="dark"] .profile-row:focus-within {
+    background-color: #272d38;
+}
+
+html[data-theme="dark"] .profile-input {
+    color: #f3f4f6;
+}
+
+html[data-theme="dark"] .profile-input::placeholder {
+    color: #9ca3af;
+}
+
+/* Loading skeletons in dark mode */
+html[data-theme="dark"] .sigap-skeleton {
+    background-color: #252a35;
+}
+
+html[data-theme="dark"] .sigap-skeleton::after {
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
+}
+
+/* Dark-mode switch animation (View Transitions circular reveal + fallback + icon pop) */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+    z-index: 1;
+}
+
+::view-transition-new(root) {
+    z-index: 9999;
+}
+
+html.sigap-theme-transitioning,
+html.sigap-theme-transitioning body,
+html.sigap-theme-transitioning header,
+html.sigap-theme-transitioning nav,
+html.sigap-theme-transitioning main,
+html.sigap-theme-transitioning section,
+html.sigap-theme-transitioning article,
+html.sigap-theme-transitioning aside,
+html.sigap-theme-transitioning footer,
+html.sigap-theme-transitioning button,
+html.sigap-theme-transitioning a,
+html.sigap-theme-transitioning input,
+html.sigap-theme-transitioning textarea,
+html.sigap-theme-transitioning select {
+    transition-property: background-color, border-color, color, fill, stroke !important;
+    transition-duration: 280ms !important;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+@keyframes sigap-theme-icon-pop {
+    0% {
+        opacity: 0.45;
+        transform: rotate(-38deg) scale(0.7);
+    }
+
+    100% {
+        opacity: 1;
+        transform: rotate(0deg) scale(1);
+    }
+}
+
+.sigap-theme-toggle.is-toggling svg {
+    animation: sigap-theme-icon-pop 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important;
+    }
+
+    .sigap-theme-toggle.is-toggling svg {
+        animation: none !important;
+    }
+}
+
+/* Pre-login orbital scroll-reactive civic carousel */
+.welcome-orbit-card {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(296px, calc(100% - 2.25rem));
+    margin-left: calc(min(296px, calc(100% - 2.25rem)) / -2);
+    margin-top: -158px;
+    will-change: transform, opacity;
+    transform-origin: center center;
+    backface-visibility: hidden;
+    -webkit-font-smoothing: antialiased;
+}
+
+.welcome-orbit-card[data-orbit-state="front"] {
+    box-shadow: 0 24px 48px -18px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.welcome-orbit-card[data-orbit-state="side"] {
+    cursor: pointer;
+}
+
+.welcome-orbit-card[data-orbit-state="back"] {
+    pointer-events: none;
+}
+
+.welcome-orbit-dot {
+    background-color: rgba(31, 41, 55, 0.25);
+}
+
+html[data-theme="dark"] .welcome-orbit-dot {
+    background-color: rgba(255, 255, 255, 0.28);
+}
+
+.welcome-orbit-dot[aria-selected="true"] {
+    width: 1.5rem;
+    background-color: #d50032;
+}
+
+/* Post-login Infinite Morphing Phone Showcase */
+.home-morph-stage {
+    background-color: transparent;
+}
+
+.home-morph-dot {
+    background-color: rgba(31, 41, 55, 0.25);
+}
+
+html[data-theme="dark"] .home-morph-dot {
+    background-color: rgba(255, 255, 255, 0.28);
+}
+
+.home-morph-dot[aria-selected="true"] {
+    width: 1.5rem;
+    background-color: #d50032;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .home-morph-bg-card,
+    .home-morph-screen {
+        transition: none !important;
     }
 }

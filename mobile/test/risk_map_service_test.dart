@@ -6,16 +6,18 @@ import 'package:http/testing.dart';
 import 'package:mobile/risk_map/risk_map_service.dart';
 
 Map<String, Object?> layer({
-  String id = 'banjir',
+  String id = 'bahaya_banjir',
   String serviceType = 'ImageServer',
-  String serviceUrl = 'https://gis.bnpb.go.id/server/rest/services/inarisk/layer_risiko_banjir/ImageServer',
+  String classification = 'bahaya',
+  String classificationLabel = 'Kajian bahaya',
+  String serviceUrl = 'https://gis.bnpb.go.id/server/rest/services/inarisk/layer_bahaya_banjir/ImageServer',
 }) => {
   'id': id,
-  'name': 'layer_risiko_$id',
+  'name': 'layer_bahaya_banjir',
   'label': 'Banjir',
-  'disaster_type': id,
-  'classification': 'risk',
-  'classification_label': 'Peta risiko',
+  'disaster_type': 'banjir',
+  'classification': classification,
+  'classification_label': classificationLabel,
   'service_url': serviceUrl,
   'service_type': serviceType,
   'metadata_url': '$serviceUrl?f=json',
@@ -32,7 +34,7 @@ void main() {
       (_) async => http.Response(
         jsonEncode({
           'data': [layer()],
-          'meta': {'default_layer': 'banjir'},
+          'meta': {'default_layer': 'bahaya_banjir'},
         }),
         200,
       ),
@@ -40,8 +42,9 @@ void main() {
 
     final catalog = await RiskMapService(client: client).fetchCatalog();
 
-    expect(catalog.defaultLayerId, 'banjir');
+    expect(catalog.defaultLayerId, 'bahaya_banjir');
     expect(catalog.layers.single.serviceType, 'ImageServer');
+    expect(catalog.layers.single.classification, 'bahaya');
     expect(catalog.layers.single.serviceUrl.host, 'gis.bnpb.go.id');
   });
 

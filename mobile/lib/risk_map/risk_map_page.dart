@@ -1,10 +1,8 @@
 import 'dart:async';
-import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 
-import '../config/api_config.dart';
 import '../guest_access_page.dart';
 import '../notifications/notification_page.dart';
 import '../profile/location_service.dart';
@@ -12,13 +10,24 @@ import '../profile/profile_page.dart';
 import '../sos/sos_activation_page.dart';
 import '../widgets/app_bottom_navigation.dart';
 import '../widgets/app_navigation.dart';
-import 'risk_map_service.dart';
+import 'inarisk_layer_service.dart';
+import 'irbi_map_service.dart';
 import 'location_analysis_service.dart';
+import 'risk_map_controller.dart';
+import 'risk_map_models.dart';
+import 'risk_map_service.dart';
+import 'widgets/risk_map_filter_sheet.dart';
+import 'widgets/risk_map_legend.dart';
+import 'widgets/risk_map_map_view.dart';
+import 'widgets/risk_map_mode_selector.dart';
+import 'widgets/risk_map_top_bar.dart';
 
 class RiskMapPage extends StatefulWidget {
   const RiskMapPage({
     this.guestMode = false,
     this.riskMapService,
+    this.irbiMapService,
+    this.inaRiskLayerService,
     this.locationService,
     this.locationAnalysisService,
     super.key,
@@ -26,6 +35,8 @@ class RiskMapPage extends StatefulWidget {
 
   final bool guestMode;
   final RiskMapService? riskMapService;
+  final IrbiMapService? irbiMapService;
+  final InaRiskLayerService? inaRiskLayerService;
   final LocationService? locationService;
   final LocationAnalysisService? locationAnalysisService;
 
@@ -34,56 +45,61 @@ class RiskMapPage extends StatefulWidget {
 }
 
 class _RiskMapPageState extends State<RiskMapPage> {
-  static const Color _pink = Color(0xFFFFEEF1);
+  static const Color _pink = Color(0xFFFFECED);
 
-  late final RiskMapService _service =
-      widget.riskMapService ?? RiskMapService();
+  /// Horizontal inset shared by every floating map control, so the location
+  /// button and the legend always align on the same right edge.
+  static const double _mapInset = 16;
+
+  /// Vertical gap between the legend and the location button.
+  static const double _legendGap = 12;
+
+  /// Diameter of the floating location button.
+  static const double _locationButtonExtent = 52;
+
+  /// Share of the viewport the legend may use before it scrolls internally.
+  static const double _legendMaxHeightFactor = 0.27;
+
+  late final RiskMapController _controller;
   late final LocationService _locationService =
       widget.locationService ?? LocationService();
   late final LocationAnalysisService _locationAnalysisService =
       widget.locationAnalysisService ?? LocationAnalysisService();
-  List<RiskMapLayer> _layers = const [];
-  String _defaultLayerId = 'banjir';
-  String? _configurationError;
-  int _platformViewRevision = 0;
-  MethodChannel? _riskMapChannel;
-  bool _isMapInitialized = !Platform.isAndroid;
-  bool _isMapSettingsOpen = false;
-  String _activeRiskMapMode = 'irbi';
+
   bool _isAnalyzingLocation = false;
   String? _locationError;
   LocationAnalysisResult? _locationResult;
+  bool _isSheetModalOpen = false;
 
   @override
   void initState() {
     super.initState();
-    _loadLayerCatalog();
+    _controller = RiskMapController(
+      catalogService: widget.riskMapService ?? RiskMapService(),
+      irbiService: widget.irbiMapService ?? IrbiMapService(),
+      inaRiskService: widget.inaRiskLayerService ?? InaRiskLayerService(),
+    );
+    _controller.onInaRiskLoadFailed = _showInaRiskLoadError;
+    _controller.addListener(_onMapStateChanged);
+    _controller.initialize();
   }
 
-  Future<void> _loadLayerCatalog() async {
-    setState(() {
-      _configurationError = null;
-    });
+  void _onMapStateChanged() {
+    if (!mounted) return;
 
-    try {
-      final catalog = await _service.fetchCatalog();
-      if (!mounted) return;
-      setState(() {
-        _layers = catalog.layers;
-        _defaultLayerId = catalog.defaultLayerId;
-        _platformViewRevision++;
-        _isMapInitialized = !Platform.isAndroid;
-        _isMapSettingsOpen = false;
-      });
-    } on RiskMapServiceException catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _configurationError = error.message;
-        _platformViewRevision++;
-        _isMapInitialized = !Platform.isAndroid;
-        _isMapSettingsOpen = false;
-      });
+    if (_controller.sheetOpen && !_isSheetModalOpen) {
+      _isSheetModalOpen = true;
+      unawaited(
+        showRiskMapFilterSheet(
+          context: context,
+          controller: _controller,
+        ).whenComplete(() {
+          _isSheetModalOpen = false;
+        }),
+      );
     }
+
+    setState(() {});
   }
 
   Future<void> _analyzeCurrentLocation() async {
@@ -158,48 +174,8 @@ class _RiskMapPageState extends State<RiskMapPage> {
     );
   }
 
-  void _onRiskMapPlatformViewCreated(int viewId) {
-    final channel = MethodChannel('sigap/risk-map/$viewId');
-    _riskMapChannel = channel;
-    channel.setMethodCallHandler((call) async {
-      if (!mounted) return;
-      switch (call.method) {
-        case 'mapInitialized':
-          await _markRiskMapInitialized(channel);
-          break;
-        case 'filterVisibilityChanged':
-          setState(() => _isMapSettingsOpen = call.arguments == true);
-          break;
-        case 'mapModeChanged':
-          _activeRiskMapMode = call.arguments as String? ?? 'irbi';
-          if (_activeRiskMapMode == 'irbi') {
-            ScaffoldMessenger.of(context).hideCurrentSnackBar();
-          }
-          break;
-        case 'inaRISKLoadFailed':
-          if (_activeRiskMapMode == 'inarisk') _showLayerCatalogError();
-          break;
-      }
-    });
-    unawaited(
-      channel
-          .invokeMethod<bool>('requestMapReady')
-          .then((isReady) async {
-            if (isReady == true) await _markRiskMapInitialized(channel);
-          })
-          .catchError((Object _) {}),
-    );
-  }
-
-  Future<void> _markRiskMapInitialized(MethodChannel channel) async {
-    if (!mounted) return;
-    if (!_isMapInitialized) {
-      setState(() => _isMapInitialized = true);
-    }
-    await channel.invokeMethod<void>('showMapControls');
-  }
-
-  void _showLayerCatalogError() {
+  void _showInaRiskLoadError() {
+    if (!mounted || _controller.mode != RiskMapMode.inaRisk) return;
     final messenger = ScaffoldMessenger.of(context);
     messenger
       ..hideCurrentSnackBar()
@@ -218,7 +194,7 @@ class _RiskMapPageState extends State<RiskMapPage> {
           ),
           action: SnackBarAction(
             label: 'Coba lagi',
-            onPressed: _loadLayerCatalog,
+            onPressed: _controller.retryInaRisk,
           ),
         ),
       );
@@ -226,197 +202,150 @@ class _RiskMapPageState extends State<RiskMapPage> {
 
   @override
   void dispose() {
-    _riskMapChannel?.setMethodCallHandler(null);
+    _controller.removeListener(_onMapStateChanged);
+    _controller.onInaRiskLoadFailed = null;
+    _controller.dispose();
     super.dispose();
-  }
-
-  void _showLayerInfo(BuildContext context) {
-    showModalBottomSheet<void>(
-      context: context,
-      builder: (sheetContext) => const SafeArea(
-        child: Padding(
-          padding: EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Sumber peta risiko',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-              ),
-              SizedBox(height: 8),
-              Text(
-                'Peta menyediakan IRBI administratif kabupaten/kota 2024 dan 2025 serta layer risiko spasial InaRISK/BNPB pada pilihan terpisah. Nilai IRBI mewakili wilayah administrasi, bukan titik GPS.',
-              ),
-              SizedBox(height: 12),
-              Text(
-                'Peta memerlukan koneksi internet. Tile OpenStreetMap dan layer InaRISK belum disimpan untuk penggunaan offline.',
-                style: TextStyle(color: Colors.black54),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final mapReady = _controller.mapReady;
+
     return Scaffold(
       backgroundColor: _pink,
+      extendBody: true,
       body: SafeArea(
+        bottom: false,
         child: Stack(
           children: [
-            Positioned.fill(
-              child: Platform.isAndroid
-                  ? AndroidView(
-                      key: ValueKey<int>(_platformViewRevision),
-                      viewType: 'sigap/risk-map',
-                      layoutDirection: TextDirection.ltr,
-                      creationParams: {
-                        'risk_layers': _layers
-                            .map((layer) => layer.toPlatformMap())
-                            .toList(growable: false),
-                        'default_layer': _defaultLayerId,
-                        'configuration_error': _configurationError != null,
-                        'irbi_data_url': ApiConfig.irbiDistrictMap,
-                        'webview_base_url': Uri.parse(ApiConfig.baseUrl)
-                            .replace(path: '/', query: null, fragment: null)
-                            .toString(),
-                      },
-                      creationParamsCodec: const StandardMessageCodec(),
-                      onPlatformViewCreated: _onRiskMapPlatformViewCreated,
-                    )
-                  : const ColoredBox(
-                      color: Color(0xFFE8E7E5),
-                      child: Center(
-                        child: Text(
-                          'Peta risiko tersedia pada aplikasi Android.',
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                    ),
-            ),
-            if (_isMapInitialized && !_isMapSettingsOpen)
-              Positioned(
-                top: 12,
-                left: 16,
-                right: 16,
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Container(
-                        height: 54,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          border: Border.all(color: const Color(0xFF9E9E9E)),
-                          borderRadius: BorderRadius.circular(10),
-                          boxShadow: const [
-                            BoxShadow(
-                              color: Color(0x22000000),
-                              blurRadius: 5,
-                              offset: Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        child: const TextField(
-                          enabled: false,
-                          decoration: InputDecoration(
-                            hintText: 'Cari Lokasi...',
-                            hintStyle: TextStyle(
-                              fontSize: 18,
-                              color: Colors.black,
-                            ),
-                            prefixIcon: Icon(
-                              Icons.location_on_outlined,
-                              size: 28,
-                              color: Colors.black,
-                            ),
-                            border: InputBorder.none,
-                            contentPadding: EdgeInsets.symmetric(vertical: 14),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Material(
-                      color: Colors.white,
-                      shape: const CircleBorder(),
-                      elevation: 2,
-                      child: SizedBox(
-                        width: 56,
-                        height: 56,
-                        child: IconButton(
-                          onPressed: () => _showLayerInfo(context),
-                          tooltip: 'Sumber layer peta',
-                          icon: const Icon(
-                            Icons.layers_rounded,
-                            size: 29,
-                            color: Colors.black,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+            // The map stays full-bleed underneath the floating chrome & dock.
+            Positioned.fill(child: RiskMapMapView(controller: _controller)),
+            if (!mapReady)
+              const Positioned.fill(
+                child: AbsorbPointer(child: _RiskMapSkeleton()),
               ),
-            if (_isMapInitialized && !_isMapSettingsOpen)
-              Positioned(
-                left: 16,
-                right: 16,
-                bottom: MediaQuery.sizeOf(context).height * 0.25,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    if (_locationError != null || _locationResult != null) ...[
-                      SizedBox(
-                        width: double.infinity,
-                        child: _locationAnalysisCard(),
+            if (mapReady)
+              Positioned.fill(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    _mapInset,
+                    12,
+                    _mapInset,
+                    AppBottomNavigation.overlayHeight(context) + 4,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      RiskMapTopBar(onOpenSettings: _controller.openSheet),
+                      const SizedBox(height: 8),
+                      RiskMapModeSelector(
+                        mode: _controller.mode,
+                        irbiLabel: 'IRBI ${_controller.irbiYear}',
+                        onSelect: _controller.selectMode,
                       ),
-                      const SizedBox(height: 12),
-                    ],
-                    Material(
-                      color: Colors.white,
-                      shape: const CircleBorder(),
-                      elevation: 3,
-                      child: SizedBox(
-                        width: 52,
-                        height: 52,
-                        child: IconButton(
-                          onPressed: _isAnalyzingLocation
-                              ? null
-                              : _analyzeCurrentLocation,
-                          tooltip: 'Gunakan lokasi saya',
-                          icon: _isAnalyzingLocation
-                              ? const SizedBox(
-                                  width: 22,
-                                  height: 22,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2.5,
-                                  ),
-                                )
-                              : const Icon(
-                                  Icons.my_location,
-                                  color: Color(0xFFD2002F),
-                                ),
+                      // Taking the remaining height here is what guarantees the
+                      // bottom block can never collide with the top chrome: the
+                      // layout measures the free space instead of guessing from
+                      // the viewport height. Empty space stays hit-transparent,
+                      // so the map keeps receiving gestures.
+                      Expanded(
+                        child: LayoutBuilder(
+                          builder: (context, constraints) => Align(
+                            alignment: Alignment.bottomCenter,
+                            child: SizedBox(
+                              width: double.infinity,
+                              child: _buildBottomBlock(
+                                context,
+                                constraints.maxHeight,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
           ],
         ),
       ),
-      bottomNavigationBar: IgnorePointer(
-        ignoring: _isMapSettingsOpen,
-        child: Opacity(
-          opacity: _isMapSettingsOpen ? 0.48 : 1,
-          child: AppBottomNavigation(
-            selected: AppDestination.map,
-            onSelect: (destination) => _selectDestination(context, destination),
+      bottomNavigationBar: AppBottomNavigation(
+        selected: AppDestination.map,
+        onSelect: (destination) => _selectDestination(context, destination),
+      ),
+    );
+  }
+
+  /// The location action and legend are rendered in one bottom-up block. The
+  /// button is a sibling placed directly above the legend, so it is always glued
+  /// to the legend's top edge and shares its horizontal bounds at any width.
+  /// Both panels flex inside the space measured by the layout, which makes an
+  /// overlap with the top chrome structurally impossible.
+  Widget _buildBottomBlock(BuildContext context, double availableHeight) {
+    final hasAnalysis = _locationError != null || _locationResult != null;
+
+    // Space left for panels once the button row is accounted for. Never
+    // negative, so the layout degrades by scrolling instead of overflowing.
+    const buttonBlock = _locationButtonExtent + _legendGap;
+    final panelSpace = math.max(0.0, availableHeight - buttonBlock);
+
+    // Keep the design-locked ceiling (27% of the viewport) but never ask for
+    // more than the space that actually exists under the top chrome.
+    final legendCeiling = math.min(
+      MediaQuery.sizeOf(context).height * _legendMaxHeightFactor,
+      panelSpace,
+    );
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (hasAnalysis)
+          Flexible(
+            flex: 4,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 320),
+              child: SingleChildScrollView(child: _locationAnalysisCard()),
+            ),
           ),
+        if (hasAnalysis) const SizedBox(height: _legendGap),
+        Padding(
+          padding: const EdgeInsets.only(bottom: _legendGap),
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: _locationButton(),
+          ),
+        ),
+        Flexible(
+          flex: hasAnalysis ? 6 : 1,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: legendCeiling),
+            child: RiskMapLegend(controller: _controller),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _locationButton() {
+    return Material(
+      color: Colors.white,
+      shape: const CircleBorder(),
+      elevation: 3,
+      child: SizedBox(
+        width: _locationButtonExtent,
+        height: _locationButtonExtent,
+        child: IconButton(
+          onPressed: _isAnalyzingLocation ? null : _analyzeCurrentLocation,
+          tooltip: 'Gunakan lokasi saya',
+          icon: _isAnalyzingLocation
+              ? const SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(strokeWidth: 2.5),
+                )
+              : const Icon(Icons.my_location, color: Color(0xFFD2002F)),
         ),
       ),
     );
@@ -620,4 +549,39 @@ class _RiskMapPageState extends State<RiskMapPage> {
     'tinggi' => 'Tinggi',
     _ => 'Kategori tidak tersedia',
   };
+}
+
+class _RiskMapSkeleton extends StatelessWidget {
+  const _RiskMapSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: const Color(0xFFE8E7E5),
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(
+              width: 28,
+              height: 28,
+              child: CircularProgressIndicator(
+                strokeWidth: 2.6,
+                color: Color(0xFFD2002F),
+              ),
+            ),
+            const SizedBox(height: 14),
+            const Text(
+              'Menyiapkan peta...',
+              style: TextStyle(
+                fontSize: 13,
+                color: Color(0xFF5F6368),
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

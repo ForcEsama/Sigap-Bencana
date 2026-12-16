@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../services/auth_service.dart';
+import '../theme/sigap_theme.dart';
 import '../warnings/disaster_warning.dart';
 import '../warnings/warning_service.dart';
+import '../widgets/sigap_civic_widgets.dart';
 import 'admin_evacuation_page.dart';
 import 'admin_extended_page.dart';
 import 'admin_operations_service.dart';
@@ -17,8 +19,8 @@ class AdminDashboardPage extends StatefulWidget {
 }
 
 class _AdminDashboardPageState extends State<AdminDashboardPage> {
-  static const Color _pink = Color(0xFFFFEEF1);
-  static const Color _red = Color(0xFFD50032);
+  static const Color _pink = Color(0xFFFFECED);
+  static const Color _red = Color(0xFFD2002F);
 
   final AdminOperationsService _service = AdminOperationsService();
   final WarningService _warningService = WarningService();
@@ -220,8 +222,22 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     return Scaffold(
       backgroundColor: _pink,
       appBar: AppBar(
-        backgroundColor: _pink,
+        backgroundColor: SigapColors.ink,
+        foregroundColor: Colors.white,
+        titleTextStyle: const TextStyle(
+          fontFamily: SigapTheme.fontFamily,
+          fontSize: 16,
+          fontWeight: FontWeight.w700,
+          color: Colors.white,
+        ),
         title: const Text('Dashboard Admin'),
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(2),
+          child: ColoredBox(
+            color: SigapColors.sigap,
+            child: SizedBox(height: 2, width: double.infinity),
+          ),
+        ),
         actions: [
           IconButton(
             onPressed: _loadQueue,
@@ -240,11 +256,13 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
           ),
         ],
       ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator(color: _red))
-          : _error != null
-          ? _messageState()
-          : _queueView(),
+      body: SigapCivicBackdrop(
+        child: _loading
+            ? const Center(child: CircularProgressIndicator(color: _red))
+            : _error != null
+            ? _messageState()
+            : _queueView(),
+      ),
     );
   }
 

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\CompressJsonResponse;
 use App\Http\Middleware\EnsureAdmin;
 use App\Http\Middleware\EnsureOfficer;
 use App\Http\Middleware\EnsureOperationalDashboardRole;
@@ -16,7 +17,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->trustProxies(at: '*');
         $middleware->redirectGuestsTo('/login');
+        $middleware->api(append: [
+            CompressJsonResponse::class,
+        ]);
         $middleware->alias([
             'officer' => EnsureOfficer::class,
             'operational-dashboard' => EnsureOperationalDashboardRole::class,

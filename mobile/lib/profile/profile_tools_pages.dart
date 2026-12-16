@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'location_service.dart';
 import 'profile_local_data.dart';
 
-const Color _profilePink = Color(0xFFFFEEF1);
-const Color _profileRed = Color(0xFFD50032);
+const Color _profilePink = Color(0xFFFFECED);
+const Color _profileRed = Color(0xFFD2002F);
 
 class SavedLocationsPage extends StatefulWidget {
   const SavedLocationsPage({super.key});
