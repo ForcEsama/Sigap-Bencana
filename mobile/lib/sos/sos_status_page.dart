@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/sigap_theme.dart';
 import 'sos_request.dart';
 import 'sos_service.dart';
 
@@ -84,7 +85,9 @@ class _SosStatusPageState extends State<SosStatusPage> {
   Widget build(BuildContext context) {
     final request = _request;
 
-    return Scaffold(
+    return Theme(
+      data: SigapTheme.light,
+      child: Scaffold(
       backgroundColor: _pink,
       appBar: AppBar(
         backgroundColor: _pink,
@@ -143,6 +146,7 @@ class _SosStatusPageState extends State<SosStatusPage> {
                 ],
               ),
             ),
+      ),
     );
   }
 

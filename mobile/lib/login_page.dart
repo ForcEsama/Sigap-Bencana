@@ -103,10 +103,10 @@ class _LoginPageState extends State<LoginPage> {
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12.5,
             fontWeight: FontWeight.w600,
-            color: ink,
+            color: SigapColors.inkOf(context),
           ),
         ),
         const SizedBox(height: 8),
@@ -115,28 +115,31 @@ class _LoginPageState extends State<LoginPage> {
           keyboardType: keyboardType,
           obscureText: obscureText,
           validator: validator,
-          style: const TextStyle(fontSize: 14, color: ink),
+          style: TextStyle(fontSize: 14, color: SigapColors.inkOf(context)),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: const TextStyle(fontSize: 13, color: Color(0xFFA29491)),
+            hintStyle: TextStyle(
+              fontSize: 13,
+              color: SigapColors.mutedOf(context),
+            ),
             prefixIcon: Padding(
               padding: const EdgeInsets.only(left: 14, right: 10),
-              child: Icon(icon, size: 19, color: muted),
+              child: Icon(icon, size: 19, color: SigapColors.mutedOf(context)),
             ),
             suffixIcon: suffixIcon,
             filled: true,
-            fillColor: Colors.white,
+            fillColor: SigapColors.surfaceAltOf(context),
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 14,
               vertical: 16,
             ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: line),
+              borderSide: BorderSide(color: SigapColors.borderOf(context)),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: line),
+              borderSide: BorderSide(color: SigapColors.borderOf(context)),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
@@ -164,7 +167,7 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: SigapColors.blush,
+      backgroundColor: SigapColors.canvasOf(context),
       body: SigapCivicBackdrop(
         child: SafeArea(
           child: SingleChildScrollView(
@@ -190,22 +193,22 @@ class _LoginPageState extends State<LoginPage> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          const Text(
+                          Text(
                             'Masuk',
                             style: TextStyle(
                               fontSize: 24,
                               fontWeight: FontWeight.w700,
                               letterSpacing: -0.4,
-                              color: ink,
+                              color: SigapColors.inkOf(context),
                               height: 1.15,
                             ),
                           ),
                           const SizedBox(height: 6),
-                          const Text(
+                          Text(
                             'Satu akun untuk peringatan dini, peta risiko, dan titik evakuasi.',
                             style: TextStyle(
                               fontSize: 13,
-                              color: SigapColors.slate,
+                              color: SigapColors.slateOf(context),
                               height: 1.45,
                             ),
                           ),

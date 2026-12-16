@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../evacuation/evacuation_post.dart';
 import '../services/auth_service.dart';
+import '../theme/sigap_theme.dart';
 import 'admin_evacuation_service.dart';
 
 class AdminEvacuationPage extends StatefulWidget {
@@ -338,7 +339,9 @@ class _AdminEvacuationPageState extends State<AdminEvacuationPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return Theme(
+      data: SigapTheme.light,
+      child: Scaffold(
       backgroundColor: _pink,
       appBar: AppBar(
         backgroundColor: _pink,
@@ -356,6 +359,7 @@ class _AdminEvacuationPageState extends State<AdminEvacuationPage> {
           : _error != null
           ? _errorState()
           : _postList(),
+      ),
     );
   }
 

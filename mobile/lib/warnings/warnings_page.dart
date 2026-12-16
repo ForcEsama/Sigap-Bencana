@@ -64,7 +64,7 @@ class _WarningsPageState extends State<WarningsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: SigapColors.blush,
+      backgroundColor: SigapColors.canvasOf(context),
       body: SigapCivicBackdrop(
         child: SafeArea(
           child: Column(
@@ -73,9 +73,9 @@ class _WarningsPageState extends State<WarningsPage> {
               // Swiss Editorial Masthead
               Container(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-                decoration: const BoxDecoration(
-                  color: SigapColors.paper,
-                  border: Border(
+                decoration: BoxDecoration(
+                  color: SigapColors.surfaceOf(context),
+                  border: const Border(
                     bottom: BorderSide(color: SigapColors.sigap, width: 2),
                   ),
                 ),
@@ -85,24 +85,24 @@ class _WarningsPageState extends State<WarningsPage> {
                     Row(
                       children: [
                         Material(
-                          color: SigapColors.blush,
+                          color: SigapColors.tintOf(context),
                           borderRadius: BorderRadius.circular(8),
                           child: InkWell(
                             onTap: () => Navigator.of(context).maybePop(),
                             borderRadius: BorderRadius.circular(8),
-                            child: const SizedBox(
+                            child: SizedBox(
                               width: 40,
                               height: 40,
                               child: Icon(
                                 Icons.arrow_back,
                                 size: 20,
-                                color: SigapColors.ink,
+                                color: SigapColors.inkOf(context),
                               ),
                             ),
                           ),
                         ),
                         const SizedBox(width: 12),
-                        const Expanded(
+                        Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -112,17 +112,17 @@ class _WarningsPageState extends State<WarningsPage> {
                                   fontSize: 9.5,
                                   fontWeight: FontWeight.w600,
                                   letterSpacing: 0.7,
-                                  color: SigapColors.sigap,
+                                  color: SigapColors.accentOf(context),
                                 ),
                               ),
-                              SizedBox(height: 1),
+                              const SizedBox(height: 1),
                               Text(
                                 'Peringatan Bencana',
                                 style: TextStyle(
                                   fontSize: 21,
                                   fontWeight: FontWeight.w700,
                                   letterSpacing: -0.4,
-                                  color: SigapColors.ink,
+                                  color: SigapColors.inkOf(context),
                                   height: 1.15,
                                 ),
                               ),
@@ -132,12 +132,12 @@ class _WarningsPageState extends State<WarningsPage> {
                       ],
                     ),
                     const SizedBox(height: 8),
-                    const Text(
+                    Text(
                       'Informasi peringatan dini resmi dan catatan kejadian bencana untuk kesiapsiagaan cepat.',
                       style: TextStyle(
                         fontSize: 12.5,
                         height: 1.45,
-                        color: SigapColors.slate,
+                        color: SigapColors.slateOf(context),
                       ),
                     ),
                   ],
@@ -158,37 +158,37 @@ class _WarningsPageState extends State<WarningsPage> {
                             onChanged: (value) => setState(() {
                               _searchQuery = value.trim().toLowerCase();
                             }),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13.5,
-                              color: SigapColors.ink,
+                              color: SigapColors.inkOf(context),
                             ),
                             decoration: InputDecoration(
                               hintText: 'Cari wilayah atau jenis bencana...',
-                              hintStyle: const TextStyle(
+                              hintStyle: TextStyle(
                                 fontSize: 13,
-                                color: SigapColors.muted,
+                                color: SigapColors.mutedOf(context),
                               ),
-                              prefixIcon: const Icon(
+                              prefixIcon: Icon(
                                 Icons.search,
                                 size: 20,
-                                color: SigapColors.muted,
+                                color: SigapColors.mutedOf(context),
                               ),
                               filled: true,
-                              fillColor: SigapColors.paper,
+                              fillColor: SigapColors.surfaceOf(context),
                               contentPadding: const EdgeInsets.symmetric(
                                 horizontal: 12,
                                 vertical: 13,
                               ),
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(10),
-                                borderSide: const BorderSide(
-                                  color: SigapColors.blushBorder,
+                                borderSide: BorderSide(
+                                  color: SigapColors.borderOf(context),
                                 ),
                               ),
                               enabledBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(10),
-                                borderSide: const BorderSide(
-                                  color: SigapColors.blushBorder,
+                                borderSide: BorderSide(
+                                  color: SigapColors.borderOf(context),
                                 ),
                               ),
                               focusedBorder: OutlineInputBorder(
@@ -613,11 +613,11 @@ class _WarningCard extends StatelessWidget {
                       warning.title,
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15.5,
                         fontWeight: FontWeight.w700,
                         letterSpacing: -0.25,
-                        color: SigapColors.ink,
+                        color: SigapColors.inkOf(context),
                         height: 1.32,
                       ),
                     ),
@@ -625,12 +625,12 @@ class _WarningCard extends StatelessWidget {
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Padding(
-                          padding: EdgeInsets.only(top: 1),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 1),
                           child: Icon(
                             Icons.location_on_outlined,
                             size: 14,
-                            color: SigapColors.sigap,
+                            color: SigapColors.accentOf(context),
                           ),
                         ),
                         const SizedBox(width: 4),
@@ -639,8 +639,8 @@ class _WarningCard extends StatelessWidget {
                             warning.affectedArea,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: SigapColors.slate,
+                            style: TextStyle(
+                              color: SigapColors.slateOf(context),
                               fontSize: 12,
                               height: 1.35,
                             ),
@@ -652,21 +652,24 @@ class _WarningCard extends StatelessWidget {
                       const SizedBox(height: 6),
                       Text(
                         'Jumlah kejadian dalam catatan BNPB: ${warning.incidentCount}',
-                        style: const TextStyle(
-                          color: SigapColors.muted,
+                        style: TextStyle(
+                          color: SigapColors.mutedOf(context),
                           fontSize: 11.5,
                         ),
                       ),
                     ],
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 10),
-                      child: Divider(height: 1, color: SigapColors.blushBorder),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      child: Divider(
+                        height: 1,
+                        color: SigapColors.borderOf(context),
+                      ),
                     ),
                     Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.schedule,
-                          color: SigapColors.muted,
+                          color: SigapColors.mutedOf(context),
                           size: 13,
                         ),
                         const SizedBox(width: 4),
@@ -675,17 +678,17 @@ class _WarningCard extends StatelessWidget {
                             '${warning.source} · ${warning.formattedPublishedAt}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: SigapColors.muted,
+                            style: TextStyle(
+                              color: SigapColors.mutedOf(context),
                               fontSize: 11,
                             ),
                           ),
                         ),
                         const SizedBox(width: 8),
-                        const Text(
+                        Text(
                           'Lihat Detail →',
                           style: TextStyle(
-                            color: SigapColors.sigap,
+                            color: SigapColors.accentOf(context),
                             fontWeight: FontWeight.w700,
                             fontSize: 11.5,
                           ),
@@ -755,13 +758,14 @@ class _TabChip extends StatelessWidget {
       selected: selected,
       showCheckmark: false,
       onSelected: (_) => onTap(),
-      backgroundColor: SigapColors.paper,
+      backgroundColor: SigapColors.surfaceOf(context),
       selectedColor: SigapColors.sigap,
       side: BorderSide(
-        color: selected ? SigapColors.sigap : SigapColors.blushBorder,
+        color: selected ? SigapColors.sigap : SigapColors.borderOf(context),
       ),
       labelStyle: TextStyle(
-        color: selected ? Colors.white : SigapColors.ink,
+        fontFamily: SigapTheme.fontFamily,
+        color: selected ? Colors.white : SigapColors.inkOf(context),
         fontSize: 12,
         fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
       ),
@@ -789,7 +793,7 @@ class _OutlineIconButton extends StatelessWidget {
       button: true,
       label: label,
       child: Material(
-        color: SigapColors.paper,
+        color: SigapColors.surfaceOf(context),
         borderRadius: BorderRadius.circular(10),
         child: InkWell(
           onTap: onPressed,
@@ -801,7 +805,7 @@ class _OutlineIconButton extends StatelessWidget {
               border: Border.all(
                 color: hasActiveFilter
                     ? SigapColors.sigap
-                    : SigapColors.blushBorder,
+                    : SigapColors.borderOf(context),
                 width: hasActiveFilter ? 1.5 : 1,
               ),
               borderRadius: BorderRadius.circular(10),
@@ -812,7 +816,9 @@ class _OutlineIconButton extends StatelessWidget {
                 Icon(
                   icon,
                   size: 22,
-                  color: hasActiveFilter ? SigapColors.sigap : SigapColors.ink,
+                  color: hasActiveFilter
+                      ? SigapColors.accentOf(context)
+                      : SigapColors.inkOf(context),
                 ),
                 if (hasActiveFilter)
                   Positioned(

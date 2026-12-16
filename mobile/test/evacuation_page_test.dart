@@ -78,19 +78,19 @@ void main() {
     expect(find.text('Kembali ke daftar'), findsOneWidget);
     expect(find.text('Lihat rute / navigasi'), findsOneWidget);
 
-    // The panel grows to the detail size while a place is inspected.
+    // The panel grows only as tall as needed to fit the details content.
     final detailsHeight = tester
         .getSize(find.byType(EvacuationDetailsSheet))
         .height;
     expect(
       detailsHeight,
-      closeTo(viewportHeight * 0.90, 2),
-      reason: 'the details panel should occupy the configured share',
+      closeTo(viewportHeight * 0.60, 2),
+      reason: 'the details panel should fit its content without filling the whole screen',
     );
     expect(
       find.byType(EvacuationLocationButton),
-      findsNothing,
-      reason: 'the floating action retracts rather than overlapping the sheet',
+      findsOneWidget,
+      reason: 'the floating location button stays above the content-fitted details sheet',
     );
 
     final directions = find.text('Lihat rute / navigasi');
@@ -109,7 +109,7 @@ void main() {
     final routeHeight = tester
         .getSize(find.byType(EvacuationRouteSheet))
         .height;
-    expect(routeHeight, closeTo(viewportHeight * 0.60, 2));
+    expect(routeHeight, closeTo(viewportHeight * 0.36, 2));
     expect(
       routeTop - tester.getBottomLeft(find.byType(EvacuationLocationButton)).dy,
       closeTo(12, 1.5),
@@ -167,9 +167,9 @@ void main() {
       reason: 'the collapsed panel keeps room for its pinned header',
     );
 
-    // The summary floats on the map and expands on demand.
-    expect(find.textContaining('IRBI'), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.expand_more_rounded));
+    // The compact summary pill stays out of the map's way and opens details on tap.
+    expect(find.byIcon(Icons.info_outline_rounded), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.info_outline_rounded));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.text('Indeks IRBI'), findsOneWidget);

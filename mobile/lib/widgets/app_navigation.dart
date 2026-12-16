@@ -36,6 +36,11 @@ class AppDestinationNavigator {
       return;
     }
 
+    if (destination == AppDestination.sos) {
+      navigator.push(SosBeaconRevealRoute<void>(builder: (_) => page));
+      return;
+    }
+
     final route = NoTransitionPageRoute<void>(builder: (_) => page);
     if (shouldPopToRoot?.call(destination) ?? false) {
       navigator.popUntil((r) => r.isFirst);

@@ -8,6 +8,7 @@ import '../notifications/notification_page.dart';
 import '../profile/location_service.dart';
 import '../profile/profile_page.dart';
 import '../sos/sos_activation_page.dart';
+import '../theme/sigap_theme.dart';
 import '../widgets/app_bottom_navigation.dart';
 import '../widgets/app_navigation.dart';
 import 'inarisk_layer_service.dart';
@@ -45,8 +46,6 @@ class RiskMapPage extends StatefulWidget {
 }
 
 class _RiskMapPageState extends State<RiskMapPage> {
-  static const Color _pink = Color(0xFFFFECED);
-
   /// Horizontal inset shared by every floating map control, so the location
   /// button and the legend always align on the same right edge.
   static const double _mapInset = 16;
@@ -111,25 +110,70 @@ class _RiskMapPageState extends State<RiskMapPage> {
 
     try {
       final location = await _locationService.getCurrentLocation();
+      if (!mounted) return;
+      _controller.showUserLocation(location);
+
       final result = await _locationAnalysisService.analyze(location);
       if (!mounted) return;
       setState(() => _locationResult = result);
     } on LocationServiceException catch (error) {
       if (!mounted) return;
-      setState(() {
-        _locationError = switch (error.code) {
-          'permissionDeniedForever' => 'Izin lokasi ditolak permanen. Aktifkan izin lokasi SIGAP BENCANA melalui Pengaturan aplikasi, lalu coba lagi.',
-          'permissionDenied' => 'Izin lokasi tidak diberikan. Izinkan lokasi saat memakai fitur ini, lalu coba lagi. Jika dialog tidak muncul, aktifkan izin melalui Pengaturan aplikasi.',
-          'locationDisabled' || 'locationUnavailable' => 'Lokasi perangkat belum tersedia. Aktifkan GPS atau layanan lokasi, lalu coba lagi.',
-          _ => error.message,
-        };
-      });
+      final message = switch (error.code) {
+        'permissionDeniedForever' =>
+          'Izin lokasi ditolak permanen. Aktifkan izin lokasi SIGAP BENCANA melalui Pengaturan aplikasi, lalu coba lagi.',
+        'permissionDenied' =>
+          'Izin lokasi tidak diberikan. Izinkan lokasi saat memakai fitur ini, lalu coba lagi. Jika dialog tidak muncul, aktifkan izin melalui Pengaturan aplikasi.',
+        'locationDisabled' || 'locationUnavailable' =>
+          'Lokasi perangkat belum tersedia. Aktifkan GPS atau layanan lokasi, lalu coba lagi.',
+        _ => error.message,
+      };
+      setState(() => _locationError = message);
+      _showLocationErrorSnackBar(message);
     } on LocationAnalysisException catch (error) {
       if (!mounted) return;
       setState(() => _locationError = error.message);
+      _showLocationErrorSnackBar(error.message);
     } finally {
       if (mounted) setState(() => _isAnalyzingLocation = false);
     }
+  }
+
+  void _showLocationErrorSnackBar(String message) {
+    final messenger = ScaffoldMessenger.of(context);
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          behavior: SnackBarBehavior.floating,
+          action: SnackBarAction(
+            label: 'Coba lagi',
+            onPressed: _analyzeCurrentLocation,
+          ),
+        ),
+      );
+  }
+
+  void _openLocationAnalysisSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(context).height * 0.65,
+            ),
+            child: SingleChildScrollView(
+              child: _locationAnalysisCard(inModal: true),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   void _selectDestination(BuildContext context, AppDestination destination) {
@@ -213,61 +257,64 @@ class _RiskMapPageState extends State<RiskMapPage> {
     final mapReady = _controller.mapReady;
 
     return Scaffold(
-      backgroundColor: _pink,
+      backgroundColor: SigapColors.canvasOf(context),
       extendBody: true,
-      body: SafeArea(
-        bottom: false,
-        child: Stack(
-          children: [
-            // The map stays full-bleed underneath the floating chrome & dock.
-            Positioned.fill(child: RiskMapMapView(controller: _controller)),
-            if (!mapReady)
-              const Positioned.fill(
-                child: AbsorbPointer(child: _RiskMapSkeleton()),
-              ),
-            if (mapReady)
-              Positioned.fill(
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    _mapInset,
-                    12,
-                    _mapInset,
-                    AppBottomNavigation.overlayHeight(context) + 4,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      RiskMapTopBar(onOpenSettings: _controller.openSheet),
-                      const SizedBox(height: 8),
-                      RiskMapModeSelector(
-                        mode: _controller.mode,
-                        irbiLabel: 'IRBI ${_controller.irbiYear}',
-                        onSelect: _controller.selectMode,
-                      ),
-                      // Taking the remaining height here is what guarantees the
-                      // bottom block can never collide with the top chrome: the
-                      // layout measures the free space instead of guessing from
-                      // the viewport height. Empty space stays hit-transparent,
-                      // so the map keeps receiving gestures.
-                      Expanded(
-                        child: LayoutBuilder(
-                          builder: (context, constraints) => Align(
-                            alignment: Alignment.bottomCenter,
-                            child: SizedBox(
-                              width: double.infinity,
-                              child: _buildBottomBlock(
-                                context,
-                                constraints.maxHeight,
+      body: Theme(
+        data: SigapTheme.light,
+        child: SafeArea(
+          bottom: false,
+          child: Stack(
+            children: [
+              // The map stays full-bleed underneath the floating chrome & dock.
+              Positioned.fill(child: RiskMapMapView(controller: _controller)),
+              if (!mapReady)
+                const Positioned.fill(
+                  child: AbsorbPointer(child: _RiskMapSkeleton()),
+                ),
+              if (mapReady)
+                Positioned.fill(
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      _mapInset,
+                      12,
+                      _mapInset,
+                      AppBottomNavigation.overlayHeight(context) + 4,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        RiskMapTopBar(onOpenSettings: _controller.openSheet),
+                        const SizedBox(height: 8),
+                        RiskMapModeSelector(
+                          mode: _controller.mode,
+                          irbiLabel: 'IRBI ${_controller.irbiYear}',
+                          onSelect: _controller.selectMode,
+                        ),
+                        // Taking the remaining height here is what guarantees the
+                        // bottom block can never collide with the top chrome: the
+                        // layout measures the free space instead of guessing from
+                        // the viewport height. Empty space stays hit-transparent,
+                        // so the map keeps receiving gestures.
+                        Expanded(
+                          child: LayoutBuilder(
+                            builder: (context, constraints) => Align(
+                              alignment: Alignment.bottomCenter,
+                              child: SizedBox(
+                                width: double.infinity,
+                                child: _buildBottomBlock(
+                                  context,
+                                  constraints.maxHeight,
+                                ),
                               ),
                             ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
       bottomNavigationBar: AppBottomNavigation(
@@ -283,7 +330,7 @@ class _RiskMapPageState extends State<RiskMapPage> {
   /// Both panels flex inside the space measured by the layout, which makes an
   /// overlap with the top chrome structurally impossible.
   Widget _buildBottomBlock(BuildContext context, double availableHeight) {
-    final hasAnalysis = _locationError != null || _locationResult != null;
+    final hasLocationPill = _locationResult != null;
 
     // Space left for panels once the button row is accounted for. Never
     // negative, so the layout degrades by scrolling instead of overflowing.
@@ -301,30 +348,90 @@ class _RiskMapPageState extends State<RiskMapPage> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (hasAnalysis)
-          Flexible(
-            flex: 4,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 320),
-              child: SingleChildScrollView(child: _locationAnalysisCard()),
-            ),
-          ),
-        if (hasAnalysis) const SizedBox(height: _legendGap),
         Padding(
           padding: const EdgeInsets.only(bottom: _legendGap),
-          child: Align(
-            alignment: Alignment.centerRight,
-            child: _locationButton(),
+          child: SizedBox(
+            height: _locationButtonExtent,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                if (hasLocationPill) ...[
+                  Flexible(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: _locationSummaryPill(),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                ],
+                _locationButton(),
+              ],
+            ),
           ),
         ),
         Flexible(
-          flex: hasAnalysis ? 6 : 1,
+          flex: 1,
           child: ConstrainedBox(
             constraints: BoxConstraints(maxHeight: legendCeiling),
             child: RiskMapLegend(controller: _controller),
           ),
         ),
       ],
+    );
+  }
+
+  Widget _locationSummaryPill() {
+    final result = _locationResult;
+    final label = result?.district ?? result?.province ?? 'Info lokasi saya';
+
+    return Semantics(
+      button: true,
+      label: 'Lihat analisis lokasi $label',
+      child: Material(
+        color: Colors.white,
+        elevation: 3,
+        borderRadius: BorderRadius.circular(999),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: _openLocationAnalysisSheet,
+          child: Container(
+            height: 44,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFF1686E8),
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 7),
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF111827),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                const Icon(
+                  Icons.info_outline_rounded,
+                  size: 15,
+                  color: Color(0xFF555555),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -351,12 +458,14 @@ class _RiskMapPageState extends State<RiskMapPage> {
     );
   }
 
-  Widget _locationAnalysisCard() {
+  Widget _locationAnalysisCard({bool inModal = false}) {
     final result = _locationResult;
-    return Material(
+    return Theme(
+      data: SigapTheme.light,
+      child: Material(
       color: Colors.white,
       elevation: 4,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(14),
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(
@@ -373,10 +482,16 @@ class _RiskMapPageState extends State<RiskMapPage> {
                 ),
                 IconButton(
                   visualDensity: VisualDensity.compact,
-                  onPressed: () => setState(() {
-                    _locationError = null;
-                    _locationResult = null;
-                  }),
+                  onPressed: () {
+                    if (inModal) {
+                      Navigator.of(context).pop();
+                      return;
+                    }
+                    setState(() {
+                      _locationError = null;
+                      _locationResult = null;
+                    });
+                  },
                   tooltip: 'Tutup hasil',
                   icon: const Icon(Icons.close, size: 20),
                 ),
@@ -445,6 +560,7 @@ class _RiskMapPageState extends State<RiskMapPage> {
             ],
           ],
         ),
+      ),
       ),
     );
   }

@@ -7,6 +7,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 
 import '../config/api_config.dart';
+import 'offline_cache.dart';
 
 enum SessionRestoreStatus {
   signedOut,
@@ -52,9 +53,14 @@ class AuthServiceException implements Exception {
 class AuthService {
   static AuthSessionStorage _storage = const _FlutterSecureAuthSessionStorage();
   static http.Client _client = http.Client();
+  static String? _memoryToken;
+  static Map<String, dynamic>? _memoryUser;
 
   static const String _tokenKey = 'auth_token';
   static const String _userKey = 'auth_user';
+
+  static bool get _useMemoryCache =>
+      _storage is _FlutterSecureAuthSessionStorage;
 
   @visibleForTesting
   static void configureForTesting({
@@ -64,6 +70,9 @@ class AuthService {
     _client.close();
     _client = client;
     _storage = storage;
+    _memoryToken = null;
+    _memoryUser = null;
+    OfflineCache.clearMemory();
   }
 
   @visibleForTesting
@@ -71,6 +80,9 @@ class AuthService {
     _client.close();
     _client = http.Client();
     _storage = const _FlutterSecureAuthSessionStorage();
+    _memoryToken = null;
+    _memoryUser = null;
+    OfflineCache.clearMemory();
   }
 
   static Future<Map<String, dynamic>> login({
@@ -121,15 +133,29 @@ class AuthService {
     required String token,
     required Map<String, dynamic> user,
   }) async {
+    if (_useMemoryCache) {
+      _memoryToken = token;
+      _memoryUser = Map<String, dynamic>.from(user);
+    }
     await _storage.write(key: _tokenKey, value: token);
     await _storage.write(key: _userKey, value: jsonEncode(user));
   }
 
   static Future<String?> getToken() async {
-    return _storage.read(key: _tokenKey);
+    if (_useMemoryCache && _memoryToken != null) {
+      return _memoryToken;
+    }
+    final token = await _storage.read(key: _tokenKey);
+    if (_useMemoryCache && token != null && token.isNotEmpty) {
+      _memoryToken = token;
+    }
+    return token;
   }
 
   static Future<Map<String, dynamic>?> getSavedUser() async {
+    if (_useMemoryCache && _memoryUser != null) {
+      return Map<String, dynamic>.from(_memoryUser!);
+    }
     final value = await _storage.read(key: _userKey);
 
     if (value == null) return null;
@@ -138,6 +164,9 @@ class AuthService {
       final decoded = jsonDecode(value);
 
       if (decoded is Map<String, dynamic>) {
+        if (_useMemoryCache) {
+          _memoryUser = Map<String, dynamic>.from(decoded);
+        }
         return decoded;
       }
     } catch (_) {
@@ -231,6 +260,9 @@ class AuthService {
   }
 
   static Future<void> clearSession() async {
+    _memoryToken = null;
+    _memoryUser = null;
+    OfflineCache.clearMemory();
     await _storage.delete(key: _tokenKey);
     await _storage.delete(key: _userKey);
   }

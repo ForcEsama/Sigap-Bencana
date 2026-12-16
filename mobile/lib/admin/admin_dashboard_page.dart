@@ -219,7 +219,9 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return Theme(
+      data: SigapTheme.light,
+      child: Scaffold(
       backgroundColor: _pink,
       appBar: AppBar(
         backgroundColor: SigapColors.ink,
@@ -262,6 +264,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
             : _error != null
             ? _messageState()
             : _queueView(),
+      ),
       ),
     );
   }

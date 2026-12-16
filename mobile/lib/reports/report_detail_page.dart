@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/sigap_theme.dart';
 import 'report_formatters.dart';
 import 'report_service.dart';
 
@@ -39,10 +40,20 @@ class _ReportDetailPageState extends State<ReportDetailPage> {
         children: [
           Text(
             label,
-            style: const TextStyle(fontSize: 11, color: Colors.black54),
+            style: TextStyle(
+              fontSize: 11,
+              color: SigapColors.mutedOf(context),
+            ),
           ),
           const SizedBox(height: 4),
-          Text(value, style: const TextStyle(fontSize: 14, height: 1.4)),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 14,
+              height: 1.4,
+              color: SigapColors.inkOf(context),
+            ),
+          ),
         ],
       ),
     );
@@ -95,15 +106,16 @@ class _ReportDetailPageState extends State<ReportDetailPage> {
   }
 
   Widget _loadedReport(Map<String, dynamic> report) {
+    final dark = SigapColors.isDark(context);
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
         Card(
-          color: Colors.white,
+          color: SigapColors.surfaceOf(context),
           elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
-            side: const BorderSide(color: Color(0xFFE9DADD)),
+            side: BorderSide(color: SigapColors.borderOf(context)),
           ),
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -112,14 +124,18 @@ class _ReportDetailPageState extends State<ReportDetailPage> {
               children: [
                 Text(
                   'Laporan #${report['id']}',
-                  style: const TextStyle(color: red, fontSize: 12),
+                  style: TextStyle(
+                    color: SigapColors.accentOf(context),
+                    fontSize: 12,
+                  ),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   report['title']?.toString() ?? 'Laporan kejadian',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.w600,
                     fontSize: 18,
+                    color: SigapColors.inkOf(context),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -129,11 +145,15 @@ class _ReportDetailPageState extends State<ReportDetailPage> {
                   children: [
                     _status(
                       verificationStatusLabel(report['verification_status']),
-                      const Color(0xFFFFE5E9),
+                      dark
+                          ? SigapColors.darkSurfaceAlt
+                          : const Color(0xFFFFE5E9),
                     ),
                     _status(
                       handlingStatusLabel(report['handling_status']),
-                      const Color(0xFFF0EFF0),
+                      dark
+                          ? SigapColors.darkSurfaceAlt
+                          : const Color(0xFFF0EFF0),
                     ),
                   ],
                 ),

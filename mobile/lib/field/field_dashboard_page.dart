@@ -166,7 +166,9 @@ class _FieldDashboardPageState extends State<FieldDashboardPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return Theme(
+      data: SigapTheme.light,
+      child: Scaffold(
       backgroundColor: _pink,
       appBar: AppBar(
         backgroundColor: SigapColors.paper,
@@ -202,6 +204,7 @@ class _FieldDashboardPageState extends State<FieldDashboardPage> {
             : _error != null
             ? _messageState()
             : _taskList(),
+      ),
       ),
     );
   }

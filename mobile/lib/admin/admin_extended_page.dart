@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../config/api_config.dart';
 import '../services/auth_service.dart';
+import '../theme/sigap_theme.dart';
 import 'admin_extended_service.dart';
 
 class AdminExtendedPage extends StatefulWidget {
@@ -152,7 +153,9 @@ class _AdminExtendedPageState extends State<AdminExtendedPage>
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => Theme(
+    data: SigapTheme.light,
+    child: Scaffold(
     backgroundColor: _pink,
     appBar: AppBar(
       backgroundColor: _pink,
@@ -196,6 +199,7 @@ class _AdminExtendedPageState extends State<AdminExtendedPage>
               ),
             ],
           ),
+    ),
   );
 
   Widget _list(

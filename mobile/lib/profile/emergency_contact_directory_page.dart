@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
-import 'emergency_contact_directory_service.dart';
+import '../theme/sigap_theme.dart';
 import '../widgets/app_status_widgets.dart';
+import '../widgets/sigap_civic_widgets.dart';
+import 'emergency_contact_directory_service.dart';
 
 class EmergencyContactDirectoryPage extends StatefulWidget {
   const EmergencyContactDirectoryPage({super.key});
@@ -14,7 +16,6 @@ class EmergencyContactDirectoryPage extends StatefulWidget {
 
 class _EmergencyContactDirectoryPageState
     extends State<EmergencyContactDirectoryPage> {
-  static const Color _pink = Color(0xFFFFECED);
   static const Color _red = Color(0xFFD2002F);
   static const MethodChannel _channel = MethodChannel(
     'sigap/emergency-contacts',
@@ -131,10 +132,18 @@ class _EmergencyContactDirectoryPageState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _pink,
+      backgroundColor: SigapColors.canvasOf(context),
       appBar: AppBar(
-        backgroundColor: _pink,
+        backgroundColor: SigapColors.surfaceOf(context),
+        foregroundColor: SigapColors.inkOf(context),
         title: const Text('Kontak Darurat'),
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(2),
+          child: ColoredBox(
+            color: SigapColors.sigap,
+            child: SizedBox(height: 2, width: double.infinity),
+          ),
+        ),
         actions: [
           IconButton(
             onPressed: _isLoading ? null : _loadContacts,
@@ -143,55 +152,65 @@ class _EmergencyContactDirectoryPageState
           ),
         ],
       ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: _red))
-          : _error != null
-          ? _errorState()
-          : RefreshIndicator(
-              onRefresh: _loadContacts,
-              color: _red,
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
-                children: [
-                  if (_isOffline) _offlineBanner(),
-                  _guidanceCard(),
-                  const SizedBox(height: 18),
-                  const Text(
-                    'Kontak yang Tersedia',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    'Informasi mengikuti daftar layanan aktif yang sama dengan website.',
-                    style: TextStyle(color: Colors.black54),
-                  ),
-                  const SizedBox(height: 12),
-                  if (_contacts.isEmpty)
-                    _emptyState()
-                  else
-                    ..._contacts.map(_contactCard),
-                  const SizedBox(height: 8),
-                  _tipsCard(),
-                ],
+      body: SigapCivicBackdrop(
+        child: _isLoading
+            ? const Center(child: CircularProgressIndicator(color: _red))
+            : _error != null
+            ? _errorState()
+            : RefreshIndicator(
+                onRefresh: _loadContacts,
+                color: _red,
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
+                  children: [
+                    if (_isOffline) _offlineBanner(),
+                    _guidanceCard(),
+                    const SizedBox(height: 18),
+                    Text(
+                      'Kontak yang Tersedia',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
+                        color: SigapColors.inkOf(context),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Informasi mengikuti daftar layanan aktif yang sama dengan website.',
+                      style: TextStyle(color: SigapColors.slateOf(context)),
+                    ),
+                    const SizedBox(height: 12),
+                    if (_contacts.isEmpty)
+                      _emptyState()
+                    else
+                      ..._contacts.map(_contactCard),
+                    const SizedBox(height: 8),
+                    _tipsCard(),
+                  ],
+                ),
               ),
-            ),
+      ),
     );
   }
 
   Widget _offlineBanner() {
+    final dark = SigapColors.isDark(context);
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFE6B8),
+        color: dark ? SigapColors.amberDarkSoft : const Color(0xFFFFE6B8),
         borderRadius: BorderRadius.circular(12),
       ),
-      child: const Row(
+      child: Row(
         children: [
-          Icon(Icons.cloud_off_outlined),
-          SizedBox(width: 8),
+          const Icon(Icons.cloud_off_outlined, color: SigapColors.amber),
+          const SizedBox(width: 8),
           Expanded(
-            child: Text('Offline · menampilkan data terakhir tersimpan'),
+            child: Text(
+              'Offline · menampilkan data terakhir tersimpan',
+              style: TextStyle(color: SigapColors.inkOf(context)),
+            ),
           ),
         ],
       ),
@@ -199,21 +218,23 @@ class _EmergencyContactDirectoryPageState
   }
 
   Widget _guidanceCard() {
-    return Container(
+    return SigapCivicCard(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: const Row(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.warning_amber_rounded, color: _red),
-          SizedBox(width: 10),
+          Icon(
+            Icons.warning_amber_rounded,
+            color: SigapColors.accentOf(context),
+          ),
+          const SizedBox(width: 10),
           Expanded(
             child: Text(
               'Utamakan keselamatan. Hubungi layanan yang sesuai dan tersedia di wilayah Anda, lalu ikuti arahan petugas setempat.',
-              style: TextStyle(height: 1.4),
+              style: TextStyle(
+                height: 1.4,
+                color: SigapColors.slateOf(context),
+              ),
             ),
           ),
         ],
@@ -236,130 +257,159 @@ class _EmergencyContactDirectoryPageState
         website.hasAuthority &&
         {'http', 'https'}.contains(website.scheme.toLowerCase());
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(15),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFFFD5DC)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 46,
-                height: 46,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFFECED),
-                  borderRadius: BorderRadius.circular(11),
-                ),
-                child: logoAsset == null
-                    ? Icon(_iconFor(contact.category), color: _red)
-                    : Padding(
-                        padding: const EdgeInsets.all(4),
-                        child: Image.asset(
-                          logoAsset,
-                          fit: BoxFit.contain,
-                          errorBuilder: (context, error, stackTrace) =>
-                              Icon(_iconFor(contact.category), color: _red),
-                        ),
-                      ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      contact.name,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    if (contact.category.isNotEmpty) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        contact.category,
-                        style: const TextStyle(color: Colors.black54),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ],
-          ),
-          if (contact.description != null) ...[
-            const SizedBox(height: 10),
-            Text(contact.description!, style: const TextStyle(height: 1.35)),
-          ],
-          if (location.isNotEmpty) ...[
-            const SizedBox(height: 9),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: SigapCivicCard(
+        padding: const EdgeInsets.all(15),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(Icons.location_on_outlined, size: 18, color: _red),
-                const SizedBox(width: 5),
+                Container(
+                  width: 46,
+                  height: 46,
+                  decoration: BoxDecoration(
+                    color: SigapColors.tintOf(context),
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                  child: logoAsset == null
+                      ? Icon(
+                          _iconFor(contact.category),
+                          color: SigapColors.accentOf(context),
+                        )
+                      : Padding(
+                          padding: const EdgeInsets.all(4),
+                          child: Image.asset(
+                            logoAsset,
+                            fit: BoxFit.contain,
+                            errorBuilder: (context, error, stackTrace) => Icon(
+                              _iconFor(contact.category),
+                              color: SigapColors.accentOf(context),
+                            ),
+                          ),
+                        ),
+                ),
+                const SizedBox(width: 12),
                 Expanded(
-                  child: Text(
-                    location,
-                    style: const TextStyle(color: Colors.black54),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        contact.name,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: SigapColors.inkOf(context),
+                        ),
+                      ),
+                      if (contact.category.isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          contact.category,
+                          style: TextStyle(color: SigapColors.mutedOf(context)),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
               ],
             ),
-          ],
-          const Divider(height: 22),
-          Row(
-            children: [
-              Expanded(
-                child: phone == null
-                    ? Text(
-                        contact.phone.isEmpty
-                            ? 'Nomor telepon belum dicantumkan'
-                            : contact.phone,
-                      )
-                    : TextButton.icon(
-                        onPressed: () => _dial(contact),
-                        style: TextButton.styleFrom(foregroundColor: _red),
-                        icon: const Icon(Icons.call, size: 18),
-                        label: Text(contact.phone),
-                      ),
-              ),
-              if (websiteIsValid)
-                IconButton(
-                  onPressed: () => _openWebsite(contact),
-                  icon: const Icon(Icons.open_in_new, color: _red),
-                  tooltip: 'Situs layanan',
+            if (contact.description != null) ...[
+              const SizedBox(height: 10),
+              Text(
+                contact.description!,
+                style: TextStyle(
+                  height: 1.35,
+                  color: SigapColors.slateOf(context),
                 ),
+              ),
             ],
-          ),
-        ],
+            if (location.isNotEmpty) ...[
+              const SizedBox(height: 9),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.location_on_outlined,
+                    size: 18,
+                    color: SigapColors.accentOf(context),
+                  ),
+                  const SizedBox(width: 5),
+                  Expanded(
+                    child: Text(
+                      location,
+                      style: TextStyle(color: SigapColors.mutedOf(context)),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+            Divider(height: 22, color: SigapColors.borderOf(context)),
+            Row(
+              children: [
+                Expanded(
+                  child: phone == null
+                      ? Text(
+                          contact.phone.isEmpty
+                              ? 'Nomor telepon belum dicantumkan'
+                              : contact.phone,
+                          style: TextStyle(color: SigapColors.inkOf(context)),
+                        )
+                      : TextButton.icon(
+                          onPressed: () => _dial(contact),
+                          style: TextButton.styleFrom(
+                            foregroundColor: SigapColors.accentOf(context),
+                          ),
+                          icon: const Icon(Icons.call, size: 18),
+                          label: Text(contact.phone),
+                        ),
+                ),
+                if (websiteIsValid)
+                  IconButton(
+                    onPressed: () => _openWebsite(contact),
+                    icon: Icon(
+                      Icons.open_in_new,
+                      color: SigapColors.accentOf(context),
+                    ),
+                    tooltip: 'Situs layanan',
+                  ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _tipsCard() {
-    return Container(
+    return SigapCivicCard(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: const Column(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             'Tips Saat Menghubungi',
-            style: TextStyle(fontWeight: FontWeight.w600),
+            style: TextStyle(
+              fontWeight: FontWeight.w600,
+              color: SigapColors.inkOf(context),
+            ),
           ),
-          SizedBox(height: 10),
-          Text('• Sampaikan lokasi kejadian sejelas mungkin.'),
-          SizedBox(height: 6),
-          Text('• Jelaskan kejadian dan kebutuhan bantuan secara singkat.'),
-          SizedBox(height: 6),
-          Text('• Dengarkan dan ikuti instruksi petugas.'),
+          const SizedBox(height: 10),
+          Text(
+            '• Sampaikan lokasi kejadian sejelas mungkin.',
+            style: TextStyle(color: SigapColors.slateOf(context)),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            '• Jelaskan kejadian dan kebutuhan bantuan secara singkat.',
+            style: TextStyle(color: SigapColors.slateOf(context)),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            '• Dengarkan dan ikuti instruksi petugas.',
+            style: TextStyle(color: SigapColors.slateOf(context)),
+          ),
         ],
       ),
     );

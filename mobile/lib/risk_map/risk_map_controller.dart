@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../profile/location_service.dart';
 import 'inarisk_layer_service.dart';
 import 'irbi_map_service.dart';
 import 'risk_map_models.dart';
@@ -55,6 +56,19 @@ class RiskMapController extends ChangeNotifier {
   RiskMapMode mode = RiskMapMode.irbi;
   RiskMapBasemap basemap = RiskMapBasemap.osm;
   bool sheetOpen = false;
+  CurrentLocation? userLocation;
+
+  /// Centers the map onto the user's detected GPS location and renders the blue
+  /// location dot directly on the map, matching the web risk map experience.
+  void showUserLocation(CurrentLocation location) {
+    userLocation = location;
+    if (mapReady) {
+      mapController.move(LatLng(location.latitude, location.longitude), 11.5);
+    }
+    if (!_disposed) {
+      notifyListeners();
+    }
+  }
 
   // Status ------------------------------------------------------------------
   String statusText = 'Memuat data peta...';

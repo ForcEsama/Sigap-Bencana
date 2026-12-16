@@ -99,9 +99,10 @@ class _WarningDetailPageState extends State<WarningDetailPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: SigapColors.blush,
+      backgroundColor: SigapColors.canvasOf(context),
       appBar: AppBar(
-        backgroundColor: SigapColors.paper,
+        backgroundColor: SigapColors.surfaceOf(context),
+        foregroundColor: SigapColors.inkOf(context),
         title: const Text('Detail Informasi Bencana'),
         bottom: const PreferredSize(
           preferredSize: Size.fromHeight(2),
@@ -356,10 +357,10 @@ class _WarningDetailPageState extends State<WarningDetailPage> {
                       const SizedBox(height: 10),
                       SelectableText(
                         warning.description,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14.5,
                           height: 1.65,
-                          color: SigapColors.ink,
+                          color: SigapColors.inkOf(context),
                         ),
                       ),
                     ],
@@ -374,13 +375,13 @@ class _WarningDetailPageState extends State<WarningDetailPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         '03 / PANDUAN KESELAMATAN CEPAT',
                         style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 0.7,
-                          color: SigapColors.sigap,
+                          color: SigapColors.accentOf(context),
                         ),
                       ),
                       const SizedBox(height: 10),
@@ -394,20 +395,20 @@ class _WarningDetailPageState extends State<WarningDetailPage> {
                             children: [
                               Text(
                                 '0${i + 1}',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700,
-                                  color: SigapColors.sigap,
+                                  color: SigapColors.accentOf(context),
                                 ),
                               ),
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Text(
                                   guidance[i],
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 13,
                                     height: 1.45,
-                                    color: SigapColors.slate,
+                                    color: SigapColors.slateOf(context),
                                   ),
                                 ),
                               ),
@@ -467,8 +468,8 @@ class _WarningDetailPageState extends State<WarningDetailPage> {
     children: [
       Text(
         label.toUpperCase(),
-        style: const TextStyle(
-          color: SigapColors.muted,
+        style: TextStyle(
+          color: SigapColors.mutedOf(context),
           fontSize: 10,
           fontWeight: FontWeight.w600,
           letterSpacing: 0.4,
@@ -480,9 +481,9 @@ class _WarningDetailPageState extends State<WarningDetailPage> {
           onTap: onTap,
           child: Text(
             value,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
-              color: SigapColors.sigap,
+              color: SigapColors.accentOf(context),
               decoration: TextDecoration.underline,
             ),
           ),
@@ -490,17 +491,17 @@ class _WarningDetailPageState extends State<WarningDetailPage> {
       else
         SelectableText(
           value,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13.5,
             fontWeight: FontWeight.w500,
-            color: SigapColors.ink,
+            color: SigapColors.inkOf(context),
             height: 1.4,
           ),
         ),
       if (!isLast)
-        const Padding(
-          padding: EdgeInsets.symmetric(vertical: 10),
-          child: Divider(height: 1, color: SigapColors.blushBorder),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: Divider(height: 1, color: SigapColors.borderOf(context)),
         ),
     ],
   );

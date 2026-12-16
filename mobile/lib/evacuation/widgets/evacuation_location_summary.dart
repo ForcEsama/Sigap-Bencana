@@ -5,26 +5,131 @@ import '../evacuation_controller.dart';
 import '../evacuation_style.dart';
 import 'evacuation_surface.dart';
 
-/// The compact location summary that floats above the bottom sheet.
-///
-/// It keeps the detected area, coordinates and the two headline readings in
-/// about three lines so the result list keeps the height it needs. The full
-/// analysis (area note, active warnings, sort note and any analysis error)
-/// stays one tap away instead of pushing the results off screen.
-class EvacuationLocationSummary extends StatefulWidget {
-  const EvacuationLocationSummary({required this.controller, super.key});
+/// Compact single-line pill that sits beside the location button without
+/// taking vertical space from the map. Tapping it opens a clean bottom sheet
+/// with the full location, IRBI risk score, and warning analysis.
+class EvacuationLocationSummary extends StatelessWidget {
+  const EvacuationLocationSummary({
+    required this.controller,
+    this.compact = false,
+    super.key,
+  });
 
   final EvacuationController controller;
+  final bool compact;
 
   @override
-  State<EvacuationLocationSummary> createState() =>
-      _EvacuationLocationSummaryState();
+  Widget build(BuildContext context) {
+    final analysis = controller.locationAnalysis;
+    final area = analysis?.district ?? analysis?.province;
+    final riskLabel = _riskClassLabel(analysis?.riskClass);
+    final hasWarnings = (analysis?.warnings.isNotEmpty ?? false);
+
+    final pillTitle = (area == null || area.isEmpty) ? 'Info lokasi' : area;
+    final badgeDotColor = hasWarnings
+        ? EvacuationStyle.accent
+        : riskLabel == 'Tinggi'
+        ? EvacuationStyle.statusFullText
+        : riskLabel == 'Sedang'
+        ? EvacuationStyle.statusAlmostText
+        : EvacuationStyle.accent;
+
+    return Semantics(
+      button: true,
+      label: 'Lihat rincian analisis lokasi $pillTitle',
+      child: EvacuationSurface(
+        radius: 999,
+        padding: EdgeInsets.zero,
+        shadows: EvacuationStyle.panelShadow,
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(999),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => _showDetailsSheet(context),
+            child: compact
+                ? SizedBox(
+                    width: 46,
+                    height: 46,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        const Icon(
+                          Icons.info_outline_rounded,
+                          size: 20,
+                          color: EvacuationStyle.ink,
+                        ),
+                        Positioned(
+                          top: 10,
+                          right: 10,
+                          child: Container(
+                            width: 7,
+                            height: 7,
+                            decoration: BoxDecoration(
+                              color: badgeDotColor,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : Container(
+                    height: 46,
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            color: badgeDotColor,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: 7),
+                        Flexible(
+                          child: Text(
+                            pillTitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: EvacuationStyle.ink,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        const Icon(
+                          Icons.info_outline_rounded,
+                          size: 15,
+                          color: EvacuationStyle.mutedDark,
+                        ),
+                      ],
+                    ),
+                  ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showDetailsSheet(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => _LocationAnalysisModalSheet(controller: controller),
+    );
+  }
 }
 
-class _EvacuationLocationSummaryState extends State<EvacuationLocationSummary> {
-  bool _expanded = false;
+class _LocationAnalysisModalSheet extends StatelessWidget {
+  const _LocationAnalysisModalSheet({required this.controller});
 
-  EvacuationController get controller => widget.controller;
+  final EvacuationController controller;
 
   @override
   Widget build(BuildContext context) {
@@ -38,141 +143,111 @@ class _EvacuationLocationSummaryState extends State<EvacuationLocationSummary> {
     final areaNote = analysis?.administrativeStatus == 'not_found'
         ? 'Wilayah tidak ditemukan pada batas yang tersedia. Ini bukan pernyataan bahwa lokasi aman.'
         : null;
-    final hasDetails =
-        warnings.isNotEmpty ||
-        areaNote != null ||
-        controller.isNearbyMode ||
-        controller.locationAnalysisError != null;
 
-    return EvacuationSurface(
-      padding: const EdgeInsets.fromLTRB(12, 10, 6, 12),
-      radius: 14,
-      shadows: EvacuationStyle.panelShadow,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 30,
-                height: 30,
-                decoration: const BoxDecoration(
-                  color: EvacuationStyle.accentSoft,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.my_location_rounded,
-                  size: 16,
-                  color: EvacuationStyle.accent,
+    return SafeArea(
+      top: false,
+      child: Container(
+        margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+        decoration: BoxDecoration(
+          color: EvacuationStyle.surface,
+          borderRadius: BorderRadius.circular(18),
+          boxShadow: EvacuationStyle.panelShadow,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 38,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: EvacuationStyle.handle,
+                  borderRadius: BorderRadius.circular(99),
                 ),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      area.isEmpty
-                          ? 'Wilayah administratif belum ditemukan'
-                          : area,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: EvacuationStyle.ink,
-                      ),
-                    ),
-                    if (location != null) ...[
-                      const SizedBox(height: 2),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: const BoxDecoration(
+                    color: EvacuationStyle.accentSoft,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.my_location_rounded,
+                    size: 18,
+                    color: EvacuationStyle.accent,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                       Text(
-                        'Lokasi ${location.latitude.toStringAsFixed(5)}, '
-                        '${location.longitude.toStringAsFixed(5)} · akurasi ±'
-                        '${location.accuracyMeters.toStringAsFixed(0)} m',
-                        maxLines: 1,
+                        area.isEmpty
+                            ? 'Wilayah administratif belum ditemukan'
+                            : area,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 11,
-                          color: EvacuationStyle.muted,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: EvacuationStyle.ink,
                         ),
                       ),
-                    ],
-                  ],
-                ),
-              ),
-              if (hasDetails) ...[
-                const SizedBox(width: 4),
-                Semantics(
-                  button: true,
-                  toggled: _expanded,
-                  label: _expanded
-                      ? 'Sembunyikan rincian analisis lokasi'
-                      : 'Lihat rincian analisis lokasi',
-                  child: InkWell(
-                    onTap: () => setState(() => _expanded = !_expanded),
-                    customBorder: const CircleBorder(),
-                    child: SizedBox(
-                      width: 44,
-                      height: 44,
-                      child: Center(
-                        child: AnimatedRotation(
-                          turns: _expanded ? 0.5 : 0,
-                          duration: const Duration(milliseconds: 180),
-                          curve: Curves.easeOutCubic,
-                          child: const Icon(
-                            Icons.expand_more_rounded,
-                            size: 22,
-                            color: EvacuationStyle.mutedDark,
+                      if (location != null) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          'Lokasi ${location.latitude.toStringAsFixed(5)}, '
+                          '${location.longitude.toStringAsFixed(5)} · akurasi ±'
+                          '${location.accuracyMeters.toStringAsFixed(0)} m',
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: EvacuationStyle.muted,
                           ),
                         ),
-                      ),
-                    ),
+                      ],
+                    ],
+                  ),
+                ),
+                IconButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  tooltip: 'Tutup',
+                  visualDensity: VisualDensity.compact,
+                  icon: const Icon(
+                    Icons.close_rounded,
+                    size: 20,
+                    color: EvacuationStyle.mutedDark,
                   ),
                 ),
               ],
-            ],
-          ),
-          const SizedBox(height: 6),
-          Text(
-            _headline(analysis),
-            maxLines: _expanded ? 3 : 2,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 12,
-              height: 1.4,
-              color: EvacuationStyle.ink,
             ),
-          ),
-          if (!_expanded && controller.locationAnalysisError != null) ...[
-            const SizedBox(height: 3),
-            Text(
-              'Analisis lokasi: ${controller.locationAnalysisError}',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 11,
-                color: EvacuationStyle.statusFullText,
-              ),
-            ),
-          ],
-          if (_expanded) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: 12),
+            const Divider(height: 1, color: EvacuationStyle.hairline),
+            const SizedBox(height: 12),
             _SummaryRow(label: 'Indeks IRBI', value: _irbiValue(analysis)),
-            const SizedBox(height: 5),
+            const SizedBox(height: 6),
             _SummaryRow(label: 'Peringatan', value: _warningValue(analysis)),
             if (areaNote != null) ...[
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               Text(
                 areaNote,
                 style: const TextStyle(
-                  fontSize: 11,
+                  fontSize: 11.5,
                   color: EvacuationStyle.statusAlmostText,
+                  height: 1.35,
                 ),
               ),
             ],
-            if (warnings.isNotEmpty)
-              for (final warning in warnings.take(2))
+            if (warnings.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              for (final warning in warnings.take(3))
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
                   child: Text(
@@ -181,14 +256,15 @@ class _EvacuationLocationSummaryState extends State<EvacuationLocationSummary> {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 11,
+                      fontSize: 11.5,
                       color: EvacuationStyle.mutedDark,
                       height: 1.35,
                     ),
                   ),
                 ),
+            ],
             if (controller.isNearbyMode) ...[
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               const Text(
                 'Diurutkan dari yang terdekat. Jarak garis lurus, bukan jarak tempuh.',
                 style: TextStyle(
@@ -199,65 +275,57 @@ class _EvacuationLocationSummaryState extends State<EvacuationLocationSummary> {
               ),
             ],
             if (controller.locationAnalysisError != null) ...[
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               Text(
                 'Analisis lokasi: ${controller.locationAnalysisError}',
                 style: const TextStyle(
-                  fontSize: 11,
+                  fontSize: 11.5,
                   color: EvacuationStyle.statusFullText,
                 ),
               ),
             ],
           ],
-        ],
+        ),
       ),
     );
   }
+}
 
-  /// One line with the two readings most people check before choosing a point.
-  String _headline(LocationAnalysisResult? analysis) {
-    return 'IRBI ${_irbiValue(analysis)} · '
-        'Peringatan ${_warningValue(analysis)}';
+String _irbiValue(LocationAnalysisResult? analysis) {
+  if (analysis == null) {
+    return 'belum tersedia.';
+  }
+  if (analysis.score == null) {
+    return analysis.irbiStatus == 'unavailable'
+        ? 'belum tersedia untuk wilayah ini.'
+        : 'data belum tersedia.';
   }
 
-  String _irbiValue(LocationAnalysisResult? analysis) {
-    if (analysis == null) {
-      return 'belum tersedia.';
-    }
-    if (analysis.score == null) {
-      return analysis.irbiStatus == 'unavailable'
-          ? 'belum tersedia untuk wilayah ini.'
-          : 'data belum tersedia.';
-    }
+  final year = analysis.year == null ? '' : ' ${analysis.year}';
+  final risk = _riskClassLabel(analysis.riskClass);
+  return '$year: ${analysis.score!.toStringAsFixed(2)}'
+      '${risk == null ? '' : ' ($risk)'}';
+}
 
-    final year = analysis.year == null ? '' : ' ${analysis.year}';
-    final risk = _riskClassLabel(analysis.riskClass);
-    return '$year: ${analysis.score!.toStringAsFixed(2)}'
-        '${risk == null ? '' : ' ($risk)'}';
+String _warningValue(LocationAnalysisResult? analysis) {
+  if (analysis == null) {
+    return 'belum tersedia.';
   }
+  return switch (analysis.warningStatus) {
+    'available' when analysis.warnings.isEmpty => 'tidak ada peringatan aktif.',
+    'available' => '${analysis.warnings.length} peringatan aktif.',
+    'unavailable' => 'belum dapat diperiksa.',
+    _ => 'belum tersedia.',
+  };
+}
 
-  String _warningValue(LocationAnalysisResult? analysis) {
-    if (analysis == null) {
-      return 'belum tersedia.';
-    }
-    return switch (analysis.warningStatus) {
-      'available' when analysis.warnings.isEmpty =>
-        'tidak ada peringatan aktif.',
-      'available' => '${analysis.warnings.length} peringatan aktif.',
-      'unavailable' => 'belum dapat diperiksa.',
-      _ => 'belum tersedia.',
-    };
-  }
-
-  String? _riskClassLabel(String? riskClass) {
-    return switch (riskClass?.toLowerCase()) {
-      'rendah' => 'Rendah',
-      'sedang' => 'Sedang',
-      'tinggi' => 'Tinggi',
-      null || '' => null,
-      _ => riskClass,
-    };
-  }
+String? _riskClassLabel(String? riskClass) {
+  return switch (riskClass?.toLowerCase()) {
+    'tinggi' || 'high' => 'Tinggi',
+    'sedang' || 'medium' || 'moderate' => 'Sedang',
+    'rendah' || 'low' => 'Rendah',
+    _ => null,
+  };
 }
 
 class _SummaryRow extends StatelessWidget {
@@ -272,21 +340,22 @@ class _SummaryRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SizedBox(
-          width: 82,
+          width: 84,
           child: Text(
             label,
             style: const TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w500,
-              color: EvacuationStyle.muted,
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
+              color: EvacuationStyle.mutedDark,
             ),
           ),
         ),
+        const SizedBox(width: 8),
         Expanded(
           child: Text(
             value,
             style: const TextStyle(
-              fontSize: 12,
+              fontSize: 11.5,
               color: EvacuationStyle.ink,
               height: 1.35,
             ),
