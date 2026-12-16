@@ -8,22 +8,24 @@ import 'field/field_dashboard_page.dart';
 import 'guest_access_page.dart';
 import 'news/news_article.dart';
 import 'news/news_detail_page.dart';
+import 'news/news_page.dart';
 import 'news/news_service.dart';
+import 'notifications/notification_page.dart';
 import 'profile/location_service.dart';
 import 'profile/profile_page.dart';
-import 'news/news_page.dart';
-import 'notifications/notification_page.dart';
-import 'risk_map/risk_map_page.dart';
 import 'reports/report_form_page.dart';
 import 'reports/report_list_page.dart';
-import 'sos/sos_activation_page.dart';
+import 'risk_map/risk_map_page.dart';
 import 'services/auth_service.dart';
-import 'widgets/app_bottom_navigation.dart';
-import 'widgets/app_navigation.dart';
+import 'sos/sos_activation_page.dart';
+import 'theme/sigap_theme.dart';
 import 'warnings/disaster_warning.dart';
 import 'warnings/warning_detail_page.dart';
 import 'warnings/warning_service.dart';
 import 'warnings/warnings_page.dart';
+import 'widgets/app_bottom_navigation.dart';
+import 'widgets/app_navigation.dart';
+import 'widgets/sigap_civic_widgets.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({
@@ -42,9 +44,6 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  static const red = Color(0xFFD50032);
-  static const pink = Color(0xFFFFEEF1);
-
   String userName = 'Pengguna';
   String? _userRole;
   CurrentLocation? _currentLocation;
@@ -119,75 +118,6 @@ class _HomePageState extends State<HomePage> {
     });
   }
 
-  Widget _roleDashboardShortcut() {
-    if (widget.guestMode) {
-      return const SizedBox.shrink();
-    }
-
-    final role = _userRole;
-    if (role != 'admin' && role != 'petugas_lapangan') {
-      return const SizedBox.shrink();
-    }
-
-    final isAdmin = role == 'admin';
-    final title = isAdmin ? 'Dashboard Admin' : 'Dashboard Petugas';
-    final description = isAdmin
-        ? 'Kelola laporan kejadian dan permintaan bantuan.'
-        : 'Lihat tugas lapangan yang ditugaskan kepada Anda.';
-
-    return Padding(
-      padding: const EdgeInsets.only(top: 10),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: const Color(0xFFFFD0D8)),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: const Color(0xFFFFEEF1),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Icon(
-                isAdmin ? Icons.admin_panel_settings : Icons.assignment,
-                color: red,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(description, style: const TextStyle(fontSize: 10)),
-                ],
-              ),
-            ),
-            const SizedBox(width: 6),
-            FilledButton(
-              onPressed: _openRoleDashboard,
-              style: FilledButton.styleFrom(
-                backgroundColor: red,
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                visualDensity: VisualDensity.compact,
-              ),
-              child: const Text('Buka', style: TextStyle(fontSize: 11)),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   void _openRoleDashboard() {
     final Widget? dashboard = switch (_userRole) {
       'admin' => AdminDashboardPage(offlineMode: widget.offlineMode),
@@ -196,8 +126,9 @@ class _HomePageState extends State<HomePage> {
     };
     if (dashboard == null) return;
 
-    Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => dashboard));
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => dashboard),
+    );
   }
 
   Widget? _guestPage(AppDestination destination) {
@@ -358,225 +289,8 @@ class _HomePageState extends State<HomePage> {
   }
 
   void _openEvacuation() {
-    Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => const EvacuationPage()));
-  }
-
-  Widget _nearbyEvacuationCard() {
-    final posts = _nearbyEvacuationPosts;
-    final radiusLabel = _nearbyEvacuationRadiusKm.toStringAsFixed(0);
-
-    return Container(
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFFFD0D8)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(Icons.near_me_rounded, size: 16, color: red),
-              const SizedBox(width: 6),
-              const Expanded(
-                child: Text(
-                  'Di sekitar Anda',
-                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
-                ),
-              ),
-              Text(
-                'Radius $radiusLabel km',
-                style: const TextStyle(fontSize: 10, color: Colors.black54),
-              ),
-              IconButton(
-                onPressed: _isLoadingNearbyEvacuation
-                    ? null
-                    : () => _loadNearbyEvacuation(
-                        radiusKm: _nearbyEvacuationRadiusKm,
-                      ),
-                tooltip: 'Muat ulang tempat evakuasi terdekat',
-                visualDensity: VisualDensity.compact,
-                icon: const Icon(Icons.refresh_rounded, size: 17),
-              ),
-            ],
-          ),
-          const Text(
-            'Lokasi evakuasi terdekat dari lokasi terakhir. Kandidat perencanaan ditandai belum diverifikasi; jarak garis lurus, bukan jarak tempuh.',
-            style: TextStyle(fontSize: 10, color: Colors.black54, height: 1.3),
-          ),
-          if (_isLoadingNearbyEvacuation && posts.isEmpty)
-            const Padding(
-              padding: EdgeInsets.only(top: 8),
-              child: Row(
-                children: [
-                  SizedBox(
-                    width: 13,
-                    height: 13,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: red,
-                    ),
-                  ),
-                  SizedBox(width: 7),
-                  Text(
-                    'Mencari tempat evakuasi terdekat…',
-                    style: TextStyle(fontSize: 11),
-                  ),
-                ],
-              ),
-            )
-          else if (_nearbyEvacuationError != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 6),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      _nearbyEvacuationError!,
-                      style: const TextStyle(
-                        fontSize: 10,
-                        color: Colors.black54,
-                      ),
-                    ),
-                  ),
-                  TextButton(
-                    onPressed: () => _loadNearbyEvacuation(
-                      radiusKm: _nearbyEvacuationRadiusKm,
-                    ),
-                    child: const Text(
-                      'Coba lagi',
-                      style: TextStyle(fontSize: 10),
-                    ),
-                  ),
-                ],
-              ),
-            )
-          else if (posts.isEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      'Belum ada titik evakuasi dalam radius $radiusLabel km.',
-                      style: const TextStyle(
-                        fontSize: 10,
-                        color: Colors.black54,
-                      ),
-                    ),
-                  ),
-                  if (_nearbyEvacuationRadiusKm < 50)
-                    TextButton(
-                      onPressed: _isLoadingNearbyEvacuation
-                          ? null
-                          : () => _loadNearbyEvacuation(radiusKm: 50),
-                      child: const Text(
-                        '50 km',
-                        style: TextStyle(fontSize: 10),
-                      ),
-                    ),
-                ],
-              ),
-            )
-          else ...[
-            const SizedBox(height: 6),
-            for (final post in posts.take(3))
-              Padding(
-                padding: const EdgeInsets.only(top: 5),
-                child: Row(
-                  children: [
-                    const Icon(Icons.place_outlined, size: 14, color: red),
-                    const SizedBox(width: 5),
-                    Expanded(
-                      child: Text(
-                        post.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                    if (post.distanceKm != null)
-                      Text(
-                        '${post.distanceKm!.toStringAsFixed(1)} km',
-                        style: const TextStyle(
-                          fontSize: 10,
-                          color: red,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
-                onPressed: _openEvacuation,
-                child: const Text(
-                  'Lihat semua',
-                  style: TextStyle(fontSize: 10),
-                ),
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _currentLocationButton() {
-    final location = _currentLocation;
-    final label = _isDetectingLocation
-        ? 'Mencari…'
-        : location?.displayLabel ?? 'Deteksi lokasi';
-
-    return Semantics(
-      button: true,
-      label: location == null
-          ? 'Deteksi lokasi saat ini'
-          : 'Perbarui lokasi saat ini',
-      child: InkWell(
-        borderRadius: BorderRadius.circular(8),
-        onTap: _isDetectingLocation ? null : _detectCurrentLocation,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.location_on_outlined, size: 15),
-              const SizedBox(width: 3),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 145),
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 10),
-                ),
-              ),
-              const SizedBox(width: 2),
-              if (_isDetectingLocation)
-                const SizedBox(
-                  width: 12,
-                  height: 12,
-                  child: CircularProgressIndicator(strokeWidth: 1.5),
-                )
-              else
-                const Icon(Icons.keyboard_arrow_down, size: 16),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  void _comingSoon(String feature) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Fitur $feature akan dibuat berikutnya.')),
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const EvacuationPage()),
     );
   }
 
@@ -615,8 +329,307 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  void _openReports() {
+    if (widget.guestMode) {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => const ReportFormPage(guestMode: true),
+        ),
+      );
+      return;
+    }
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const ReportListPage()),
+    );
+  }
+
+  Widget _editorialHeader() {
+    final firstName = userName.trim().split(RegExp(r'\s+')).first;
+    final greeting = widget.guestMode ? 'Akses Publik' : 'Halo, $firstName';
+    final subtitle = widget.guestMode
+        ? 'Pantau peringatan dini, peta risiko, dan titik evakuasi tanpa akun.'
+        : 'Pantau kesiapsiagaan wilayah Anda secara langsung.';
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Text(
+              '00',
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: SigapColors.sigap,
+                fontFeatures: [FontFeature.tabularFigures()],
+              ),
+            ),
+            const SizedBox(width: 8),
+            const Expanded(
+              child: Text(
+                'BERANDA SIAGA',
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 1.0,
+                  color: SigapColors.slate,
+                ),
+              ),
+            ),
+            Container(
+              width: 7,
+              height: 7,
+              decoration: BoxDecoration(
+                color: widget.offlineMode
+                    ? SigapColors.amber
+                    : SigapColors.sigap,
+                shape: BoxShape.circle,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Text(
+          greeting,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            fontSize: 24,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.6,
+            height: 1.12,
+            color: SigapColors.ink,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          subtitle,
+          style: const TextStyle(
+            fontSize: 12.5,
+            height: 1.4,
+            color: SigapColors.slate,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _roleDashboardShortcut() {
+    if (widget.guestMode) return const SizedBox.shrink();
+
+    final role = _userRole;
+    if (role != 'admin' && role != 'petugas_lapangan') {
+      return const SizedBox.shrink();
+    }
+
+    final isAdmin = role == 'admin';
+    final title = isAdmin ? 'Dashboard Admin' : 'Dashboard Petugas';
+    final description = isAdmin
+        ? 'Kelola laporan kejadian dan permintaan bantuan.'
+        : 'Lihat tugas lapangan yang ditugaskan kepada Anda.';
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: SigapCivicCard(
+        onTap: _openRoleDashboard,
+        padding: EdgeInsets.zero,
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(width: 3.5, color: SigapColors.sigap),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 13,
+                    vertical: 12,
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: SigapColors.blush,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: SigapColors.blushBorder),
+                        ),
+                        child: Icon(
+                          isAdmin
+                              ? Icons.admin_panel_settings_outlined
+                              : Icons.assignment_outlined,
+                          color: SigapColors.sigap,
+                          size: 20,
+                        ),
+                      ),
+                      const SizedBox(width: 11),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              title,
+                              style: const TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w700,
+                                color: SigapColors.ink,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              description,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 11,
+                                height: 1.35,
+                                color: SigapColors.slate,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      const Icon(
+                        Icons.arrow_forward_rounded,
+                        size: 18,
+                        color: SigapColors.sigap,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _noticeBanner({
+    required IconData icon,
+    required String message,
+    required Color accentColor,
+    required Color backgroundColor,
+    Widget? trailing,
+  }) {
+    return Container(
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: accentColor.withValues(alpha: 0.28)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(width: 3, color: accentColor),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 11,
+                  vertical: 9,
+                ),
+                child: Row(
+                  children: [
+                    Icon(icon, size: 16, color: accentColor),
+                    const SizedBox(width: 9),
+                    Expanded(
+                      child: Text(
+                        message,
+                        style: const TextStyle(
+                          fontSize: 11.5,
+                          height: 1.38,
+                          color: SigapColors.ink,
+                        ),
+                      ),
+                    ),
+                    ?trailing,
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _currentLocationButton() {
+    final location = _currentLocation;
+    final label = _isDetectingLocation
+        ? 'Mencari…'
+        : location?.displayLabel ?? 'Deteksi lokasi';
+
+    return Semantics(
+      button: true,
+      label: location == null
+          ? 'Deteksi lokasi saat ini'
+          : 'Perbarui lokasi saat ini',
+      child: Material(
+        color: SigapColors.blush,
+        borderRadius: BorderRadius.circular(100),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(100),
+          onTap: _isDetectingLocation ? null : _detectCurrentLocation,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 36),
+            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 11),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(100),
+              border: Border.all(color: SigapColors.blushBorder),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.location_on_outlined,
+                  size: 14,
+                  color: SigapColors.sigap,
+                ),
+                const SizedBox(width: 5),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 138),
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: SigapColors.sigapDark,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 3),
+                if (_isDetectingLocation)
+                  const SizedBox(
+                    width: 12,
+                    height: 12,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 1.6,
+                      color: SigapColors.sigap,
+                    ),
+                  )
+                else
+                  const Icon(
+                    Icons.keyboard_arrow_down_rounded,
+                    size: 15,
+                    color: SigapColors.sigapDark,
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _warningBanner() {
     final locationAddress = _currentLocation?.address;
+    final locationCity = _currentLocation?.displayCity;
     final nearbyWarnings = locationAddress == null
         ? const <DisasterWarning>[]
         : _activeWarnings
@@ -627,275 +640,741 @@ class _HomePageState extends State<HomePage> {
               .toList(growable: false);
     final warning = nearbyWarnings.isEmpty ? null : nearbyWarnings.first;
     final isStale = _warningError != null;
-    late final List<Widget> children;
+    final hasActiveWarning = warning != null;
+
+    final statusLabel = _isLoadingWarnings && _activeWarnings.isEmpty
+        ? 'MEMERIKSA'
+        : hasActiveWarning
+        ? (isStale ? 'TERSIMPAN' : 'PERINGATAN AKTIF')
+        : (_currentLocation == null ? 'LOKASI BELUM AKTIF' : 'WILAYAH AMAN');
+
+    final scrimColors = hasActiveWarning || _isLoadingWarnings
+        ? const [
+            Color(0xF014070B),
+            Color(0xD96E0518),
+            Color(0xB8D2002F),
+          ]
+        : _currentLocation == null
+        ? const [
+            Color(0xF212151C),
+            Color(0xE01F2430),
+            Color(0xBF4A0D1B),
+          ]
+        : const [
+            Color(0xF0071C17),
+            Color(0xD9064E3B),
+            Color(0xB8059669),
+          ];
+
+    late final Widget body;
     if (_isLoadingWarnings && _activeWarnings.isEmpty) {
-      children = const [
-        Row(
+      body = const Padding(
+        padding: EdgeInsets.symmetric(vertical: 8),
+        child: Row(
           children: [
             SizedBox(
-              width: 15,
-              height: 15,
+              width: 16,
+              height: 16,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
                 color: Colors.white,
               ),
             ),
-            SizedBox(width: 8),
-            Text(
-              'Memeriksa peringatan aktif',
-              style: TextStyle(color: Colors.white, fontSize: 12),
-            ),
-          ],
-        ),
-      ];
-    } else if (warning == null) {
-      children = [
-        Row(
-          children: [
-            const Icon(Icons.error_outline, size: 17, color: Colors.white),
-            const SizedBox(width: 7),
+            SizedBox(width: 10),
             Expanded(
               child: Text(
-                isStale
-                    ? 'Peringatan aktif belum dapat diperiksa'
-                    : _currentLocation == null
-                    ? 'Deteksi lokasi untuk melihat peringatan di sekitar Anda'
-                    : locationAddress == null
-                    ? 'Wilayah lokasi belum terbaca untuk mencocokkan peringatan'
-                    : 'Tidak ada peringatan aktif di wilayah lokasi terakhir',
-                style: const TextStyle(color: Colors.white, fontSize: 13),
+                'Memeriksa peringatan aktif di sekitar Anda…',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
-            if (isStale)
-              IconButton(
-                onPressed: _loadWarnings,
-                tooltip: 'Coba lagi',
-                icon: const Icon(Icons.refresh, color: Colors.white),
-              ),
           ],
         ),
-      ];
+      );
+    } else if (warning == null) {
+      final headline = isStale
+          ? 'Peringatan aktif belum dapat diperiksa'
+          : _currentLocation == null
+          ? 'Deteksi lokasi untuk memantau peringatan sekitar'
+          : locationAddress == null
+          ? 'Wilayah lokasi belum terbaca untuk mencocokkan peringatan'
+          : 'Tidak ada peringatan aktif di wilayah Anda';
+
+      body = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            headline,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 16.5,
+              height: 1.28,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.2,
+            ),
+          ),
+          if (locationCity != null) ...[
+            const SizedBox(height: 5),
+            Row(
+              children: [
+                const Icon(
+                  Icons.location_on_outlined,
+                  size: 13,
+                  color: Colors.white70,
+                ),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Text(
+                    locationCity,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 11.5,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              if (_currentLocation == null)
+                SizedBox(
+                  height: 36,
+                  child: ElevatedButton.icon(
+                    onPressed:
+                        _isDetectingLocation ? null : _detectCurrentLocation,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor: SigapColors.sigapDark,
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                    icon: const Icon(Icons.my_location_rounded, size: 15),
+                    label: const Text(
+                      'Deteksi Lokasi',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                )
+              else
+                SizedBox(
+                  height: 34,
+                  child: OutlinedButton(
+                    onPressed: _openWarnings,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      backgroundColor: const Color(0x1FFFFFFF),
+                      side: const BorderSide(color: Color(0x4DFFFFFF)),
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                    child: const Text(
+                      'Lihat Semua Peringatan',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+              if (isStale) ...[
+                const SizedBox(width: 6),
+                IconButton(
+                  onPressed: _loadWarnings,
+                  tooltip: 'Coba lagi',
+                  visualDensity: VisualDensity.compact,
+                  icon: const Icon(
+                    Icons.refresh_rounded,
+                    color: Colors.white,
+                    size: 20,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ],
+      );
     } else {
-      children = [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      body = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  warning.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 19,
+                    height: 1.22,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.3,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: const Color(0x2BFFFFFF),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: const Color(0x3DFFFFFF)),
+                ),
+                child: const Icon(
+                  Icons.thunderstorm_rounded,
+                  size: 26,
+                  color: Colors.white,
+                ),
+              ),
+            ],
+          ),
+          if (locationCity != null) ...[
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                const Icon(
+                  Icons.location_on_outlined,
+                  size: 13,
+                  color: Colors.white70,
+                ),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Text(
+                    locationCity,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+          const SizedBox(height: 9),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              _warningBadge('Severity ${warning.severity}'),
+              if (warning.urgency != null)
+                _warningBadge('Urgensi ${warning.urgency}'),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Berlaku sampai ${warning.formattedExpiresAt}',
+            style: const TextStyle(color: Colors.white70, fontSize: 10.5),
+          ),
+          if (isStale)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
+                'Pembaruan gagal · terakhir ${warning.formattedUpdatedAt}',
+                style: const TextStyle(color: Colors.white70, fontSize: 10),
+              ),
+            ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              SizedBox(
+                height: 36,
+                child: ElevatedButton.icon(
+                  onPressed: () => _openWarningDetail(warning),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: SigapColors.sigapDark,
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                  icon: const Icon(Icons.arrow_forward_rounded, size: 15),
+                  label: Text(
+                    isStale ? 'Lihat Detail Tersimpan' : 'Lihat Detail',
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+              if (isStale) ...[
+                const SizedBox(width: 6),
+                IconButton(
+                  onPressed: _loadWarnings,
+                  tooltip: 'Coba lagi',
+                  visualDensity: VisualDensity.compact,
+                  icon: const Icon(
+                    Icons.refresh_rounded,
+                    color: Colors.white,
+                    size: 20,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ],
+      );
+    }
+
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(14),
+        boxShadow: hasActiveWarning
+            ? SigapColors.crimsonShadows
+            : SigapColors.cardShadows,
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(14),
+        child: Stack(
           children: [
-            Expanded(
+            Positioned.fill(
+              child: Image.asset(
+                'assets/images/home-hero1.png',
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+              ),
+            ),
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: scrimColors,
+                  ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      const Icon(
-                        Icons.error_outline,
-                        size: 16,
-                        color: Colors.white,
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3.5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0x2BFFFFFF),
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(color: const Color(0x3DFFFFFF)),
+                        ),
+                        child: Text(
+                          statusLabel,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.6,
+                          ),
+                        ),
                       ),
-                      const SizedBox(width: 6),
-                      Text(
-                        isStale
-                            ? 'Peringatan Aktif · Data tersimpan'
-                            : 'Peringatan Aktif',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w500,
+                      const Spacer(),
+                      const Text(
+                        'BMKG · BNPB',
+                        style: TextStyle(
+                          color: Colors.white70,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.6,
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 7),
-                  Text(
-                    warning.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 20,
-                      height: 1.2,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
+                  const SizedBox(height: 12),
+                  body,
                 ],
               ),
             ),
-            const SizedBox(width: 10),
-            Container(
-              width: 62,
-              height: 62,
-              decoration: BoxDecoration(
-                color: const Color(0x33FFFFFF),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Icon(
-                Icons.thunderstorm_rounded,
-                size: 35,
-                color: Colors.white,
-              ),
-            ),
           ],
         ),
-        const SizedBox(height: 8),
-        Text(
-          warning.affectedArea,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(color: Colors.white, fontSize: 12),
-        ),
-        const SizedBox(height: 7),
-        Wrap(
-          spacing: 6,
-          runSpacing: 5,
-          children: [
-            _warningBadge('Severity ${warning.severity}'),
-            if (warning.urgency != null)
-              _warningBadge('Urgensi ${warning.urgency}'),
-          ],
-        ),
-        const SizedBox(height: 7),
-        Text(
-          'Berlaku sampai ${warning.formattedExpiresAt}',
-          style: const TextStyle(color: Colors.white, fontSize: 10),
-        ),
-        if (isStale)
-          Text(
-            'Pembaruan gagal · terakhir ${warning.formattedUpdatedAt}',
-            style: const TextStyle(color: Colors.white70, fontSize: 10),
-          ),
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            SizedBox(
-              height: 32,
-              child: ElevatedButton(
-                onPressed: () => isStale
-                    ? Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => WarningDetailPage(
-                            warningId: warning.id,
-                            initialWarning: warning,
-                          ),
-                        ),
-                      )
-                    : _openWarningDetail(warning),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  foregroundColor: const Color(0xFF970019),
-                  padding: const EdgeInsets.symmetric(horizontal: 15),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(5),
-                  ),
-                ),
-                child: Text(
-                  isStale ? 'Lihat Detail Tersimpan' : 'Lihat Detail',
-                  style: const TextStyle(fontSize: 11),
-                ),
-              ),
-            ),
-            if (isStale) ...[
-              const SizedBox(width: 6),
-              IconButton(
-                onPressed: _loadWarnings,
-                tooltip: 'Coba lagi',
-                icon: const Icon(Icons.refresh, color: Colors.white),
-              ),
-            ],
-          ],
-        ),
-      ];
-    }
-
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(5),
-        gradient: const LinearGradient(
-          colors: [Color(0xFFD50032), Color(0xFF970019)],
-        ),
-      ),
-      padding: const EdgeInsets.all(12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: children,
       ),
     );
   }
 
   Widget _warningBadge(String label) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
-        color: const Color(0x33FFFFFF),
-        borderRadius: BorderRadius.circular(14),
+        color: const Color(0x26FFFFFF),
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: const Color(0x33FFFFFF)),
       ),
       child: Text(
         label,
-        style: const TextStyle(color: Colors.white, fontSize: 10),
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 10.5,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }
 
-  Widget _serviceCard(
-    String title,
-    IconData icon,
-    Color background,
-    Color foreground, {
-    VoidCallback? onTap,
-  }) {
-    return InkWell(
-      onTap: onTap ?? () => _comingSoon(title),
-      borderRadius: BorderRadius.circular(5),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(5),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 43,
-              height: 43,
-              decoration: BoxDecoration(
-                color: background,
-                borderRadius: BorderRadius.circular(5),
+  Widget _nearbyEvacuationCard() {
+    final posts = _nearbyEvacuationPosts;
+    final radiusLabel = _nearbyEvacuationRadiusKm.toStringAsFixed(0);
+
+    return SigapCivicCard(
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.near_me_rounded,
+                size: 16,
+                color: SigapColors.sigap,
               ),
-              child: Icon(icon, color: foreground, size: 23),
+              const SizedBox(width: 7),
+              const Expanded(
+                child: Text(
+                  'Evakuasi di Sekitar Anda',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13.5,
+                    color: SigapColors.ink,
+                  ),
+                ),
+              ),
+              SigapStatusBadge(
+                label: 'Radius $radiusLabel km',
+                backgroundColor: SigapColors.blush,
+                foregroundColor: SigapColors.sigapDark,
+                borderColor: SigapColors.blushBorder,
+              ),
+              const SizedBox(width: 4),
+              IconButton(
+                onPressed: _isLoadingNearbyEvacuation
+                    ? null
+                    : () => _loadNearbyEvacuation(
+                        radiusKm: _nearbyEvacuationRadiusKm,
+                      ),
+                tooltip: 'Muat ulang tempat evakuasi terdekat',
+                visualDensity: VisualDensity.compact,
+                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                padding: EdgeInsets.zero,
+                icon: const Icon(
+                  Icons.refresh_rounded,
+                  size: 17,
+                  color: SigapColors.slate,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'Jarak garis lurus dari lokasi terakhir. Kandidat perencanaan ditandai belum diverifikasi.',
+            style: TextStyle(
+              fontSize: 10.5,
+              color: SigapColors.muted,
+              height: 1.35,
             ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w500,
-                  height: 1.25,
+          ),
+          if (_isLoadingNearbyEvacuation && posts.isEmpty)
+            const Padding(
+              padding: EdgeInsets.only(top: 10, bottom: 4),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 14,
+                    height: 14,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: SigapColors.sigap,
+                    ),
+                  ),
+                  SizedBox(width: 8),
+                  Text(
+                    'Mencari tempat evakuasi terdekat…',
+                    style: TextStyle(fontSize: 11.5, color: SigapColors.slate),
+                  ),
+                ],
+              ),
+            )
+          else if (_nearbyEvacuationError != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      _nearbyEvacuationError!,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: SigapColors.slate,
+                      ),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => _loadNearbyEvacuation(
+                      radiusKm: _nearbyEvacuationRadiusKm,
+                    ),
+                    child: const Text(
+                      'Coba lagi',
+                      style: TextStyle(fontSize: 11, color: SigapColors.sigap),
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else if (posts.isEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Belum ada titik evakuasi dalam radius $radiusLabel km.',
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: SigapColors.slate,
+                      ),
+                    ),
+                  ),
+                  if (_nearbyEvacuationRadiusKm < 50)
+                    TextButton(
+                      onPressed: _isLoadingNearbyEvacuation
+                          ? null
+                          : () => _loadNearbyEvacuation(radiusKm: 50),
+                      child: const Text(
+                        'Perluas 50 km',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: SigapColors.sigap,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            )
+          else ...[
+            const SizedBox(height: 10),
+            const Divider(height: 1, color: SigapColors.blushBorder),
+            for (final entry in posts.take(3).indexed) ...[
+              if (entry.$1 > 0)
+                const Divider(height: 1, color: SigapColors.blushBorder),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.place_outlined,
+                      size: 15,
+                      color: SigapColors.sigap,
+                    ),
+                    const SizedBox(width: 7),
+                    Expanded(
+                      child: Text(
+                        entry.$2.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: SigapColors.ink,
+                        ),
+                      ),
+                    ),
+                    if (entry.$2.distanceKm != null) ...[
+                      const SizedBox(width: 8),
+                      Text(
+                        '${entry.$2.distanceKm!.toStringAsFixed(1)} km',
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: SigapColors.sigapDark,
+                          fontWeight: FontWeight.w700,
+                          fontFeatures: [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+            const Divider(height: 1, color: SigapColors.blushBorder),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: _openEvacuation,
+                style: TextButton.styleFrom(
+                  foregroundColor: SigapColors.sigap,
+                  visualDensity: VisualDensity.compact,
+                ),
+                iconAlignment: IconAlignment.end,
+                icon: const Icon(Icons.arrow_forward_rounded, size: 14),
+                label: const Text(
+                  'Lihat semua posko',
+                  style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600),
                 ),
               ),
             ),
           ],
-        ),
+        ],
       ),
     );
   }
 
-  Widget _bottomNavigation() {
-    return AppBottomNavigation(
-      selected: AppDestination.home,
-      onSelect: (destination) {
-        AppDestinationNavigator.select(
-          context,
-          selected: AppDestination.home,
-          destination: destination,
-          pages: {
-            AppDestination.map: () => RiskMapPage(guestMode: widget.guestMode),
-            AppDestination.profile: () => const ProfilePage(),
-            AppDestination.sos: () => const SosActivationPage(),
-            AppDestination.notifications: () => const NotificationPage(),
-          },
-          guestPage: widget.guestMode ? _guestPage : null,
-        );
-      },
+  Widget _sectionHeader({
+    required String index,
+    required String title,
+    String? actionLabel,
+    VoidCallback? onAction,
+  }) {
+    return Container(
+      padding: const EdgeInsets.only(top: 10),
+      decoration: const BoxDecoration(
+        border: Border(
+          top: BorderSide(color: SigapColors.blushLine, width: 1),
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Text(
+            index,
+            style: const TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: SigapColors.sigap,
+              fontFeatures: [FontFeature.tabularFigures()],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              title,
+              style: const TextStyle(
+                fontSize: 16.5,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.3,
+                color: SigapColors.ink,
+              ),
+            ),
+          ),
+          if (actionLabel != null && onAction != null)
+            TextButton.icon(
+              onPressed: onAction,
+              style: TextButton.styleFrom(
+                foregroundColor: SigapColors.sigap,
+                visualDensity: VisualDensity.compact,
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+              ),
+              iconAlignment: IconAlignment.end,
+              icon: const Icon(Icons.arrow_forward_rounded, size: 14),
+              label: Text(
+                actionLabel,
+                style: const TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+        ],
+      ),
     );
+  }
+
+  Widget _servicesGrid() {
+    final services = <_CivicServiceItem>[
+      _CivicServiceItem(
+        index: '01',
+        title: 'Peringatan Bencana',
+        subtitle: 'BMKG & BNPB resmi',
+        icon: Icons.warning_amber_rounded,
+        accent: SigapColors.sigap,
+        tint: SigapColors.blush,
+        onTap: _openWarnings,
+      ),
+      _CivicServiceItem(
+        index: '02',
+        title: 'Lapor Kejadian',
+        subtitle: 'Kirim GPS & foto',
+        icon: Icons.edit_location_alt_outlined,
+        accent: SigapColors.amber,
+        tint: SigapColors.amberSoft,
+        onTap: _openReports,
+      ),
+      _CivicServiceItem(
+        index: '03',
+        title: 'Berita & Edukasi',
+        subtitle: 'Panduan siaga',
+        icon: Icons.menu_book_outlined,
+        accent: SigapColors.ink,
+        tint: const Color(0xFFF3F4F6),
+        onTap: _openNews,
+      ),
+      _CivicServiceItem(
+        index: '04',
+        title: 'Tempat Evakuasi',
+        subtitle: 'Posko terdekat',
+        icon: Icons.night_shelter_outlined,
+        accent: SigapColors.emerald,
+        tint: SigapColors.emeraldSoft,
+        onTap: _openEvacuation,
+      ),
+      if (widget.guestMode)
+        _CivicServiceItem(
+          index: '05',
+          title: 'Kontak Darurat',
+          subtitle: 'Nomor penting 112',
+          icon: Icons.phone_in_talk_outlined,
+          accent: SigapColors.sigap,
+          tint: SigapColors.blush,
+          onTap: () => Navigator.of(context).pushNamed('/emergency-contacts'),
+        ),
+    ];
+
+    final rows = <Widget>[];
+    for (int i = 0; i < services.length; i += 2) {
+      final first = services[i];
+      final second = i + 1 < services.length ? services[i + 1] : null;
+      if (i > 0) rows.add(const SizedBox(height: 10));
+      rows.add(
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: _CivicServiceCard(item: first)),
+              const SizedBox(width: 10),
+              Expanded(
+                child: second != null
+                    ? _CivicServiceCard(item: second)
+                    : const SizedBox.shrink(),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Column(children: rows);
   }
 
   Widget _latestNewsSection() {
@@ -931,10 +1410,10 @@ class _HomePageState extends State<HomePage> {
           )
         else
           ..._latestArticles
-              .take(2)
+              .take(3)
               .map(
                 (article) => Padding(
-                  padding: const EdgeInsets.only(bottom: 9),
+                  padding: const EdgeInsets.only(bottom: 10),
                   child: _HomeNewsCard(
                     article: article,
                     onTap: () => _openArticle(article),
@@ -945,210 +1424,233 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  Widget _bottomNavigation() {
+    return AppBottomNavigation(
+      selected: AppDestination.home,
+      onSelect: (destination) {
+        AppDestinationNavigator.select(
+          context,
+          selected: AppDestination.home,
+          destination: destination,
+          pages: {
+            AppDestination.map: () => RiskMapPage(guestMode: widget.guestMode),
+            AppDestination.profile: () => const ProfilePage(),
+            AppDestination.sos: () => const SosActivationPage(),
+            AppDestination.notifications: () => const NotificationPage(),
+          },
+          guestPage: widget.guestMode ? _guestPage : null,
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: pink,
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: RefreshIndicator(
-                color: red,
-                onRefresh: _refreshHome,
-                child: SingleChildScrollView(
-                  key: const PageStorageKey('home-scroll'),
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 14),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(
-                        children: [
-                          Image.asset(
-                            'assets/images/logo.png',
-                            width: 95,
-                            height: 44,
-                            fit: BoxFit.contain,
+      backgroundColor: SigapColors.blush,
+      extendBody: true,
+      body: SigapCivicBackdrop(
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              // Crisp Swiss Masthead with 2px crimson bottom hairline
+              Container(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+                decoration: const BoxDecoration(
+                  color: SigapColors.paper,
+                  border: Border(
+                    bottom: BorderSide(color: SigapColors.sigap, width: 2),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Image.asset(
+                      'assets/images/logo.png',
+                      width: 106,
+                      height: 32,
+                      fit: BoxFit.contain,
+                    ),
+                    const Spacer(),
+                    _currentLocationButton(),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: RefreshIndicator(
+                  color: SigapColors.sigap,
+                  onRefresh: _refreshHome,
+                  child: SingleChildScrollView(
+                    key: const PageStorageKey('home-scroll'),
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: EdgeInsets.fromLTRB(
+                      16,
+                      16,
+                      16,
+                      AppBottomNavigation.scrollPadding(context),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _editorialHeader(),
+                        _roleDashboardShortcut(),
+                        if (widget.guestMode) ...[
+                          const SizedBox(height: 12),
+                          _noticeBanner(
+                            icon: Icons.info_outline_rounded,
+                            message:
+                                'Mode tamu: informasi publik dapat dibuka tanpa akun. Masuk untuk memakai SOS dan mengirim laporan.',
+                            accentColor: SigapColors.sigap,
+                            backgroundColor: SigapColors.paper,
                           ),
-                          const Spacer(),
-                          _currentLocationButton(),
                         ],
-                      ),
-
-                      _roleDashboardShortcut(),
-
-                      if (widget.guestMode) ...[
-                        const SizedBox(height: 8),
-                        Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: const Color(0xFFFFD0D8)),
-                          ),
-                          child: const Text(
-                            'Mode tamu: informasi publik dapat dibuka tanpa akun. Masuk untuk memakai SOS dan mengirim laporan.',
-                            style: TextStyle(fontSize: 11, height: 1.35),
-                          ),
-                        ),
-                      ],
-
-                      if (widget.offlineMode) ...[
-                        const SizedBox(height: 8),
-                        Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFFFF4D6),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Row(
-                            children: [
-                              const Expanded(
-                                child: Text(
-                                  'Mode offline: informasi adalah data terakhir yang tersimpan. SOS/laporan belum dianggap terkirim sampai server mengonfirmasi.',
-                                  style: TextStyle(fontSize: 11, height: 1.35),
-                                ),
+                        if (widget.offlineMode) ...[
+                          const SizedBox(height: 12),
+                          _noticeBanner(
+                            icon: Icons.wifi_off_rounded,
+                            message:
+                                'Mode offline: menampilkan data terakhir yang tersimpan. SOS/laporan belum terkirim sampai server mengonfirmasi.',
+                            accentColor: SigapColors.amber,
+                            backgroundColor: SigapColors.amberSoft,
+                            trailing: IconButton(
+                              onPressed: widget.onRetryConnection,
+                              tooltip: 'Coba sambungkan kembali',
+                              visualDensity: VisualDensity.compact,
+                              icon: const Icon(
+                                Icons.refresh_rounded,
+                                color: SigapColors.ink,
+                                size: 19,
                               ),
-                              IconButton(
-                                onPressed: widget.onRetryConnection,
-                                tooltip: 'Coba sambungkan kembali',
-                                icon: const Icon(Icons.refresh),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-
-                      const SizedBox(height: 12),
-
-                      _warningBanner(),
-
-                      if (_currentLocation != null) ...[
-                        const SizedBox(height: 12),
-                        _nearbyEvacuationCard(),
-                      ],
-
-                      const SizedBox(height: 12),
-
-                      const Text(
-                        'Layanan Utama',
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-
-                      const SizedBox(height: 8),
-
-                      GridView.count(
-                        crossAxisCount: 2,
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        mainAxisSpacing: 8,
-                        crossAxisSpacing: 8,
-                        childAspectRatio: 2.05,
-                        children: [
-                          _serviceCard(
-                            'Peringatan\nBencana',
-                            Icons.warning_rounded,
-                            const Color(0xFFFFC9CE),
-                            red,
-                            onTap: _openWarnings,
-                          ),
-                          _serviceCard(
-                            'Lapor\nKejadian',
-                            Icons.add_home_work,
-                            const Color(0xFFFFEDB7),
-                            const Color(0xFFC68B00),
-                            onTap: () {
-                              if (widget.guestMode) {
-                                Navigator.of(context).push(
-                                  MaterialPageRoute<void>(
-                                    builder: (_) =>
-                                        const ReportFormPage(guestMode: true),
-                                  ),
-                                );
-                                return;
-                              }
-                              Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) => const ReportListPage(),
-                                ),
-                              );
-                            },
-                          ),
-                          _serviceCard(
-                            'Berita &\nEdukasi',
-                            Icons.message,
-                            const Color(0xFFAEF8DB),
-                            const Color(0xFF00B88C),
-                            onTap: _openNews,
-                          ),
-                          _serviceCard(
-                            'Tempat\nEvakuasi',
-                            Icons.campaign,
-                            const Color(0xFFF6C6F8),
-                            const Color(0xFFC000D4),
-                            onTap: _openEvacuation,
-                          ),
-                          if (widget.guestMode)
-                            _serviceCard(
-                              'Kontak\nDarurat',
-                              Icons.phone_in_talk,
-                              const Color(0xFFFFE1E6),
-                              red,
-                              onTap: () =>
-                                  Navigator.of(context)
-                                      .pushNamed('/emergency-contacts'),
-                            ),
-                        ],
-                      ),
-
-                      const SizedBox(height: 12),
-
-                      Row(
-                        children: [
-                          const Text(
-                            'Berita Terkini',
-                            style: TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          const Spacer(),
-                          TextButton(
-                            onPressed: () =>
-                                _openNews(category: NewsCategory.latest),
-                            child: const Text(
-                              'Lihat Semua',
-                              style: TextStyle(fontSize: 10, color: red),
                             ),
                           ),
                         ],
-                      ),
-
-                      _latestNewsSection(),
-
-                      const SizedBox(height: 5),
-
-                      Text(
-                        widget.guestMode
-                            ? 'Jelajahi SIGAP BENCANA sebagai tamu.'
-                            : 'Halo, $userName!',
-                        style: const TextStyle(
-                          fontSize: 11,
-                          color: Color(0xFF77717A),
+                        const SizedBox(height: 14),
+                        _warningBanner(),
+                        if (_currentLocation != null) ...[
+                          const SizedBox(height: 14),
+                          _nearbyEvacuationCard(),
+                        ],
+                        const SizedBox(height: 18),
+                        _sectionHeader(index: '01', title: 'Layanan Utama'),
+                        const SizedBox(height: 10),
+                        _servicesGrid(),
+                        const SizedBox(height: 18),
+                        _sectionHeader(
+                          index: '02',
+                          title: 'Berita Terkini',
+                          actionLabel: 'Lihat Semua',
+                          onAction: () =>
+                              _openNews(category: NewsCategory.latest),
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 10),
+                        _latestNewsSection(),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-            _bottomNavigation(),
-          ],
+            ],
+          ),
         ),
+      ),
+      bottomNavigationBar: _bottomNavigation(),
+    );
+  }
+}
+
+class _CivicServiceItem {
+  const _CivicServiceItem({
+    required this.index,
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.accent,
+    required this.tint,
+    required this.onTap,
+  });
+
+  final String index;
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final Color accent;
+  final Color tint;
+  final VoidCallback onTap;
+}
+
+class _CivicServiceCard extends StatelessWidget {
+  const _CivicServiceCard({required this.item});
+
+  final _CivicServiceItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    return SigapCivicCard(
+      onTap: item.onTap,
+      borderRadius: 12,
+      padding: const EdgeInsets.all(13),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: item.tint,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(item.icon, color: item.accent, size: 19),
+              ),
+              const Spacer(),
+              Text(
+                item.index,
+                style: const TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w700,
+                  color: SigapColors.muted,
+                  fontFeatures: [FontFeature.tabularFigures()],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(
+            item.title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w700,
+              height: 1.22,
+              letterSpacing: -0.2,
+              color: SigapColors.ink,
+            ),
+          ),
+          const SizedBox(height: 3),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  item.subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: SigapColors.muted,
+                  ),
+                ),
+              ),
+              Icon(
+                Icons.arrow_forward_rounded,
+                size: 13,
+                color: item.accent,
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -1162,76 +1664,96 @@ class _HomeNewsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(6),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(6),
-        child: Padding(
-          padding: const EdgeInsets.all(10),
-          child: Row(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(6),
-                child: article.imageUrl == null || article.imageUrl!.isEmpty
-                    ? Container(
-                        width: 64,
-                        height: 72,
-                        color: const Color(0xFFE6E2E2),
-                        child: const Icon(Icons.newspaper_outlined),
-                      )
-                    : Image.network(
-                        article.imageUrl!,
-                        width: 64,
-                        height: 72,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) => Container(
-                          width: 64,
-                          height: 72,
-                          color: const Color(0xFFE6E2E2),
-                          child: const Icon(Icons.broken_image_outlined),
+    return SigapCivicCard(
+      onTap: onTap,
+      borderRadius: 12,
+      padding: const EdgeInsets.all(11),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: article.imageUrl == null || article.imageUrl!.isEmpty
+                ? Container(
+                    width: 84,
+                    height: 68,
+                    color: SigapColors.blush,
+                    child: const Icon(
+                      Icons.newspaper_outlined,
+                      color: SigapColors.sigapDark,
+                    ),
+                  )
+                : Image.network(
+                    article.imageUrl!,
+                    width: 84,
+                    height: 68,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) => Container(
+                      width: 84,
+                      height: 68,
+                      color: SigapColors.blush,
+                      child: const Icon(
+                        Icons.broken_image_outlined,
+                        color: SigapColors.muted,
+                      ),
+                    ),
+                  ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  (article.isSimulation ? 'SIMULASI' : article.category)
+                      .toUpperCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.6,
+                    color: SigapColors.sigap,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  article.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    height: 1.32,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.15,
+                    color: SigapColors.ink,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        article.formattedDate,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 10.5,
+                          color: SigapColors.muted,
                         ),
                       ),
-              ),
-              const SizedBox(width: 9),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      article.isSimulation ? 'SIMULASI' : article.category,
-                      style: const TextStyle(
-                        fontSize: 10,
-                        color: Color(0xFFD2002F),
-                      ),
                     ),
-                    const SizedBox(height: 3),
-                    Text(
-                      article.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        height: 1.3,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      article.formattedDate,
-                      style: const TextStyle(
-                        fontSize: 10,
-                        color: Color(0xFF77717A),
-                      ),
+                    const Icon(
+                      Icons.chevron_right_rounded,
+                      color: SigapColors.muted,
+                      size: 18,
                     ),
                   ],
                 ),
-              ),
-              const Icon(Icons.chevron_right),
-            ],
+              ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }

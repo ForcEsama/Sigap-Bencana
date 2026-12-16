@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'config/server_config_dialog.dart';
 import 'services/auth_service.dart';
-
 import 'services/role_home_page.dart';
+import 'theme/sigap_theme.dart';
 import 'widgets/auth_hero.dart';
+import 'widgets/sigap_civic_widgets.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -13,10 +15,10 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  static const Color red = Color(0xFFD50032);
-  static const Color ink = Color(0xFF241E20);
-  static const Color muted = Color(0xFF6B5B58);
-  static const Color line = Color(0xFFE7D5D2);
+  static const Color red = SigapColors.sigap;
+  static const Color ink = SigapColors.ink;
+  static const Color muted = SigapColors.muted;
+  static const Color line = SigapColors.blushBorder;
 
   final _formKey = GlobalKey<FormState>();
   final _identityController = TextEditingController();
@@ -162,29 +164,27 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, _) {
-            return SingleChildScrollView(
-              padding: const EdgeInsets.only(bottom: 32),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  AuthHero(
-                    headline: 'Informasi bencana untuk wilayah Anda',
-                    description: 'Peringatan dini, peta risiko, dan titik evakuasi terverifikasi.',
-                    onBack: () => Navigator.pop(context),
-                  ),
+      backgroundColor: SigapColors.blush,
+      body: SigapCivicBackdrop(
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.only(bottom: 32),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AuthHero(
+                  eyebrow: '01 / AUTENTIKASI AKUN',
+                  headline: 'Informasi bencana untuk wilayah Anda',
+                  description:
+                      'Peringatan dini, peta risiko, dan titik evakuasi terverifikasi.',
+                  onBack: () => Navigator.pop(context),
+                ),
 
-                  Container(
-                    padding: const EdgeInsets.fromLTRB(24, 22, 24, 26),
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.vertical(
-                        top: Radius.circular(28),
-                      ),
-                    ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                  child: SigapCivicCard(
+                    borderRadius: 12,
+                    padding: const EdgeInsets.fromLTRB(18, 20, 18, 20),
                     child: Form(
                       key: _formKey,
                       child: Column(
@@ -193,22 +193,23 @@ class _LoginPageState extends State<LoginPage> {
                           const Text(
                             'Masuk',
                             style: TextStyle(
-                              fontSize: 26,
-                              fontWeight: FontWeight.w600,
+                              fontSize: 24,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: -0.4,
                               color: ink,
                               height: 1.15,
                             ),
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 6),
                           const Text(
                             'Satu akun untuk peringatan dini, peta risiko, dan titik evakuasi.',
                             style: TextStyle(
-                              fontSize: 13.5,
-                              color: muted,
-                              height: 1.5,
+                              fontSize: 13,
+                              color: SigapColors.slate,
+                              height: 1.45,
                             ),
                           ),
-                          const SizedBox(height: 24),
+                          const SizedBox(height: 20),
 
                           _field(
                             label: 'Email atau nomor telepon',
@@ -263,7 +264,7 @@ class _LoginPageState extends State<LoginPage> {
                                 child: Row(
                                   children: [
                                     SizedBox(
-                                      width: 44,
+                                      width: 34,
                                       height: 44,
                                       child: Checkbox(
                                         value: _rememberMe,
@@ -287,7 +288,7 @@ class _LoginPageState extends State<LoginPage> {
                                             MaterialTapTargetSize.shrinkWrap,
                                       ),
                                     ),
-                                    const SizedBox(width: 6),
+                                    const SizedBox(width: 2),
                                     Flexible(
                                       child: GestureDetector(
                                         onTap: () {
@@ -300,7 +301,7 @@ class _LoginPageState extends State<LoginPage> {
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           style: TextStyle(
-                                            fontSize: 13,
+                                            fontSize: 12.5,
                                             color: ink,
                                           ),
                                         ),
@@ -309,25 +310,29 @@ class _LoginPageState extends State<LoginPage> {
                                   ],
                                 ),
                               ),
-                              const SizedBox(width: 8),
-                              TextButton(
-                                onPressed: () {
-                                  _showMessage(
-                                    'Fitur lupa kata sandi akan dibuat berikutnya.',
-                                  );
-                                },
-                                style: TextButton.styleFrom(
-                                  foregroundColor: red,
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 4,
+                              const SizedBox(width: 4),
+                              Flexible(
+                                child: TextButton(
+                                  onPressed: () {
+                                    _showMessage(
+                                      'Fitur lupa kata sandi akan dibuat berikutnya.',
+                                    );
+                                  },
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: red,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 4,
+                                    ),
+                                    minimumSize: const Size(0, 44),
                                   ),
-                                  minimumSize: const Size(0, 44),
-                                ),
-                                child: const Text(
-                                  'Lupa kata sandi?',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
+                                  child: const Text(
+                                    'Lupa kata sandi?',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -426,8 +431,9 @@ class _LoginPageState extends State<LoginPage> {
                           ),
                           const SizedBox(height: 18),
 
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
+                          Wrap(
+                            alignment: WrapAlignment.center,
+                            crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
                               const Text(
                                 'Belum punya akun?',
@@ -454,14 +460,29 @@ class _LoginPageState extends State<LoginPage> {
                               ),
                             ],
                           ),
+                          const SizedBox(height: 4),
+                          Center(
+                            child: TextButton.icon(
+                              onPressed: () => showServerConfigDialog(context),
+                              icon: const Icon(Icons.dns_outlined, size: 16),
+                              label: const Text(
+                                'Atur Alamat Server',
+                                style: TextStyle(fontSize: 12.5),
+                              ),
+                              style: TextButton.styleFrom(
+                                foregroundColor: muted,
+                                minimumSize: const Size(0, 44),
+                              ),
+                            ),
+                          ),
                         ],
                       ),
                     ),
                   ),
-                ],
-              ),
-            );
-          },
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

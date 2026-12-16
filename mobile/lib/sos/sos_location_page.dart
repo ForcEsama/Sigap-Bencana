@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../profile/location_service.dart';
+import '../theme/sigap_theme.dart';
+import '../widgets/sigap_civic_widgets.dart';
 import 'sos_request.dart';
 import 'sos_sending_page.dart';
 
@@ -100,14 +102,23 @@ class _SosLocationPageState extends State<SosLocationPage> {
     return Scaffold(
       backgroundColor: _pink,
       appBar: AppBar(
-        backgroundColor: _pink,
+        backgroundColor: SigapColors.paper,
+        title: const Text('Konfirmasi Lokasi SOS'),
         leading: IconButton(
           onPressed: () => Navigator.of(context).pop(),
           icon: const Icon(Icons.arrow_back),
           tooltip: 'Kembali',
         ),
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(2),
+          child: ColoredBox(
+            color: SigapColors.sigap,
+            child: SizedBox(height: 2, width: double.infinity),
+          ),
+        ),
       ),
-      body: SafeArea(
+      body: SigapCivicBackdrop(
+        child: SafeArea(
         child: Form(
           key: _formKey,
           child: Column(
@@ -141,10 +152,15 @@ class _SosLocationPageState extends State<SosLocationPage> {
                     children: [
                       Container(
                         decoration: BoxDecoration(
-                          color: Colors.white,
-                          border: Border.all(color: const Color(0xFF999999)),
-                          borderRadius: BorderRadius.circular(10),
+                          color: SigapColors.paper,
+                          border: Border.all(
+                            color: SigapColors.sigap,
+                            width: 1.5,
+                          ),
+                          borderRadius: BorderRadius.circular(12),
+                          boxShadow: SigapColors.cardShadows,
                         ),
+                        clipBehavior: Clip.antiAlias,
                         child: Column(
                           children: [
                             Padding(
@@ -325,6 +341,7 @@ class _SosLocationPageState extends State<SosLocationPage> {
             ],
           ),
         ),
+      ),
       ),
     );
   }

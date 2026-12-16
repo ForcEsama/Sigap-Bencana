@@ -415,3 +415,169 @@ if (document.readyState === 'loading') {
 } else {
     initNotificationBell();
 }
+
+const THEME_STORAGE_KEY = 'sigap.theme';
+const LEGACY_HELP_THEME_KEY = 'sigap.help.theme';
+
+function readStoredDarkTheme() {
+    try {
+        const stored = localStorage.getItem(THEME_STORAGE_KEY);
+        if (stored !== null) {
+            return stored === 'dark';
+        }
+
+        const legacy = localStorage.getItem(LEGACY_HELP_THEME_KEY);
+        if (legacy !== null) {
+            localStorage.setItem(THEME_STORAGE_KEY, legacy);
+            localStorage.removeItem(LEGACY_HELP_THEME_KEY);
+
+            return legacy === 'dark';
+        }
+    } catch (error) {
+        return document.documentElement.dataset.theme === 'dark';
+    }
+
+    return false;
+}
+
+function syncLogoTheme(isDark) {
+    document.querySelectorAll('img[src*="SigapBencanaLogo"]').forEach((img) => {
+        if (img.closest('.home-editorial-dark .bg-white, aside.bg-ink .bg-white')) {
+            return;
+        }
+
+        const currentSrc = img.getAttribute('src') || '';
+        const nextSrc = isDark
+            ? currentSrc.replace(/SigapBencanaLogo(?:-dark)?\.png/i, 'SigapBencanaLogo-dark.png')
+            : currentSrc.replace(/SigapBencanaLogo(?:-dark)?\.png/i, 'SigapBencanaLogo.png');
+
+        if (nextSrc !== currentSrc) {
+            img.setAttribute('src', nextSrc);
+        }
+    });
+}
+
+function applyGlobalTheme(isDark) {
+    if (isDark) {
+        document.documentElement.dataset.theme = 'dark';
+    } else {
+        delete document.documentElement.dataset.theme;
+    }
+
+    syncLogoTheme(isDark);
+
+    const label = isDark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap';
+
+    document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
+        button.setAttribute('aria-pressed', String(isDark));
+        button.setAttribute('aria-label', label);
+        button.setAttribute('title', label);
+
+        const moonIcon = button.querySelector('[data-theme-icon="moon"]');
+        const sunIcon = button.querySelector('[data-theme-icon="sun"]');
+
+        moonIcon?.classList.toggle('hidden', isDark);
+        sunIcon?.classList.toggle('hidden', !isDark);
+    });
+}
+
+function syncGlobalTheme() {
+    applyGlobalTheme(readStoredDarkTheme());
+}
+
+let themeFallbackTimer = null;
+
+function prefersReducedMotion() {
+    return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+}
+
+function triggerThemeIconPop() {
+    if (prefersReducedMotion()) {
+        return;
+    }
+
+    document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
+        button.classList.remove('is-toggling');
+        void button.offsetWidth;
+        button.classList.add('is-toggling');
+    });
+}
+
+function transitionGlobalTheme(nextDark, originElement) {
+    if (prefersReducedMotion()) {
+        applyGlobalTheme(nextDark);
+        return;
+    }
+
+    if (typeof document.startViewTransition === 'function') {
+        const rect = originElement?.getBoundingClientRect();
+        const x = rect ? rect.left + rect.width / 2 : window.innerWidth - 36;
+        const y = rect ? rect.top + rect.height / 2 : 36;
+        const endRadius = Math.hypot(
+            Math.max(x, window.innerWidth - x),
+            Math.max(y, window.innerHeight - y),
+        );
+
+        const transition = document.startViewTransition(() => {
+            applyGlobalTheme(nextDark);
+            triggerThemeIconPop();
+        });
+
+        transition.ready
+            .then(() => {
+                document.documentElement.animate(
+                    {
+                        clipPath: [
+                            `circle(0px at ${x}px ${y}px)`,
+                            `circle(${endRadius}px at ${x}px ${y}px)`,
+                        ],
+                    },
+                    {
+                        duration: 460,
+                        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                        pseudoElement: '::view-transition-new(root)',
+                    },
+                );
+            })
+            .catch(() => {
+                // Safely ignore aborted transitions on rapid consecutive clicks.
+            });
+
+        return;
+    }
+
+    window.clearTimeout(themeFallbackTimer);
+    document.documentElement.classList.add('sigap-theme-transitioning');
+    applyGlobalTheme(nextDark);
+    triggerThemeIconPop();
+
+    themeFallbackTimer = window.setTimeout(() => {
+        document.documentElement.classList.remove('sigap-theme-transitioning');
+    }, 340);
+}
+
+document.addEventListener('click', (event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    const toggle = target?.closest('[data-theme-toggle]');
+
+    if (!toggle) {
+        return;
+    }
+
+    const nextDark = document.documentElement.dataset.theme !== 'dark';
+    transitionGlobalTheme(nextDark, toggle);
+
+    try {
+        localStorage.setItem(THEME_STORAGE_KEY, nextDark ? 'dark' : 'light');
+    } catch (error) {
+        // Theme still works for the current session when storage is unavailable.
+    }
+});
+
+document.addEventListener('livewire:navigated', syncGlobalTheme);
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', syncGlobalTheme, { once: true });
+} else {
+    syncGlobalTheme();
+}

@@ -28,3 +28,8 @@ Schedule::command('inarisk:warm-cache')
     ->withoutOverlapping(30)
     ->runInBackground()
     ->when(fn (): bool => (bool) config('risk_map.raster_proxy.warmup.enabled'));
+
+Schedule::command('news:sync-bnpb')
+    ->everyTenMinutes()
+    ->withoutOverlapping(10)
+    ->runInBackground();

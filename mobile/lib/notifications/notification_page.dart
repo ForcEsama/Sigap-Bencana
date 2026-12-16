@@ -11,9 +11,11 @@ import '../sos/sos_activation_page.dart';
 import '../warnings/disaster_warning.dart';
 import '../warnings/warning_detail_page.dart';
 import '../warnings/warning_service.dart';
+import '../theme/sigap_theme.dart';
 import '../widgets/app_bottom_navigation.dart';
 import '../widgets/app_navigation.dart';
 import '../widgets/app_status_widgets.dart';
+import '../widgets/sigap_civic_widgets.dart';
 import 'notification_item.dart';
 import 'notification_service.dart';
 
@@ -32,8 +34,8 @@ class NotificationPage extends StatefulWidget {
 }
 
 class _NotificationPageState extends State<NotificationPage> {
-  static const Color _red = Color(0xFFD50032);
-  static const Color _pink = Color(0xFFFFEEF1);
+  static const Color _red = Color(0xFFD2002F);
+  static const Color _pink = Color(0xFFFFECED);
   static const List<String> _filters = [
     'Semua',
     'Peringatan',
@@ -61,35 +63,72 @@ class _NotificationPageState extends State<NotificationPage> {
 
   Future<void> _loadNotifications() async {
     final loadVersion = ++_loadVersion;
-    setState(() {
-      _isLoading = true;
-      _error = null;
-    });
+    final notificationService =
+        widget.notificationService ?? NotificationService();
+    final warningService = widget.warningService ?? WarningService();
+    final includeWarnings =
+        _selectedFilter == 'Semua' || _selectedFilter == 'Peringatan';
+
+    if (_allItems.isEmpty && _officialWarnings.isEmpty) {
+      final cachedPrefs = await ProfileLocalData.readNotificationPreferences();
+      final cachedItems = await notificationService.fetchCachedNotifications();
+      final cachedWarnings = includeWarnings
+          ? (await warningService.fetchCachedActiveWarnings())
+              .where((warning) => warning.isOfficialWarning)
+              .toList()
+          : const <DisasterWarning>[];
+
+      if (!mounted || loadVersion != _loadVersion) return;
+
+      if (cachedItems != null || cachedWarnings.isNotEmpty) {
+        final prefFiltered = (cachedItems ?? const <NotificationItem>[])
+            .where((item) => cachedPrefs[item.type] ?? true)
+            .toList();
+        setState(() {
+          _notificationPreferences = cachedPrefs;
+          _allItems = prefFiltered;
+          _items = _filterItems(prefFiltered);
+          _officialWarnings = cachedWarnings;
+          _isOfflineCache = cachedItems != null;
+          _isLoading = false;
+          _error = null;
+        });
+      } else {
+        setState(() {
+          _isLoading = true;
+          _error = null;
+        });
+      }
+    }
 
     try {
-      final preferences = await ProfileLocalData.readNotificationPreferences();
-      final notificationService =
-          widget.notificationService ?? NotificationService();
-      final items = await notificationService.fetchNotifications();
-      final preferenceFilteredItems = items
-          .where((item) => preferences[item.type] ?? true)
-          .toList();
-      final visibleItems = _filterItems(preferenceFilteredItems);
-      var officialWarnings = <DisasterWarning>[];
-      if (_selectedFilter == 'Semua' || _selectedFilter == 'Peringatan') {
-        try {
-          officialWarnings = await (widget.warningService ?? WarningService())
+      final prefsFuture = ProfileLocalData.readNotificationPreferences();
+      final itemsFuture = notificationService.fetchNotifications();
+      final warningsFuture = includeWarnings
+          ? warningService
               .fetchActiveWarnings()
               .then(
                 (items) => items
                     .where((warning) => warning.isOfficialWarning)
                     .toList(),
-              );
-        } catch (_) {
-          // Notifikasi personal tetap dapat ditampilkan saat feed peringatan
-          // resmi sedang tidak dapat dihubungi.
-        }
-      }
+              )
+              .catchError((_) => <DisasterWarning>[])
+          : Future.value(<DisasterWarning>[]);
+
+      final results = await Future.wait<Object>([
+        prefsFuture,
+        itemsFuture,
+        warningsFuture,
+      ]);
+
+      final preferences = results[0] as Map<String, bool>;
+      final items = results[1] as List<NotificationItem>;
+      final officialWarnings = results[2] as List<DisasterWarning>;
+      final preferenceFilteredItems = items
+          .where((item) => preferences[item.type] ?? true)
+          .toList();
+      final visibleItems = _filterItems(preferenceFilteredItems);
+
       if (!mounted) return;
       if (loadVersion != _loadVersion) return;
       setState(() {
@@ -99,6 +138,7 @@ class _NotificationPageState extends State<NotificationPage> {
         _officialWarnings = officialWarnings;
         _isOfflineCache = notificationService.lastReadFromCache;
         _isLoading = false;
+        _error = null;
       });
     } on NotificationSessionExpired {
       if (mounted && loadVersion == _loadVersion) {
@@ -107,14 +147,16 @@ class _NotificationPageState extends State<NotificationPage> {
     } on NotificationServiceException catch (error) {
       if (!mounted) return;
       if (loadVersion != _loadVersion) return;
-      setState(() {
-        _error = error.message;
-        _allItems = [];
-        _items = [];
-        _officialWarnings = [];
-        _isOfflineCache = false;
-        _isLoading = false;
-      });
+      if (_allItems.isEmpty && _officialWarnings.isEmpty) {
+        setState(() {
+          _error = error.message;
+          _allItems = [];
+          _items = [];
+          _officialWarnings = [];
+          _isOfflineCache = false;
+          _isLoading = false;
+        });
+      }
     }
   }
 
@@ -275,11 +317,19 @@ class _NotificationPageState extends State<NotificationPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _pink,
+      extendBody: true,
       appBar: AppBar(
-        backgroundColor: _pink,
+        backgroundColor: SigapColors.paper,
         title: const Text(
           'Notifikasi',
-          style: TextStyle(fontSize: 23, fontWeight: FontWeight.w600),
+          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+        ),
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(2),
+          child: ColoredBox(
+            color: SigapColors.sigap,
+            child: SizedBox(height: 2, width: double.infinity),
+          ),
         ),
         actions: [
           IconButton(
@@ -290,7 +340,8 @@ class _NotificationPageState extends State<NotificationPage> {
           const SizedBox(width: 6),
         ],
       ),
-      body: Column(
+      body: SigapCivicBackdrop(
+        child: Column(
         children: [
           SizedBox(
             height: 58,
@@ -336,6 +387,7 @@ class _NotificationPageState extends State<NotificationPage> {
             ),
           Expanded(child: _content()),
         ],
+      ),
       ),
       bottomNavigationBar: AppBottomNavigation(
         selected: AppDestination.notifications,
@@ -442,7 +494,12 @@ class _NotificationPageState extends State<NotificationPage> {
       color: _red,
       child: ListView.separated(
         key: const PageStorageKey('notifications-list-scroll'),
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          8,
+          16,
+          AppBottomNavigation.scrollPadding(context),
+        ),
         itemCount: cards.length,
         separatorBuilder: (_, index) => const SizedBox(height: 10),
         itemBuilder: (context, index) => cards[index],

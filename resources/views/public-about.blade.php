@@ -23,12 +23,12 @@
     <div class="min-h-screen lg:flex">
         <x-guest-sidebar active="about" />
     <main wire:transition.navigate class="min-w-0 flex-1">
-        <x-context-bar :title="'Tentang SIGAP BENCANA'" />
+        <x-context-bar :title="'Tentang SIGAP BENCANA'" flush />
         <div class="px-5 lg:hidden">
             <button type="button" onclick="toggleMenu()" class="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-rose-200 bg-white text-xl text-gray-700" aria-label="Buka menu"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
         </div>
         <section class="relative overflow-hidden bg-gradient-to-br from-[#ffeced] via-white to-rose-50">
-            <div class="mx-auto max-w-7xl px-6 py-14 sm:py-20 md:px-12 lg:px-16">
+            <div class="mx-auto max-w-7xl px-6 py-14 sm:py-20 md:px-12 lg:px-16 lg:pt-24">
                 <p class="mb-3 text-sm font-semibold uppercase tracking-[.16em] text-sigap">Tentang Kami</p>
                 <h1 class="max-w-4xl text-3xl font-bold leading-tight tracking-tight sm:text-5xl">Tentang SIGAP BENCANA</h1>
                 <p class="mt-4 max-w-3xl text-base leading-7 text-gray-700 sm:text-lg">Kenali SIGAP BENCANA, platform informasi dan kesiapsiagaan kebencanaan untuk masyarakat.</p>

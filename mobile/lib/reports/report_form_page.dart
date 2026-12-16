@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../profile/location_service.dart';
+import '../theme/sigap_theme.dart';
+import '../widgets/sigap_civic_widgets.dart';
 import 'report_formatters.dart';
 import 'report_service.dart';
 
@@ -14,8 +16,8 @@ class ReportFormPage extends StatefulWidget {
 }
 
 class _ReportFormPageState extends State<ReportFormPage> {
-  static const Color red = Color(0xFFD2002F);
-  static const Color blush = Color(0xFFFFECED);
+  static const Color red = SigapColors.sigap;
+  static const Color blush = SigapColors.blush;
 
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _addressController = TextEditingController();
@@ -191,8 +193,9 @@ class _ReportFormPageState extends State<ReportFormPage> {
       if (!mounted) return;
 
       if (exception.statusCode == 401) {
-        Navigator.of(context)
-            .pushNamedAndRemoveUntil('/welcome', (route) => false);
+        Navigator.of(
+          context,
+        ).pushNamedAndRemoveUntil('/welcome', (route) => false);
       } else {
         _showMessage(exception.message);
       }
@@ -232,9 +235,23 @@ class _ReportFormPageState extends State<ReportFormPage> {
   }
 
   void _showMessage(String message) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message), backgroundColor: red));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message), backgroundColor: red));
   }
+
+  Widget _sectionKicker(String label) => Padding(
+    padding: const EdgeInsets.only(bottom: 10),
+    child: Text(
+      label,
+      style: const TextStyle(
+        fontSize: 10,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.7,
+        color: SigapColors.sigap,
+      ),
+    ),
+  );
 
   Widget _textField({
     required String label,
@@ -248,30 +265,42 @@ class _ReportFormPageState extends State<ReportFormPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
-        const SizedBox(height: 7),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w600,
+            color: SigapColors.ink,
+          ),
+        ),
+        const SizedBox(height: 6),
         TextFormField(
           controller: controller,
           maxLines: maxLines,
           keyboardType: keyboardType,
           validator: validator,
+          style: const TextStyle(fontSize: 13.5, color: SigapColors.ink),
           decoration: InputDecoration(
             hintText: hint,
+            hintStyle: const TextStyle(fontSize: 13, color: SigapColors.muted),
             filled: true,
-            fillColor: Colors.white,
+            fillColor: SigapColors.paper,
             suffixIcon: suffixIcon,
             suffixIconConstraints: const BoxConstraints(
               minWidth: 48,
               minHeight: 48,
             ),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(color: SigapColors.blushBorder),
+            ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(color: Color(0xFF999999)),
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(color: SigapColors.blushBorder),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(color: red),
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(color: red, width: 1.5),
             ),
           ),
         ),
@@ -284,205 +313,289 @@ class _ReportFormPageState extends State<ReportFormPage> {
     return Scaffold(
       backgroundColor: blush,
       appBar: AppBar(
-        backgroundColor: blush,
+        backgroundColor: SigapColors.paper,
         title: const Text('Lapor Kejadian'),
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(2),
+          child: ColoredBox(
+            color: SigapColors.sigap,
+            child: SizedBox(height: 2, width: double.infinity),
+          ),
+        ),
       ),
-      body: Form(
-        key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(18, 8, 18, 20),
-          children: [
-            const Text(
-              'Bantu sebarkan informasi untuk penanganan lebih cepat.',
-              style: TextStyle(fontSize: 14, height: 1.4),
-            ),
-            if (widget.guestMode) ...[
-              const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: const Color(0xFFFFD0D8)),
-                ),
-                child: const Text(
-                  'Mode guest: Anda dapat melihat dan mengisi form. Login diperlukan sebelum laporan dapat dikirim.',
-                  style: TextStyle(fontSize: 12, height: 1.4),
-                ),
-              ),
-            ],
-            const SizedBox(height: 22),
-            const Text(
-              'Jenis Bencana',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(height: 7),
-            DropdownButtonFormField<String>(
-              initialValue: _disasterType,
-              decoration: InputDecoration(
-                hintText: 'Pilih jenis bencana',
-                filled: true,
-                fillColor: Colors.white,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
-              items: disasterTypeLabels.entries
-                  .map(
-                    (entry) => DropdownMenuItem<String>(
-                      value: entry.key,
-                      child: Text(entry.value),
-                    ),
-                  )
-                  .toList(),
-              onChanged: (value) => setState(() => _disasterType = value),
-            ),
-            const SizedBox(height: 18),
-            _textField(
-              label: 'Lokasi Kejadian',
-              controller: _addressController,
-              hint: 'Alamat atau keterangan lokasi',
-              suffixIcon: IconButton(
-                onPressed: _isDetectingLocation || _isSubmitting
-                    ? null
-                    : _detectCurrentLocation,
-                tooltip: 'Deteksi lokasi saat ini',
-                color: red,
-                icon: _isDetectingLocation
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.location_pin),
-              ),
-              validator: (value) => value == null || value.trim().isEmpty
-                  ? 'Lokasi kejadian wajib diisi.'
-                  : null,
-            ),
-            if (_locationMessage != null) ...[
-              const SizedBox(height: 6),
-              Text(
-                _locationMessage!,
+      body: SigapCivicBackdrop(
+        child: Form(
+          key: _formKey,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
+            children: [
+              const Text(
+                'Bantu sebarkan informasi lapangan yang akurat agar petugas BPBD dapat merespons lebih cepat.',
                 style: TextStyle(
-                  fontSize: 12,
-                  color: _locationDetectionFailed ? red : Colors.black54,
+                  fontSize: 13,
+                  height: 1.45,
+                  color: SigapColors.slate,
                 ),
               ),
-            ],
-            const SizedBox(height: 12),
-            const Text(
-              'Koordinat lokasi diperlukan agar laporan dapat dipetakan.',
-              style: TextStyle(fontSize: 11, color: Colors.black54),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: _textField(
-                    label: 'Latitude',
-                    controller: _latitudeController,
-                    hint: 'Contoh: -6.2000000',
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                      signed: true,
+              if (widget.guestMode) ...[
+                const SizedBox(height: 12),
+                SigapCivicCard(
+                  backgroundColor: SigapColors.amberSoft,
+                  borderColor: const Color(0xFFFDE68A),
+                  padding: const EdgeInsets.all(12),
+                  child: const Text(
+                    'Mode guest: Anda dapat melihat dan mengisi form. Login diperlukan sebelum laporan dapat dikirim.',
+                    style: TextStyle(
+                      fontSize: 12,
+                      height: 1.4,
+                      color: Color(0xFF92400E),
                     ),
-                    validator: (value) =>
-                        _coordinateValidator(value, latitude: true),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _textField(
-                    label: 'Longitude',
-                    controller: _longitudeController,
-                    hint: 'Contoh: 106.8166660',
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                      signed: true,
-                    ),
-                    validator: (value) =>
-                        _coordinateValidator(value, latitude: false),
                   ),
                 ),
               ],
-            ),
-            const SizedBox(height: 18),
-            _textField(
-              label: 'Deskripsi Kejadian',
-              controller: _descriptionController,
-              hint: 'Jelaskan kejadian yang terjadi...',
-              maxLines: 5,
-              validator: (value) => value == null || value.trim().isEmpty
-                  ? 'Deskripsi kejadian wajib diisi.'
-                  : null,
-            ),
-            const SizedBox(height: 18),
-            const Text(
-              'Waktu Kejadian (Opsional)',
-              style: TextStyle(fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(height: 7),
-            OutlinedButton.icon(
-              onPressed: _chooseOccurredAt,
-              icon: const Icon(Icons.schedule),
-              label: Text(
-                _occurredAt == null
-                    ? 'Pilih tanggal dan waktu'
-                    : reportDateLabel(_occurredAt!.toIso8601String()),
-              ),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.black87,
-                backgroundColor: Colors.white,
-                minimumSize: const Size.fromHeight(48),
-                side: const BorderSide(color: Color(0xFF999999)),
-                alignment: Alignment.centerLeft,
-              ),
-            ),
-            if (_occurredAt != null)
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(
-                  onPressed: () => setState(() => _occurredAt = null),
-                  child: const Text('Hapus waktu'),
+              const SizedBox(height: 16),
+
+              // 01 / KLASIFIKASI BENCANA
+              SigapCivicCard(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _sectionKicker('01 / KLASIFIKASI BENCANA'),
+                    const Text(
+                      'Jenis Bencana',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: SigapColors.ink,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    DropdownButtonFormField<String>(
+                      initialValue: _disasterType,
+                      decoration: InputDecoration(
+                        hintText: 'Pilih jenis bencana',
+                        filled: true,
+                        fillColor: SigapColors.paper,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: const BorderSide(
+                            color: SigapColors.blushBorder,
+                          ),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: const BorderSide(
+                            color: SigapColors.blushBorder,
+                          ),
+                        ),
+                      ),
+                      items: disasterTypeLabels.entries
+                          .map(
+                            (entry) => DropdownMenuItem<String>(
+                              value: entry.key,
+                              child: Text(entry.value),
+                            ),
+                          )
+                          .toList(),
+                      onChanged: (value) =>
+                          setState(() => _disasterType = value),
+                    ),
+                  ],
                 ),
               ),
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.65),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: const Color(0xFFE7C8CD)),
-              ),
-              child: const Text(
-                'Lampiran foto/video belum didukung oleh endpoint laporan mobile. Laporan akan dikirim tanpa lampiran.',
-                style: TextStyle(fontSize: 11, height: 1.4),
-              ),
-            ),
-            const SizedBox(height: 18),
-            FilledButton(
-              onPressed: _isSubmitting ? null : _submit,
-              style: FilledButton.styleFrom(
-                backgroundColor: red,
-                minimumSize: const Size.fromHeight(50),
-              ),
-              child: _isSubmitting
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
+
+              const SizedBox(height: 14),
+
+              // 02 / LOKASI & KOORDINAT GPS
+              SigapCivicCard(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _sectionKicker('02 / LOKASI & KOORDINAT GPS'),
+                    _textField(
+                      label: 'Lokasi Kejadian',
+                      controller: _addressController,
+                      hint: 'Alamat atau keterangan lokasi',
+                      suffixIcon: IconButton(
+                        onPressed: _isDetectingLocation || _isSubmitting
+                            ? null
+                            : _detectCurrentLocation,
+                        tooltip: 'Deteksi lokasi saat ini',
+                        color: red,
+                        icon: _isDetectingLocation
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Icon(Icons.my_location_rounded),
                       ),
-                    )
-                  : Text(
-                      widget.guestMode
-                          ? 'Masuk untuk mengirim laporan'
-                          : 'Kirim Laporan',
+                      validator: (value) =>
+                          value == null || value.trim().isEmpty
+                          ? 'Lokasi kejadian wajib diisi.'
+                          : null,
                     ),
-            ),
-          ],
+                    if (_locationMessage != null) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        _locationMessage!,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          color: _locationDetectionFailed
+                              ? red
+                              : SigapColors.slate,
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 10),
+                    const Text(
+                      'Koordinat lokasi diperlukan agar laporan dapat dipetakan.',
+                      style: TextStyle(fontSize: 11, color: SigapColors.muted),
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _textField(
+                            label: 'Latitude',
+                            controller: _latitudeController,
+                            hint: '-0.9471000',
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                              signed: true,
+                            ),
+                            validator: (value) =>
+                                _coordinateValidator(value, latitude: true),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: _textField(
+                            label: 'Longitude',
+                            controller: _longitudeController,
+                            hint: '100.4172000',
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                              signed: true,
+                            ),
+                            validator: (value) =>
+                                _coordinateValidator(value, latitude: false),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 14),
+
+              // 03 / KRONOLOGI & WAKTU KEJADIAN
+              SigapCivicCard(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _sectionKicker('03 / KRONOLOGI & WAKTU KEJADIAN'),
+                    _textField(
+                      label: 'Deskripsi Kejadian',
+                      controller: _descriptionController,
+                      hint:
+                          'Jelaskan kondisi di lapangan, dampak, dan kebutuhan mendesak...',
+                      maxLines: 5,
+                      validator: (value) =>
+                          value == null || value.trim().isEmpty
+                          ? 'Deskripsi kejadian wajib diisi.'
+                          : null,
+                    ),
+                    const SizedBox(height: 14),
+                    const Text(
+                      'Waktu Kejadian (Opsional)',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: SigapColors.ink,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    OutlinedButton.icon(
+                      onPressed: _chooseOccurredAt,
+                      icon: const Icon(Icons.schedule, size: 18),
+                      label: Text(
+                        _occurredAt == null
+                            ? 'Pilih tanggal dan waktu'
+                            : reportDateLabel(_occurredAt!.toIso8601String()),
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: SigapColors.ink,
+                        backgroundColor: SigapColors.paper,
+                        minimumSize: const Size.fromHeight(48),
+                        side: const BorderSide(color: SigapColors.blushBorder),
+                        alignment: Alignment.centerLeft,
+                      ),
+                    ),
+                    if (_occurredAt != null)
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton(
+                          onPressed: () => setState(() => _occurredAt = null),
+                          child: const Text('Hapus waktu'),
+                        ),
+                      ),
+                    const SizedBox(height: 12),
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: SigapColors.blushSurface,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: SigapColors.blushBorder),
+                      ),
+                      child: const Text(
+                        'Lampiran foto/video belum didukung oleh endpoint laporan mobile. Laporan akan dikirim tanpa lampiran.',
+                        style: TextStyle(
+                          fontSize: 11,
+                          height: 1.4,
+                          color: SigapColors.slate,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 18),
+
+              FilledButton(
+                onPressed: _isSubmitting ? null : _submit,
+                style: FilledButton.styleFrom(
+                  backgroundColor: red,
+                  minimumSize: const Size.fromHeight(52),
+                ),
+                child: _isSubmitting
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : Text(
+                        widget.guestMode
+                            ? 'Masuk untuk mengirim laporan'
+                            : 'Kirim Laporan',
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+              ),
+            ],
+          ),
         ),
       ),
     );

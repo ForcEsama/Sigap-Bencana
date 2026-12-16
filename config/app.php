@@ -54,6 +54,8 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    'demo_apk_download_url' => env('DEMO_APK_DOWNLOAD_URL'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

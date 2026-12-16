@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../services/auth_service.dart';
+import '../theme/sigap_theme.dart';
+import '../widgets/sigap_civic_widgets.dart';
 import 'field_task_service.dart';
 
 class FieldDashboardPage extends StatefulWidget {
@@ -13,8 +15,8 @@ class FieldDashboardPage extends StatefulWidget {
 }
 
 class _FieldDashboardPageState extends State<FieldDashboardPage> {
-  static const Color _pink = Color(0xFFFFEEF1);
-  static const Color _red = Color(0xFFD50032);
+  static const Color _pink = Color(0xFFFFECED);
+  static const Color _red = Color(0xFFD2002F);
   final FieldTaskService _service = FieldTaskService();
   FieldTasks? _tasks;
   String? _error;
@@ -167,8 +169,15 @@ class _FieldDashboardPageState extends State<FieldDashboardPage> {
     return Scaffold(
       backgroundColor: _pink,
       appBar: AppBar(
-        backgroundColor: _pink,
+        backgroundColor: SigapColors.paper,
         title: const Text('Tugas Lapangan'),
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(2),
+          child: ColoredBox(
+            color: SigapColors.sigap,
+            child: SizedBox(height: 2, width: double.infinity),
+          ),
+        ),
         actions: [
           IconButton(
             onPressed: _loadTasks,
@@ -187,11 +196,13 @@ class _FieldDashboardPageState extends State<FieldDashboardPage> {
           ),
         ],
       ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: _red))
-          : _error != null
-          ? _messageState()
-          : _taskList(),
+      body: SigapCivicBackdrop(
+        child: _isLoading
+            ? const Center(child: CircularProgressIndicator(color: _red))
+            : _error != null
+            ? _messageState()
+            : _taskList(),
+      ),
     );
   }
 

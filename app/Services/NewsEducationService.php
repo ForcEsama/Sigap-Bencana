@@ -167,7 +167,12 @@ class NewsEducationService
 
     private function educationFeed(): array
     {
-        return $this->cache->remember('bmkg-education', 21600, fn (): array => $this->loadEducation());
+        return $this->cache->rememberStaleWhileRevalidate(
+            'bmkg-education',
+            21600,
+            fn (): array => $this->loadEducation(),
+            fn (): array => $this->loadEducation(),
+        );
     }
 
     private function loadEducation(): array
@@ -261,11 +266,11 @@ class NewsEducationService
     {
         $key = 'sigap:news-image:'.hash('sha256', $url);
         try {
-            return Cache::store('file')->remember($key, 1800, function () use ($url, $hosts): bool {
+            return Cache::store('file')->remember($key, 21600, function () use ($url, $hosts): bool {
                 if ($this->safeUrl($url, $hosts) === null) {
                     return false;
                 }
-                $response = Http::timeout(5)->connectTimeout(3)
+                $response = Http::timeout(3)->connectTimeout(2)
                     ->withOptions(['allow_redirects' => false])
                     ->head($url);
 

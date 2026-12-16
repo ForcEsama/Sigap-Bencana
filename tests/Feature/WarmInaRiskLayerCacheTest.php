@@ -34,10 +34,10 @@ class WarmInaRiskLayerCacheTest extends TestCase
         $this->fakeUpstream($upstreamHealthy);
 
         $this->artisan('inarisk:warm-cache')
-            ->expectsOutputToContain('36 sumber tersedia (0 dari cache lama), 0 sumber belum tersedia dari 12 layer.')
+            ->expectsOutputToContain('72 sumber tersedia (0 dari cache lama), 0 sumber belum tersedia dari 24 layer.')
             ->assertSuccessful();
 
-        Http::assertSentCount(36);
+        Http::assertSentCount(72);
         Http::assertSent(fn (ClientRequest $request): bool => str_contains($request->url(), '/exportImage')
             && str_contains($request->url(), 'bbox=10575007%2C-1223772%2C15694711%2C668792')
             && str_contains($request->url(), 'f=image'));
@@ -53,11 +53,11 @@ class WarmInaRiskLayerCacheTest extends TestCase
         $upstreamHealthy = false;
 
         $this->artisan('inarisk:warm-cache')
-            ->expectsOutputToContain('36 sumber tersedia (36 dari cache lama), 0 sumber belum tersedia dari 12 layer.')
+            ->expectsOutputToContain('72 sumber tersedia (72 dari cache lama), 0 sumber belum tersedia dari 24 layer.')
             ->expectsOutputToContain('memakai cache terakhir karena server GIS belum merespons.')
             ->assertSuccessful();
 
-        Http::assertSentCount(72);
+        Http::assertSentCount(144);
     }
 
     public function test_command_does_not_fail_the_schedule_when_no_cached_copy_exists(): void
@@ -67,10 +67,10 @@ class WarmInaRiskLayerCacheTest extends TestCase
         ]);
 
         $this->artisan('inarisk:warm-cache')
-            ->expectsOutputToContain('0 sumber tersedia (0 dari cache lama), 36 sumber belum tersedia dari 12 layer.')
+            ->expectsOutputToContain('0 sumber tersedia (0 dari cache lama), 72 sumber belum tersedia dari 24 layer.')
             ->assertSuccessful();
 
-        Http::assertSentCount(36);
+        Http::assertSentCount(72);
     }
 
     public function test_command_rejects_an_unknown_layer_without_contacting_upstream(): void

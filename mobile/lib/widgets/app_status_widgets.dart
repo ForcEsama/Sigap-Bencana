@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/sigap_theme.dart';
+
 /// Shared empty state for SIGAP BENCANA screens.
 class AppEmptyState extends StatelessWidget {
   const AppEmptyState({
@@ -55,7 +57,7 @@ class AppErrorState extends StatelessWidget {
     return AppStatusCard(
       compact: compact,
       icon: icon,
-      iconColor: const Color(0xFFD50032),
+      iconColor: const Color(0xFFD2002F),
       message: message,
       actionLabel: onAction == null ? null : actionLabel,
       onAction: onAction,
@@ -139,9 +141,10 @@ class AppStatusCard extends StatelessWidget {
       constraints: BoxConstraints(minHeight: compact ? 72 : 160),
       padding: EdgeInsets.all(compact ? 14 : 20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: SigapColors.paper,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFFFD0D8)),
+        border: Border.all(color: SigapColors.blushBorder),
+        boxShadow: SigapColors.cardShadows,
       ),
       child: compact
           ? Row(
@@ -216,9 +219,10 @@ class AppSkeletonList extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: SigapColors.paper,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFFFD0D8)),
+                border: Border.all(color: SigapColors.blushBorder),
+                boxShadow: SigapColors.cardShadows,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

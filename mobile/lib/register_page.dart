@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'services/auth_service.dart';
+import 'theme/sigap_theme.dart';
 import 'widgets/auth_hero.dart';
+import 'widgets/sigap_civic_widgets.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -11,10 +13,10 @@ class RegisterPage extends StatefulWidget {
 }
 
 class _RegisterPageState extends State<RegisterPage> {
-  static const Color red = Color(0xFFD50032);
-  static const Color ink = Color(0xFF241E20);
-  static const Color muted = Color(0xFF6B5B58);
-  static const Color line = Color(0xFFE7D5D2);
+  static const Color red = SigapColors.sigap;
+  static const Color ink = SigapColors.ink;
+  static const Color muted = SigapColors.muted;
+  static const Color line = SigapColors.blushBorder;
 
   final _formKey = GlobalKey<FormState>();
 
@@ -176,29 +178,27 @@ class _RegisterPageState extends State<RegisterPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, _) {
-            return SingleChildScrollView(
-              padding: const EdgeInsets.only(bottom: 32),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  AuthHero(
-                    headline: 'Laporkan, terima peringatan, cari jalur aman',
-                    description: 'Akun warga menghubungkan laporan Anda dengan petugas dan titik evakuasi terdekat.',
-                    onBack: () => Navigator.pop(context),
-                  ),
+      backgroundColor: SigapColors.blush,
+      body: SigapCivicBackdrop(
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.only(bottom: 32),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AuthHero(
+                  eyebrow: '02 / REGISTRASI WARGA',
+                  headline: 'Laporkan, terima peringatan, cari jalur aman',
+                  description:
+                      'Akun warga menghubungkan laporan Anda dengan petugas dan titik evakuasi terdekat.',
+                  onBack: () => Navigator.pop(context),
+                ),
 
-                  Container(
-                    padding: const EdgeInsets.fromLTRB(24, 22, 24, 26),
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.vertical(
-                        top: Radius.circular(28),
-                      ),
-                    ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                  child: SigapCivicCard(
+                    borderRadius: 12,
+                    padding: const EdgeInsets.fromLTRB(18, 20, 18, 20),
                     child: Form(
                       key: _formKey,
                       child: Column(
@@ -207,22 +207,23 @@ class _RegisterPageState extends State<RegisterPage> {
                           const Text(
                             'Buat akun',
                             style: TextStyle(
-                              fontSize: 26,
-                              fontWeight: FontWeight.w600,
+                              fontSize: 24,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: -0.4,
                               color: ink,
                               height: 1.15,
                             ),
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: 6),
                           const Text(
                             'Isi data untuk mulai memantau wilayah Anda.',
                             style: TextStyle(
-                              fontSize: 13.5,
-                              color: muted,
-                              height: 1.5,
+                              fontSize: 13,
+                              color: SigapColors.slate,
+                              height: 1.45,
                             ),
                           ),
-                          const SizedBox(height: 24),
+                          const SizedBox(height: 20),
 
                           _field(
                             label: 'Nama lengkap',
@@ -462,10 +463,10 @@ class _RegisterPageState extends State<RegisterPage> {
                       ),
                     ),
                   ),
-                ],
-              ),
-            );
-          },
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

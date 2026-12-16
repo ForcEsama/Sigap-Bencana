@@ -58,10 +58,10 @@ class LoginController extends Controller
             ])->onlyInput('identity');
         }
 
-        return redirect()->intended(route('home'))->with(
-            'success',
-            'Berhasil masuk ke SIGAP BENCANA!'
-        );
+        return redirect()->intended(route('home'))->with([
+            'success' => 'Berhasil masuk ke SIGAP BENCANA!',
+            'post_login_welcome' => true,
+        ]);
     }
 
     public function destroy(Request $request)

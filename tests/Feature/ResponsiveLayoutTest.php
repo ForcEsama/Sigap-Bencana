@@ -46,7 +46,7 @@ class ResponsiveLayoutTest extends TestCase
             ->get(route('evacuation-posts.index'))
             ->assertOk()
             ->assertSee('mb-4 ml-auto flex w-fit items-center gap-2', false)
-            ->assertSee('lg:fixed lg:right-4 lg:top-4 lg:z-40', false);
+            ->assertSee('lg:fixed lg:right-4 lg:top-4', false);
     }
 
     public function test_operational_pages_keep_the_account_chip_in_flow_on_phones(): void

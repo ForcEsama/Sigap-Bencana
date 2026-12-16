@@ -1,14 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'report_detail_page.dart';
-import 'report_formatters.dart';
-import 'report_service.dart';
-import 'report_form_page.dart';
 import '../sos/sos_request.dart';
 import '../sos/sos_sending_page.dart';
 import '../sos/sos_service.dart';
 import '../sos/sos_status_page.dart';
+import '../theme/sigap_theme.dart';
 import '../widgets/app_status_widgets.dart';
+import '../widgets/sigap_civic_widgets.dart';
+import 'report_detail_page.dart';
+import 'report_form_page.dart';
+import 'report_formatters.dart';
+import 'report_service.dart';
 
 class _ReportLoadResult {
   const _ReportLoadResult({this.page, this.error, this.sessionExpired = false});
@@ -37,8 +39,8 @@ class ReportListPage extends StatefulWidget {
 }
 
 class _ReportListPageState extends State<ReportListPage> {
-  static const Color red = Color(0xFFD2002F);
-  static const Color blush = Color(0xFFFFECED);
+  static const Color red = SigapColors.sigap;
+  static const Color blush = SigapColors.blush;
 
   late final ReportService _reportService =
       widget.reportService ?? ReportService();
@@ -93,8 +95,9 @@ class _ReportListPageState extends State<ReportListPage> {
 
       if (reportResult.sessionExpired || sosResult?.sessionExpired == true) {
         if (mounted) {
-          Navigator.of(context)
-              .pushNamedAndRemoveUntil('/welcome', (route) => false);
+          Navigator.of(
+            context,
+          ).pushNamedAndRemoveUntil('/welcome', (route) => false);
         }
         return;
       }
@@ -158,8 +161,9 @@ class _ReportListPageState extends State<ReportListPage> {
       return _SosLoadResult(error: exception.message);
     } catch (error) {
       debugPrint('Gagal memuat riwayat SOS: $error');
-      return _SosLoadResult(
-        error: 'Riwayat SOS belum dapat dimuat. Tarik halaman ke bawah untuk mencoba lagi.',
+      return const _SosLoadResult(
+        error:
+            'Riwayat SOS belum dapat dimuat. Tarik halaman ke bawah untuk mencoba lagi.',
       );
     }
   }
@@ -190,74 +194,151 @@ class _ReportListPageState extends State<ReportListPage> {
     );
   }
 
+  Widget _sectionHeading(String code, String title) => Padding(
+    padding: const EdgeInsets.only(top: 4, bottom: 10),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          code,
+          style: const TextStyle(
+            fontSize: 9.5,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.7,
+            color: SigapColors.sigap,
+          ),
+        ),
+        const SizedBox(height: 1),
+        Text(
+          title,
+          style: const TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.25,
+            color: SigapColors.ink,
+          ),
+        ),
+      ],
+    ),
+  );
+
   Widget _reportCard(Map<String, dynamic> report) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      color: Colors.white,
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: Color(0xFFE9DADD)),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+    final verified = report['verification_status']?.toString() == 'verified';
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: SigapCivicCard(
         onTap: () => _openReport(report),
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        borderRadius: 12,
+        padding: EdgeInsets.zero,
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                reportTypeLabel(report['disaster_type']),
-                style: const TextStyle(
-                  color: red,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 12,
+              Container(
+                width: 4,
+                color: verified ? SigapColors.emerald : SigapColors.sigap,
+              ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Text(
+                            reportTypeLabel(
+                              report['disaster_type'],
+                            ).toUpperCase(),
+                            style: const TextStyle(
+                              color: red,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 10,
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                          const Spacer(),
+                          const Icon(
+                            Icons.chevron_right,
+                            size: 18,
+                            color: SigapColors.muted,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        report['title']?.toString() ?? 'Laporan kejadian',
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.2,
+                          color: SigapColors.ink,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(
+                            Icons.location_on_outlined,
+                            size: 15,
+                            color: red,
+                          ),
+                          const SizedBox(width: 4),
+                          Expanded(
+                            child: Text(
+                              report['address']?.toString().trim().isNotEmpty ==
+                                      true
+                                  ? report['address'].toString()
+                                  : 'Alamat tidak tersedia',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: SigapColors.slate,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: [
+                          _statusChip(
+                            verificationStatusLabel(
+                              report['verification_status'],
+                            ),
+                            verified
+                                ? SigapColors.emeraldSoft
+                                : SigapColors.blush,
+                            verified
+                                ? SigapColors.emerald
+                                : SigapColors.sigapDark,
+                          ),
+                          _statusChip(
+                            handlingStatusLabel(report['handling_status']),
+                            const Color(0xFFF1F5F9),
+                            SigapColors.slate,
+                          ),
+                        ],
+                      ),
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 8),
+                        child: Divider(
+                          height: 1,
+                          color: SigapColors.blushBorder,
+                        ),
+                      ),
+                      Text(
+                        'Dilaporkan ${reportDateLabel(report['created_at'])}',
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: SigapColors.muted,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                report['title']?.toString() ?? 'Laporan kejadian',
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Icon(Icons.location_on_outlined, size: 16, color: red),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: Text(
-                      report['address']?.toString().trim().isNotEmpty == true
-                          ? report['address'].toString()
-                          : 'Alamat tidak tersedia',
-                      style: const TextStyle(fontSize: 12),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  _statusChip(
-                    verificationStatusLabel(report['verification_status']),
-                    const Color(0xFFFFE5E9),
-                  ),
-                  _statusChip(
-                    handlingStatusLabel(report['handling_status']),
-                    const Color(0xFFF0EFF0),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Dilaporkan ${reportDateLabel(report['created_at'])}',
-                style: const TextStyle(fontSize: 11, color: Colors.black54),
               ),
             ],
           ),
@@ -266,22 +347,29 @@ class _ReportListPageState extends State<ReportListPage> {
     );
   }
 
-  Widget _statusChip(String label, Color color) {
+  Widget _statusChip(String label, Color background, Color foreground) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(20),
+        color: background,
+        borderRadius: BorderRadius.circular(6),
       ),
-      child: Text(label, style: const TextStyle(fontSize: 10)),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 10,
+          fontWeight: FontWeight.w600,
+          color: foreground,
+        ),
+      ),
     );
   }
 
   Widget _body() {
     if (_isLoading) {
-      return SingleChildScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(16),
+      return const SingleChildScrollView(
+        physics: AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.all(16),
         child: AppSkeletonList(rows: 5),
       );
     }
@@ -290,14 +378,10 @@ class _ReportListPageState extends State<ReportListPage> {
         _reports.isEmpty &&
         _sosRequests.isEmpty &&
         _pendingSosRequests.isEmpty) {
-      return _messageState(
-        icon: Icons.cloud_off_outlined,
-        title: 'Laporan belum dapat dimuat',
-        message: _error!,
-        action: TextButton.icon(
-          onPressed: _loadReports,
-          icon: const Icon(Icons.refresh),
-          label: const Text('Coba lagi'),
+      return Padding(
+        padding: const EdgeInsets.all(20),
+        child: Center(
+          child: AppErrorState(message: _error!, onAction: _loadReports),
         ),
       );
     }
@@ -306,15 +390,16 @@ class _ReportListPageState extends State<ReportListPage> {
         _sosRequests.isEmpty &&
         _pendingSosRequests.isEmpty &&
         _sosError == null) {
-      return _messageState(
-        icon: Icons.assignment_outlined,
-        title: 'Belum ada laporan',
-        message: 'Laporan yang kamu kirim akan muncul di sini.',
-        action: FilledButton.icon(
-          onPressed: _openCreateForm,
-          icon: const Icon(Icons.add),
-          label: const Text('Buat laporan'),
-          style: FilledButton.styleFrom(backgroundColor: red),
+      return Padding(
+        padding: const EdgeInsets.all(20),
+        child: Center(
+          child: AppEmptyState(
+            icon: Icons.assignment_outlined,
+            title: 'Belum ada laporan',
+            message: 'Laporan yang kamu kirim akan muncul di sini.',
+            actionLabel: 'Buat laporan',
+            onAction: _openCreateForm,
+          ),
         ),
       );
     }
@@ -325,14 +410,24 @@ class _ReportListPageState extends State<ReportListPage> {
       child: ListView(
         key: const PageStorageKey('reports-list-scroll'),
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
         children: [
           if (_reportsFromCache || _sosFromCache)
-            const Padding(
-              padding: EdgeInsets.only(bottom: 10),
-              child: Text(
-                'Offline · riwayat berasal dari data terakhir yang tersimpan.',
-                style: TextStyle(fontSize: 12, color: Color(0xFF765500)),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 9,
+                ),
+                decoration: BoxDecoration(
+                  color: SigapColors.amberSoft,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Text(
+                  'Offline · riwayat berasal dari data terakhir yang tersimpan.',
+                  style: TextStyle(fontSize: 11.5, color: Color(0xFF92400E)),
+                ),
               ),
             ),
           if (_error != null)
@@ -348,46 +443,34 @@ class _ReportListPageState extends State<ReportListPage> {
               padding: const EdgeInsets.only(bottom: 10),
               child: Text(
                 _sosError!,
-                style: const TextStyle(color: Color(0xFF77717A), fontSize: 12),
+                style: const TextStyle(color: SigapColors.muted, fontSize: 12),
               ),
             ),
           if (_sosRequests.isNotEmpty || _sosError == null) ...[
-            const Padding(
-              padding: EdgeInsets.only(bottom: 9),
-              child: Text(
-                'Permintaan SOS',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
-              ),
-            ),
+            _sectionHeading('01 / DARURAT TERKIRIM', 'Permintaan SOS'),
             if (_sosRequests.isNotEmpty)
               ..._sosRequests.map(_sosCard)
             else
               const Padding(
                 padding: EdgeInsets.only(bottom: 14),
-                child: Text(
-                  'Belum ada permintaan SOS yang dikirim.',
-                  style: TextStyle(color: Color(0xFF77717A), fontSize: 13),
+                child: SigapCivicCard(
+                  padding: EdgeInsets.all(14),
+                  child: Text(
+                    'Belum ada permintaan SOS yang dikirim.',
+                    style: TextStyle(color: SigapColors.muted, fontSize: 12.5),
+                  ),
                 ),
               ),
           ],
           if (_pendingSosRequests.isNotEmpty) ...[
-            const Padding(
-              padding: EdgeInsets.only(top: 4, bottom: 9),
-              child: Text(
-                'Belum Terkirim dari Perangkat',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
-              ),
+            _sectionHeading(
+              '02 / ANTREAN OFFLINE',
+              'Belum Terkirim dari Perangkat',
             ),
             ..._pendingSosRequests.map(_pendingSosCard),
           ],
           if (_reports.isNotEmpty)
-            const Padding(
-              padding: EdgeInsets.only(top: 4, bottom: 9),
-              child: Text(
-                'Laporan Kejadian',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
-              ),
-            ),
+            _sectionHeading('03 / PARTISIPASI WARGA', 'Laporan Kejadian'),
           ..._reports.map(_reportCard),
           if (_currentPage < _lastPage)
             Center(
@@ -409,64 +492,76 @@ class _ReportListPageState extends State<ReportListPage> {
     );
   }
 
-  Widget _sosCard(SosRequest request) => Card(
-    margin: const EdgeInsets.only(bottom: 12),
-    color: Colors.white,
-    elevation: 0,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(12),
-      side: const BorderSide(color: Color(0xFFE9DADD)),
-    ),
-    child: InkWell(
-      borderRadius: BorderRadius.circular(12),
+  Widget _sosCard(SosRequest request) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: SigapCivicCard(
       onTap: () => Navigator.of(context).push<void>(
         MaterialPageRoute<void>(
           builder: (_) =>
               SosStatusPage(sosRequestId: request.id, initialRequest: request),
         ),
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Icon(Icons.sos, color: red, size: 20),
-                const SizedBox(width: 7),
-                Text(
-                  request.reference,
-                  style: const TextStyle(
-                    color: red,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 12,
+      borderRadius: 12,
+      borderColor: SigapColors.sigap,
+      borderWidth: 1.2,
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: SigapColors.sigap,
+                  borderRadius: BorderRadius.circular(5),
+                ),
+                child: const Text(
+                  'SOS',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
-                const Spacer(),
-                const Icon(Icons.chevron_right),
-              ],
+              ),
+              const SizedBox(width: 8),
+              Text(
+                request.reference,
+                style: const TextStyle(
+                  color: red,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 12,
+                ),
+              ),
+              const Spacer(),
+              const Icon(Icons.chevron_right, color: SigapColors.muted),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            sosDisasterTypeLabel(request.disasterType),
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: SigapColors.ink,
             ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            request.statusLabel,
+            style: const TextStyle(color: SigapColors.slate, fontSize: 12),
+          ),
+          if (request.address?.isNotEmpty == true) ...[
             const SizedBox(height: 5),
             Text(
-              sosDisasterTypeLabel(request.disasterType),
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+              request.address!,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 12, color: SigapColors.muted),
             ),
-            const SizedBox(height: 6),
-            Text(
-              request.statusLabel,
-              style: const TextStyle(color: Colors.black54, fontSize: 12),
-            ),
-            if (request.address?.isNotEmpty == true) ...[
-              const SizedBox(height: 5),
-              Text(
-                request.address!,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12),
-              ),
-            ],
           ],
-        ),
+        ],
       ),
     ),
   );
@@ -477,62 +572,37 @@ class _ReportListPageState extends State<ReportListPage> {
     final latitude = (request['latitude'] as num?)?.toDouble();
     final longitude = (request['longitude'] as num?)?.toDouble();
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      color: const Color(0xFFFFF4D6),
-      elevation: 0,
-      child: ListTile(
-        leading: const Icon(Icons.cloud_off_outlined, color: red),
-        title: Text(sosDisasterTypeLabel(disasterType)),
-        subtitle: const Text(
-          'Tersimpan di perangkat. Belum terkirim ke server atau diterima petugas.',
-        ),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: clientRequestId.isEmpty || latitude == null || longitude == null
-            ? null
-            : () => Navigator.of(context).push<void>(
-                MaterialPageRoute<void>(
-                  builder: (_) => SosSendingPage(
-                    disasterType: disasterType,
-                    latitude: latitude,
-                    longitude: longitude,
-                    address: request['address']?.toString() ?? '',
-                    clientRequestId: clientRequestId,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: SigapCivicCard(
+        backgroundColor: SigapColors.amberSoft,
+        borderColor: const Color(0xFFFDE68A),
+        padding: EdgeInsets.zero,
+        child: ListTile(
+          leading: const Icon(Icons.cloud_off_outlined, color: red),
+          title: Text(
+            sosDisasterTypeLabel(disasterType),
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+          subtitle: const Text(
+            'Tersimpan di perangkat. Belum terkirim ke server atau diterima petugas.',
+            style: TextStyle(fontSize: 11.5),
+          ),
+          trailing: const Icon(Icons.chevron_right),
+          onTap:
+              clientRequestId.isEmpty || latitude == null || longitude == null
+              ? null
+              : () => Navigator.of(context).push<void>(
+                  MaterialPageRoute<void>(
+                    builder: (_) => SosSendingPage(
+                      disasterType: disasterType,
+                      latitude: latitude,
+                      longitude: longitude,
+                      address: request['address']?.toString() ?? '',
+                      clientRequestId: clientRequestId,
+                    ),
                   ),
                 ),
-              ),
-      ),
-    );
-  }
-
-  Widget _messageState({
-    required IconData icon,
-    required String title,
-    required String message,
-    required Widget action,
-  }) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 52, color: Colors.black38),
-            const SizedBox(height: 12),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 12, color: Colors.black54),
-            ),
-            const SizedBox(height: 12),
-            action,
-          ],
         ),
       ),
     );
@@ -543,21 +613,32 @@ class _ReportListPageState extends State<ReportListPage> {
     return Scaffold(
       backgroundColor: blush,
       appBar: AppBar(
-        backgroundColor: blush,
+        backgroundColor: SigapColors.paper,
         title: const Text('Riwayat Laporan Saya'),
-      ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Padding(
-            padding: EdgeInsets.fromLTRB(16, 4, 16, 0),
-            child: Text(
-              'Pantau laporan kejadian yang sudah kamu kirim.',
-              style: TextStyle(fontSize: 12, color: Colors.black54),
-            ),
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(2),
+          child: ColoredBox(
+            color: SigapColors.sigap,
+            child: SizedBox(height: 2, width: double.infinity),
           ),
-          Expanded(child: _body()),
-        ],
+        ),
+      ),
+      body: SigapCivicBackdrop(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+              color: const Color(0xB8FFFFFF),
+              child: const Text(
+                'Pantau status verifikasi dan penanganan laporan kejadian serta permintaan SOS Anda.',
+                style: TextStyle(fontSize: 12, color: SigapColors.slate),
+              ),
+            ),
+            Expanded(child: _body()),
+          ],
+        ),
       ),
       bottomNavigationBar: SafeArea(
         minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
@@ -567,7 +648,7 @@ class _ReportListPageState extends State<ReportListPage> {
           label: const Text('Lapor Kejadian'),
           style: FilledButton.styleFrom(
             backgroundColor: red,
-            minimumSize: const Size.fromHeight(48),
+            minimumSize: const Size.fromHeight(50),
           ),
         ),
       ),

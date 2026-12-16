@@ -17,6 +17,7 @@
 </style>
 
 <header class="relative mb-4 ml-auto flex w-fit items-center gap-2 rounded-xl border border-gray-200 bg-white px-2 py-2 shadow-sm lg:fixed lg:right-4 lg:top-4 lg:z-40 lg:mb-0" aria-label="Akun dan notifikasi">
+    <x-theme-toggle />
     @include('components.notification-bell')
     <span class="h-6 w-px bg-gray-200" aria-hidden="true"></span>
     <a wire:navigate href="{{ route('profile.edit') }}" class="flex items-center gap-2 rounded-lg px-1 py-1 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-sigap" aria-label="Profil {{ $operationalUser->name }}">
@@ -24,3 +25,4 @@
         <span class="hidden max-w-32 truncate text-sm text-gray-700 sm:inline">{{ $operationalUser->name }}</span>
     </a>
 </header>
+<div class="hidden h-14 lg:block" aria-hidden="true"></div>

@@ -93,6 +93,30 @@ class AuthenticationTest extends TestCase
         $this->get('/home')->assertOk();
     }
 
+    public function test_home_plays_the_welcome_transition_only_once_after_login(): void
+    {
+        $user = User::factory()->create([
+            'name' => 'Rani Pengguna',
+            'email' => 'welcome@example.test',
+            'password' => Hash::make('Password123'),
+        ]);
+
+        $this->post('/login', [
+            'identity' => $user->email,
+            'password' => 'Password123',
+        ])->assertRedirect('/home')
+            ->assertSessionHas('post_login_welcome', true);
+
+        $this->get('/home')
+            ->assertOk()
+            ->assertSee('data-post-login-transition', false)
+            ->assertSee('Selamat datang, Rani');
+
+        $this->get('/home')
+            ->assertOk()
+            ->assertDontSee('data-post-login-transition', false);
+    }
+
     public function test_remembered_web_login_restores_authentication_without_the_session(): void
     {
         $user = User::factory()->create([

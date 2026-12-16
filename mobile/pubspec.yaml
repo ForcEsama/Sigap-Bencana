@@ -40,6 +40,9 @@ dependencies:
   http: ^1.6.0
   flutter_secure_storage: ^11.2.0
   url_launcher: ^6.3.3
+  web: ^1.1.2
+  flutter_map: ^8.4.0
+  latlong2: ^0.10.1
 
 dev_dependencies:
   flutter_test:
@@ -67,7 +70,7 @@ flutter:
     - assets/images/
     - assets/images/evacuation/
     - assets/images/emergency-contacts/
-  
+
   fonts:
     - family: Poppins
       fonts:
