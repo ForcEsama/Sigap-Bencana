@@ -80,7 +80,9 @@ COPY --from=frontend --chown=www-data:www-data /app/public/build ./public/build
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh \
     && chmod +x /usr/local/bin/entrypoint.sh \
+    && rm -f bootstrap/cache/*.php \
     && mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+    && php artisan package:discover --no-interaction \
     && chown -R www-data:www-data storage bootstrap/cache
 
 EXPOSE 10000
