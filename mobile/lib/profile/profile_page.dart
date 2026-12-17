@@ -218,9 +218,10 @@ class _ProfilePageState extends State<ProfilePage> {
   @override
   Widget build(BuildContext context) {
     final profile = _profile;
+    final dark = SigapColors.isDark(context);
 
     return Scaffold(
-      backgroundColor: SigapColors.blush,
+      backgroundColor: SigapColors.canvasOf(context),
       extendBody: true,
       body: SigapCivicBackdrop(
         child: SafeArea(
@@ -230,15 +231,15 @@ class _ProfilePageState extends State<ProfilePage> {
               // Crisp Swiss Masthead with 2px crimson bottom hairline
               Container(
                 padding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
-                decoration: const BoxDecoration(
-                  color: SigapColors.paper,
-                  border: Border(
+                decoration: BoxDecoration(
+                  color: SigapColors.surfaceOf(context),
+                  border: const Border(
                     bottom: BorderSide(color: SigapColors.sigap, width: 2),
                   ),
                 ),
                 child: Row(
                   children: [
-                    const Column(
+                    Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
@@ -247,40 +248,42 @@ class _ProfilePageState extends State<ProfilePage> {
                             fontSize: 10,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 0.9,
-                            color: SigapColors.sigap,
-                            fontFeatures: [FontFeature.tabularFigures()],
+                            color: SigapColors.accentOf(context),
+                            fontFeatures: const [FontFeature.tabularFigures()],
                           ),
                         ),
-                        SizedBox(height: 1),
+                        const SizedBox(height: 1),
                         Text(
                           'Profil Saya',
                           style: TextStyle(
                             fontSize: 19,
                             fontWeight: FontWeight.w700,
                             letterSpacing: -0.4,
-                            color: SigapColors.ink,
+                            color: SigapColors.inkOf(context),
                           ),
                         ),
                       ],
                     ),
                     const Spacer(),
+                    const SigapThemeToggleButton(),
+                    const SizedBox(width: 6),
                     IconButton(
                       onPressed: () => _openProfilePage(
                         const NotificationPreferencesPage(),
                       ),
                       tooltip: 'Preferensi Notifikasi',
                       style: IconButton.styleFrom(
-                        backgroundColor: SigapColors.blush,
-                        foregroundColor: SigapColors.sigapDark,
-                        minimumSize: const Size(42, 42),
+                        backgroundColor: SigapColors.tintOf(context),
+                        foregroundColor: SigapColors.accentDarkOf(context),
+                        minimumSize: const Size(40, 40),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
-                          side: const BorderSide(
-                            color: SigapColors.blushBorder,
+                          side: BorderSide(
+                            color: SigapColors.borderOf(context),
                           ),
                         ),
                       ),
-                      icon: const Icon(Icons.tune_rounded, size: 20),
+                      icon: const Icon(Icons.tune_rounded, size: 19),
                     ),
                   ],
                 ),
@@ -309,22 +312,24 @@ class _ProfilePageState extends State<ProfilePage> {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               _identityCard(profile!),
+                              const SizedBox(height: 14),
+                              _appearanceToggleCard(dark),
                               const SizedBox(height: 18),
                               _sectionHeader('01', 'Akun & Kesiapsiagaan'),
                               const SizedBox(height: 10),
                               _menuGroup([
                                 _ProfileMenuRow(
                                   icon: Icons.person_outline_rounded,
-                                  accent: SigapColors.sigap,
-                                  tint: SigapColors.blush,
+                                  accent: SigapColors.accentOf(context),
+                                  tint: SigapColors.tintOf(context),
                                   title: 'Data Pribadi',
                                   subtitle: 'Lihat dan edit informasi akun',
                                   onTap: _openPersonalInfo,
                                 ),
                                 _ProfileMenuRow(
                                   icon: Icons.location_on_outlined,
-                                  accent: SigapColors.sigapDark,
-                                  tint: SigapColors.blush,
+                                  accent: SigapColors.accentDarkOf(context),
+                                  tint: SigapColors.tintOf(context),
                                   title: 'Lokasi Tersimpan',
                                   subtitle:
                                       'Kelola alamat domisili dan lokasi penting',
@@ -335,7 +340,9 @@ class _ProfilePageState extends State<ProfilePage> {
                                 _ProfileMenuRow(
                                   icon: Icons.notifications_none_rounded,
                                   accent: SigapColors.amber,
-                                  tint: SigapColors.amberSoft,
+                                  tint: dark
+                                      ? SigapColors.amberDarkSoft
+                                      : SigapColors.amberSoft,
                                   title: 'Preferensi Notifikasi',
                                   subtitle:
                                       'Atur jenis peringatan yang diterima',
@@ -346,7 +353,9 @@ class _ProfilePageState extends State<ProfilePage> {
                                 _ProfileMenuRow(
                                   icon: Icons.phone_in_talk_outlined,
                                   accent: SigapColors.emerald,
-                                  tint: SigapColors.emeraldSoft,
+                                  tint: dark
+                                      ? SigapColors.emeraldDarkSoft
+                                      : SigapColors.emeraldSoft,
                                   title: 'Kontak Darurat',
                                   subtitle:
                                       'Lihat nomor layanan darurat tersedia',
@@ -356,8 +365,10 @@ class _ProfilePageState extends State<ProfilePage> {
                                 ),
                                 _ProfileMenuRow(
                                   icon: Icons.folder_open_rounded,
-                                  accent: SigapColors.ink,
-                                  tint: const Color(0xFFF3F4F6),
+                                  accent: SigapColors.inkOf(context),
+                                  tint: dark
+                                      ? SigapColors.darkSurfaceAlt
+                                      : const Color(0xFFF3F4F6),
                                   title: 'Riwayat Laporan',
                                   subtitle:
                                       'Lihat laporan yang pernah Anda kirim',
@@ -370,8 +381,10 @@ class _ProfilePageState extends State<ProfilePage> {
                               _menuGroup([
                                 _ProfileMenuRow(
                                   icon: Icons.help_outline_rounded,
-                                  accent: SigapColors.ink,
-                                  tint: const Color(0xFFF3F4F6),
+                                  accent: SigapColors.inkOf(context),
+                                  tint: dark
+                                      ? SigapColors.darkSurfaceAlt
+                                      : const Color(0xFFF3F4F6),
                                   title: 'Pusat Bantuan',
                                   subtitle: 'Pertanyaan umum dan panduan',
                                   onTap: () => _openProfilePage(
@@ -380,8 +393,10 @@ class _ProfilePageState extends State<ProfilePage> {
                                 ),
                                 _ProfileMenuRow(
                                   icon: Icons.info_outline_rounded,
-                                  accent: SigapColors.slate,
-                                  tint: const Color(0xFFF3F4F6),
+                                  accent: SigapColors.slateOf(context),
+                                  tint: dark
+                                      ? SigapColors.darkSurfaceAlt
+                                      : const Color(0xFFF3F4F6),
                                   title: 'Tentang Aplikasi',
                                   subtitle: 'SIGAP BENCANA · Versi 1.0.0',
                                   onTap: () => _openProfilePage(
@@ -393,32 +408,32 @@ class _ProfilePageState extends State<ProfilePage> {
                               SigapCivicCard(
                                 onTap: _logout,
                                 borderRadius: 12,
-                                borderColor: SigapColors.blushLine,
+                                borderColor: SigapColors.lineOf(context),
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 14,
                                   vertical: 13,
                                 ),
-                                child: const Row(
+                                child: Row(
                                   children: [
                                     Icon(
                                       Icons.logout_rounded,
-                                      color: SigapColors.sigap,
+                                      color: SigapColors.accentOf(context),
                                       size: 20,
                                     ),
-                                    SizedBox(width: 12),
+                                    const SizedBox(width: 12),
                                     Expanded(
                                       child: Text(
                                         'Keluar dari Akun',
                                         style: TextStyle(
                                           fontSize: 13.5,
                                           fontWeight: FontWeight.w700,
-                                          color: SigapColors.sigap,
+                                          color: SigapColors.accentOf(context),
                                         ),
                                       ),
                                     ),
                                     Icon(
                                       Icons.chevron_right_rounded,
-                                      color: SigapColors.sigap,
+                                      color: SigapColors.accentOf(context),
                                       size: 20,
                                     ),
                                   ],
@@ -440,33 +455,104 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
+  Widget _appearanceToggleCard(bool dark) {
+    return Builder(
+      builder: (cardContext) {
+        Offset? cardOrigin() {
+          final renderObject = cardContext.findRenderObject();
+          if (renderObject is RenderBox && renderObject.hasSize) {
+            return renderObject.localToGlobal(
+              Offset(renderObject.size.width - 36, renderObject.size.height * 0.5),
+            );
+          }
+          return null;
+        }
+
+        return SigapCivicCard(
+          onTap: () => SigapThemeController.toggle(origin: cardOrigin()),
+          borderRadius: 12,
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
+          child: Row(
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: SigapColors.tintOf(context),
+                  borderRadius: BorderRadius.circular(9),
+                ),
+                child: Icon(
+                  dark ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
+                  color: SigapColors.accentOf(context),
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Mode Gelap',
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
+                        color: SigapColors.inkOf(context),
+                      ),
+                    ),
+                    const SizedBox(height: 1),
+                    Text(
+                      dark
+                          ? 'Aktif · nyaman untuk cahaya rendah'
+                          : 'Nonaktif · tampilan terang standar',
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: SigapColors.mutedOf(context),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Switch.adaptive(
+                value: dark,
+                activeTrackColor: SigapColors.sigap,
+                onChanged: (value) =>
+                    SigapThemeController.setDark(value, origin: cardOrigin()),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   Widget _sectionHeader(String index, String title) {
     return Container(
       padding: const EdgeInsets.only(top: 10),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(
-          top: BorderSide(color: SigapColors.blushLine, width: 1),
+          top: BorderSide(color: SigapColors.lineOf(context), width: 1),
         ),
       ),
       child: Row(
         children: [
           Text(
             index,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w700,
-              color: SigapColors.sigap,
-              fontFeatures: [FontFeature.tabularFigures()],
+              color: SigapColors.accentOf(context),
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
           const SizedBox(width: 8),
           Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 15.5,
               fontWeight: FontWeight.w700,
               letterSpacing: -0.25,
-              color: SigapColors.ink,
+              color: SigapColors.inkOf(context),
             ),
           ),
         ],
@@ -691,10 +777,10 @@ class _ProfilePageState extends State<ProfilePage> {
         children: [
           for (final entry in items.indexed) ...[
             if (entry.$1 > 0)
-              const Divider(
+              Divider(
                 height: 1,
                 indent: 62,
-                color: SigapColors.blushBorder,
+                color: SigapColors.borderOf(context),
               ),
             InkWell(
               onTap: entry.$2.onTap,
@@ -725,10 +811,10 @@ class _ProfilePageState extends State<ProfilePage> {
                         children: [
                           Text(
                             entry.$2.title,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 13.5,
                               fontWeight: FontWeight.w600,
-                              color: SigapColors.ink,
+                              color: SigapColors.inkOf(context),
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -736,19 +822,19 @@ class _ProfilePageState extends State<ProfilePage> {
                             entry.$2.subtitle,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
-                              color: SigapColors.muted,
+                              color: SigapColors.mutedOf(context),
                             ),
                           ),
                         ],
                       ),
                     ),
                     const SizedBox(width: 6),
-                    const Icon(
+                    Icon(
                       Icons.chevron_right_rounded,
                       size: 20,
-                      color: SigapColors.muted,
+                      color: SigapColors.mutedOf(context),
                     ),
                   ],
                 ),
@@ -826,17 +912,21 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
         children: [
           for (final entry in rows.indexed) ...[
             if (entry.$1 > 0)
-              const Divider(
+              Divider(
                 height: 1,
                 indent: 48,
-                color: SigapColors.blushBorder,
+                color: SigapColors.borderOf(context),
               ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(entry.$2.$1, color: SigapColors.sigap, size: 19),
+                  Icon(
+                    entry.$2.$1,
+                    color: SigapColors.accentOf(context),
+                    size: 19,
+                  ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -844,19 +934,19 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
                       children: [
                         Text(
                           entry.$2.$2,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
-                            color: SigapColors.muted,
+                            color: SigapColors.mutedOf(context),
                           ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           entry.$2.$3,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w600,
-                            color: SigapColors.ink,
+                            color: SigapColors.inkOf(context),
                           ),
                         ),
                       ],
@@ -874,30 +964,30 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
   Widget _sectionLabel(String index, String title) {
     return Container(
       padding: const EdgeInsets.only(top: 10),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(
-          top: BorderSide(color: SigapColors.blushLine, width: 1),
+          top: BorderSide(color: SigapColors.lineOf(context), width: 1),
         ),
       ),
       child: Row(
         children: [
           Text(
             index,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w700,
-              color: SigapColors.sigap,
-              fontFeatures: [FontFeature.tabularFigures()],
+              color: SigapColors.accentOf(context),
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
           const SizedBox(width: 8),
           Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 15.5,
               fontWeight: FontWeight.w700,
               letterSpacing: -0.25,
-              color: SigapColors.ink,
+              color: SigapColors.inkOf(context),
             ),
           ),
         ],
@@ -910,10 +1000,10 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
     final name = _profile['name']?.toString() ?? 'Pengguna';
 
     return Scaffold(
-      backgroundColor: SigapColors.blush,
+      backgroundColor: SigapColors.canvasOf(context),
       appBar: AppBar(
-        backgroundColor: SigapColors.paper,
-        foregroundColor: SigapColors.ink,
+        backgroundColor: SigapColors.surfaceOf(context),
+        foregroundColor: SigapColors.inkOf(context),
         title: const Text('Data Pribadi'),
         bottom: const PreferredSize(
           preferredSize: Size.fromHeight(2),
@@ -927,7 +1017,9 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
             padding: const EdgeInsets.only(right: 8),
             child: TextButton.icon(
               onPressed: _editProfile,
-              style: TextButton.styleFrom(foregroundColor: SigapColors.sigap),
+              style: TextButton.styleFrom(
+                foregroundColor: SigapColors.accentOf(context),
+              ),
               icon: const Icon(Icons.edit_outlined, size: 17),
               label: const Text(
                 'Edit',
@@ -949,7 +1041,7 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
                     width: 56,
                     height: 56,
                     decoration: BoxDecoration(
-                      color: SigapColors.blush,
+                      color: SigapColors.tintOf(context),
                       shape: BoxShape.circle,
                       border: Border.all(
                         color: SigapColors.sigap,
@@ -959,10 +1051,10 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
                     alignment: Alignment.center,
                     child: Text(
                       _initials(name),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w700,
-                        color: SigapColors.sigapDark,
+                        color: SigapColors.accentDarkOf(context),
                       ),
                     ),
                   ),
@@ -975,11 +1067,11 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
                           name,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.w700,
                             letterSpacing: -0.3,
-                            color: SigapColors.ink,
+                            color: SigapColors.inkOf(context),
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -987,9 +1079,9 @@ class _ProfileDetailsPageState extends State<ProfileDetailsPage> {
                           _profile['email']?.toString() ?? '—',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
-                            color: SigapColors.slate,
+                            color: SigapColors.slateOf(context),
                           ),
                         ),
                       ],
@@ -1245,21 +1337,21 @@ class _EditProfilePageState extends State<EditProfilePage> {
         children: [
           Text(
             index,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w700,
-              color: SigapColors.sigap,
-              fontFeatures: [FontFeature.tabularFigures()],
+              color: SigapColors.accentOf(context),
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
           const SizedBox(width: 8),
           Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 15.5,
               fontWeight: FontWeight.w700,
               letterSpacing: -0.25,
-              color: SigapColors.ink,
+              color: SigapColors.inkOf(context),
             ),
           ),
         ],
@@ -1270,10 +1362,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: SigapColors.blush,
+      backgroundColor: SigapColors.canvasOf(context),
       appBar: AppBar(
-        backgroundColor: SigapColors.paper,
-        foregroundColor: SigapColors.ink,
+        backgroundColor: SigapColors.surfaceOf(context),
+        foregroundColor: SigapColors.inkOf(context),
         title: const Text('Edit Profil'),
         bottom: const PreferredSize(
           preferredSize: Size.fromHeight(2),

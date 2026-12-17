@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../theme/sigap_theme.dart';
 import '../evacuation_format.dart';
 import '../evacuation_route.dart';
 import '../evacuation_style.dart';
@@ -28,6 +29,28 @@ class EvacuationRouteSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isRoadRoute = route.isRoadRoute;
+    final isCalculating = route.kind == EvacuationRouteKind.calculating;
+    final headerLabel = isRoadRoute
+        ? 'Rute jalan'
+        : isCalculating
+        ? 'Menghitung rute jalan…'
+        : 'Perkiraan garis lurus';
+    final headerIcon = isRoadRoute || isCalculating
+        ? Icons.route_rounded
+        : Icons.straighten_rounded;
+    final distanceLabel = isRoadRoute ? 'Jarak tempuh' : 'Jarak garis lurus';
+    final detailText = isRoadRoute
+        ? 'Dihitung oleh ${route.provider}. Garis merah pada peta '
+              'menunjukkan rute jalan, bukan jarak garis lurus.'
+        : isCalculating
+        ? 'Sedang mengambil rute jalan. Jarak dan estimasi waktu sementara '
+              'dihitung dari garis lurus.'
+        : 'Rute jalan belum tersedia. Jarak dan estimasi waktu dihitung dari '
+              'garis lurus, bukan rute jalan. Garis putus-putus pada peta '
+              'menandai jarak tersebut. Gunakan tombol Buka navigasi untuk '
+              'petunjuk arah.';
+
     return Container(
       decoration: const BoxDecoration(
         color: EvacuationStyle.sheetBackground,
@@ -54,30 +77,20 @@ class EvacuationRouteSheet extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Container(
-                        width: 34,
-                        height: 34,
-                        decoration: const BoxDecoration(
-                          color: EvacuationStyle.accentSoft,
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.route_rounded,
-                          size: 18,
-                          color: EvacuationStyle.accent,
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      const Expanded(
-                        child: Text(
-                          'Rute jalan',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: EvacuationStyle.muted,
+                      TextButton.icon(
+                        onPressed: onBack,
+                        icon: const Icon(Icons.arrow_back_rounded, size: 16),
+                        label: const Text('Kembali ke detail'),
+                        style: TextButton.styleFrom(
+                          foregroundColor: EvacuationStyle.accent,
+                          minimumSize: const Size(0, 44),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 10,
                           ),
                         ),
                       ),
+                      const Spacer(),
                       IconButton(
                         onPressed: onClear,
                         tooltip: 'Hapus rute dari peta',
@@ -94,13 +107,32 @@ class EvacuationRouteSheet extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 2),
+                  Row(
+                    children: [
+                      Icon(
+                        headerIcon,
+                        size: 14,
+                        color: EvacuationStyle.accentText,
+                      ),
+                      const SizedBox(width: 5),
+                      Text(
+                        headerLabel,
+                        style: const TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                          color: EvacuationStyle.accentText,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 3),
                   Text(
                     route.post.name,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      fontSize: 18,
+                      fontSize: 20,
                       fontWeight: FontWeight.w700,
                       color: EvacuationStyle.ink,
                       height: 1.25,
@@ -110,7 +142,7 @@ class EvacuationRouteSheet extends StatelessWidget {
                   EvacuationFactGrid(
                     children: [
                       EvacuationFactTile(
-                        label: 'Jarak tempuh',
+                        label: distanceLabel,
                         value:
                             '${evacuationRouteDistance(route.distanceKm)} km',
                       ),
@@ -122,8 +154,7 @@ class EvacuationRouteSheet extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'Dihitung oleh ${route.provider}. Garis merah pada peta '
-                    'menunjukkan rute jalan, bukan jarak garis lurus.',
+                    detailText,
                     style: const TextStyle(
                       fontSize: 11,
                       color: EvacuationStyle.muted,
@@ -143,6 +174,7 @@ class EvacuationRouteSheet extends StatelessWidget {
                           backgroundColor: EvacuationStyle.accent,
                           foregroundColor: Colors.white,
                           textStyle: const TextStyle(
+                            fontFamily: SigapTheme.fontFamily,
                             fontSize: 13.5,
                             fontWeight: FontWeight.w600,
                           ),
@@ -162,41 +194,27 @@ class EvacuationRouteSheet extends StatelessWidget {
                       ),
                     ),
                   const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: onBack,
-                          icon: const Icon(Icons.arrow_back_rounded, size: 16),
-                          label: const Text('Kembali ke detail'),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: EvacuationStyle.ink,
-                            side: const BorderSide(
-                              color: EvacuationStyle.fieldBorder,
-                            ),
-                            minimumSize: const Size(0, 44),
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                            textStyle: const TextStyle(fontSize: 12.5),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                          ),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 44,
+                    child: OutlinedButton(
+                      onPressed: onDismiss,
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: EvacuationStyle.ink,
+                        side: const BorderSide(
+                          color: EvacuationStyle.fieldBorder,
+                        ),
+                        textStyle: const TextStyle(
+                          fontFamily: SigapTheme.fontFamily,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: TextButton(
-                          onPressed: onDismiss,
-                          style: TextButton.styleFrom(
-                            foregroundColor: EvacuationStyle.accentText,
-                            minimumSize: const Size(0, 44),
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                            textStyle: const TextStyle(fontSize: 12.5),
-                          ),
-                          child: const Text('Lihat peta'),
-                        ),
-                      ),
-                    ],
+                      child: const Text('Lihat peta'),
+                    ),
                   ),
                 ],
               ),

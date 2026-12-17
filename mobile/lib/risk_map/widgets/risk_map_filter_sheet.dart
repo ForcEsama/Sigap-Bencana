@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../theme/sigap_theme.dart';
 import '../risk_map_controller.dart';
 import '../risk_map_models.dart';
 import '../risk_map_style.dart';
@@ -602,9 +603,12 @@ Future<void> showRiskMapFilterSheet({
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (context) {
-        return ListenableBuilder(
-          listenable: controller,
-          builder: (context, _) => RiskMapFilterSheet(controller: controller),
+        return Theme(
+          data: SigapTheme.light,
+          child: ListenableBuilder(
+            listenable: controller,
+            builder: (context, _) => RiskMapFilterSheet(controller: controller),
+          ),
         );
       },
     );

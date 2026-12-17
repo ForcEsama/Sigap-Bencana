@@ -21,7 +21,6 @@ class NewsPage extends StatefulWidget {
 }
 
 class _NewsPageState extends State<NewsPage> {
-  static const Color _pink = SigapColors.blush;
   final NewsService _newsService = NewsService();
   late NewsCategory _selectedCategory;
   List<NewsArticle> _articles = [];
@@ -79,7 +78,7 @@ class _NewsPageState extends State<NewsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _pink,
+      backgroundColor: SigapColors.canvasOf(context),
       body: SigapCivicBackdrop(
         child: SafeArea(
           child: Column(
@@ -87,9 +86,9 @@ class _NewsPageState extends State<NewsPage> {
               // Swiss Editorial Masthead
               Container(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-                decoration: const BoxDecoration(
-                  color: SigapColors.paper,
-                  border: Border(
+                decoration: BoxDecoration(
+                  color: SigapColors.surfaceOf(context),
+                  border: const Border(
                     bottom: BorderSide(color: SigapColors.sigap, width: 2),
                   ),
                 ),
@@ -99,24 +98,24 @@ class _NewsPageState extends State<NewsPage> {
                     Row(
                       children: [
                         Material(
-                          color: SigapColors.blush,
+                          color: SigapColors.tintOf(context),
                           borderRadius: BorderRadius.circular(8),
                           child: InkWell(
                             onTap: () => Navigator.of(context).maybePop(),
                             borderRadius: BorderRadius.circular(8),
-                            child: const SizedBox(
+                            child: SizedBox(
                               width: 40,
                               height: 40,
                               child: Icon(
                                 Icons.arrow_back,
                                 size: 20,
-                                color: SigapColors.ink,
+                                color: SigapColors.inkOf(context),
                               ),
                             ),
                           ),
                         ),
                         const SizedBox(width: 12),
-                        const Expanded(
+                        Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -126,17 +125,17 @@ class _NewsPageState extends State<NewsPage> {
                                   fontSize: 9.5,
                                   fontWeight: FontWeight.w600,
                                   letterSpacing: 0.7,
-                                  color: SigapColors.sigap,
+                                  color: SigapColors.accentOf(context),
                                 ),
                               ),
-                              SizedBox(height: 1),
+                              const SizedBox(height: 1),
                               Text(
                                 'Berita & Edukasi',
                                 style: TextStyle(
                                   fontSize: 21,
                                   fontWeight: FontWeight.w700,
                                   letterSpacing: -0.4,
-                                  color: SigapColors.ink,
+                                  color: SigapColors.inkOf(context),
                                   height: 1.15,
                                 ),
                               ),
@@ -146,12 +145,12 @@ class _NewsPageState extends State<NewsPage> {
                       ],
                     ),
                     const SizedBox(height: 8),
-                    const Text(
+                    Text(
                       'Dapatkan informasi terbaru seputar bencana dan tingkatkan kesiapsiagaan Anda.',
                       style: TextStyle(
                         fontSize: 12.5,
                         height: 1.45,
-                        color: SigapColors.slate,
+                        color: SigapColors.slateOf(context),
                       ),
                     ),
                   ],
@@ -198,35 +197,35 @@ class _NewsPageState extends State<NewsPage> {
                               ),
                             ),
                             const SizedBox(height: 2),
-                            const Text(
+                            Text(
                               'Artikel Utama',
                               style: TextStyle(
                                 fontSize: 19,
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: -0.3,
-                                color: SigapColors.ink,
+                                color: SigapColors.inkOf(context),
                               ),
                             ),
                             const SizedBox(height: 10),
                             _buildFeaturedArticle(),
                             const SizedBox(height: 22),
-                            const Text(
+                            Text(
                               '02 / ARSIP & BACAAN LAINNYA',
                               style: TextStyle(
                                 fontSize: 9.5,
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: 0.7,
-                                color: SigapColors.sigap,
+                                color: SigapColors.accentOf(context),
                               ),
                             ),
                             const SizedBox(height: 2),
-                            const Text(
+                            Text(
                               'Artikel Lainnya',
                               style: TextStyle(
                                 fontSize: 19,
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: -0.3,
-                                color: SigapColors.ink,
+                                color: SigapColors.inkOf(context),
                               ),
                             ),
                             const SizedBox(height: 10),
@@ -361,14 +360,16 @@ class NewsFeedStatus extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dark = SigapColors.isDark(context);
+
     return Container(
       constraints: BoxConstraints(minHeight: compact ? 72 : 190),
       padding: EdgeInsets.all(compact ? 14 : 22),
       decoration: BoxDecoration(
-        color: SigapColors.paper,
+        color: SigapColors.surfaceOf(context),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: SigapColors.blushBorder),
-        boxShadow: SigapColors.cardShadows,
+        border: Border.all(color: SigapColors.borderOf(context)),
+        boxShadow: dark ? SigapColors.darkCardShadows : SigapColors.cardShadows,
       ),
       child: compact
           ? Row(
@@ -383,9 +384,9 @@ class NewsFeedStatus extends StatelessWidget {
                     ),
                   )
                 else
-                  Icon(icon, color: SigapColors.muted),
+                  Icon(icon, color: SigapColors.mutedOf(context)),
                 const SizedBox(width: 12),
-                Expanded(child: _message()),
+                Expanded(child: _message(context)),
                 if (actionLabel != null && onAction != null)
                   TextButton(onPressed: onAction, child: Text(actionLabel!)),
               ],
@@ -396,9 +397,9 @@ class NewsFeedStatus extends StatelessWidget {
                 if (showProgress)
                   const CircularProgressIndicator(color: SigapColors.sigap)
                 else
-                  Icon(icon, size: 32, color: SigapColors.muted),
+                  Icon(icon, size: 32, color: SigapColors.mutedOf(context)),
                 const SizedBox(height: 12),
-                _message(),
+                _message(context),
                 if (actionLabel != null && onAction != null) ...[
                   const SizedBox(height: 8),
                   TextButton(onPressed: onAction, child: Text(actionLabel!)),
@@ -408,13 +409,13 @@ class NewsFeedStatus extends StatelessWidget {
     );
   }
 
-  Widget _message() => Text(
+  Widget _message(BuildContext context) => Text(
     message,
     textAlign: compact ? TextAlign.start : TextAlign.center,
-    style: const TextStyle(
+    style: TextStyle(
       fontSize: 12,
       height: 1.45,
-      color: SigapColors.slate,
+      color: SigapColors.slateOf(context),
     ),
   );
 }
@@ -453,9 +454,9 @@ class _FeaturedArticleCard extends StatelessWidget {
                         article.formattedDate,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
-                          color: SigapColors.muted,
+                          color: SigapColors.mutedOf(context),
                         ),
                       ),
                     ),
@@ -464,12 +465,12 @@ class _FeaturedArticleCard extends StatelessWidget {
                 const SizedBox(height: 10),
                 Text(
                   article.title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 19,
                     height: 1.3,
                     fontWeight: FontWeight.w700,
                     letterSpacing: -0.3,
-                    color: SigapColors.ink,
+                    color: SigapColors.inkOf(context),
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -480,29 +481,29 @@ class _FeaturedArticleCard extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 11.5,
                     color: article.isSimulation
-                        ? const Color(0xFF9A5200)
-                        : SigapColors.slate,
+                        ? SigapColors.amber
+                        : SigapColors.slateOf(context),
                   ),
                 ),
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 10),
-                  child: Divider(height: 1, color: SigapColors.blushBorder),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  child: Divider(height: 1, color: SigapColors.borderOf(context)),
                 ),
-                const Row(
+                Row(
                   children: [
                     Text(
                       'Baca Selengkapnya',
                       style: TextStyle(
-                        color: SigapColors.sigap,
+                        color: SigapColors.accentOf(context),
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    SizedBox(width: 6),
+                    const SizedBox(width: 6),
                     Icon(
                       Icons.arrow_forward,
                       size: 16,
-                      color: SigapColors.sigap,
+                      color: SigapColors.accentOf(context),
                     ),
                   ],
                 ),
@@ -563,26 +564,30 @@ class _NewsListTile extends StatelessWidget {
                   article.title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13.5,
                     height: 1.3,
                     fontWeight: FontWeight.w600,
-                    color: SigapColors.ink,
+                    color: SigapColors.inkOf(context),
                   ),
                 ),
                 const SizedBox(height: 5),
                 Text(
                   article.formattedDate,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
-                    color: SigapColors.muted,
+                    color: SigapColors.mutedOf(context),
                   ),
                 ),
               ],
             ),
           ),
           const SizedBox(width: 6),
-          const Icon(Icons.chevron_right, color: SigapColors.muted, size: 20),
+          Icon(
+            Icons.chevron_right,
+            color: SigapColors.mutedOf(context),
+            size: 20,
+          ),
         ],
       ),
     );
@@ -692,10 +697,16 @@ class _CategoryButton extends StatelessWidget {
       child: OutlinedButton(
         onPressed: onPressed,
         style: OutlinedButton.styleFrom(
-          backgroundColor: selected ? SigapColors.sigap : SigapColors.paper,
-          foregroundColor: selected ? Colors.white : SigapColors.ink,
+          backgroundColor: selected
+              ? SigapColors.sigap
+              : SigapColors.surfaceOf(context),
+          foregroundColor: selected
+              ? Colors.white
+              : SigapColors.inkOf(context),
           side: BorderSide(
-            color: selected ? SigapColors.sigap : SigapColors.blushBorder,
+            color: selected
+                ? SigapColors.sigap
+                : SigapColors.borderOf(context),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 8),
           shape: RoundedRectangleBorder(

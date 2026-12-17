@@ -48,6 +48,12 @@ services:
         value: info
       - key: INARISK_WARMUP_ENABLED
         value: "false"
+      - key: ROUTING_PROVIDER
+        value: OSRM publik
+      - key: ROUTING_BASE_URL
+        value: https://router.project-osrm.org
+      - key: ROUTING_TIMEOUT
+        value: "8"
       - key: EVACUATION_DEMO_TOGGLE_ENABLED
         value: "true"
       - key: DEMO_APK_DOWNLOAD_URL

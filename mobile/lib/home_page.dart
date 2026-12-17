@@ -355,24 +355,24 @@ class _HomePageState extends State<HomePage> {
       children: [
         Row(
           children: [
-            const Text(
+            Text(
               '00',
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
-                color: SigapColors.sigap,
-                fontFeatures: [FontFeature.tabularFigures()],
+                color: SigapColors.accentOf(context),
+                fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
             const SizedBox(width: 8),
-            const Expanded(
+            Expanded(
               child: Text(
                 'BERANDA SIAGA',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 1.0,
-                  color: SigapColors.slate,
+                  color: SigapColors.slateOf(context),
                 ),
               ),
             ),
@@ -393,21 +393,21 @@ class _HomePageState extends State<HomePage> {
           greeting,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.w700,
             letterSpacing: -0.6,
             height: 1.12,
-            color: SigapColors.ink,
+            color: SigapColors.inkOf(context),
           ),
         ),
         const SizedBox(height: 4),
         Text(
           subtitle,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12.5,
             height: 1.4,
-            color: SigapColors.slate,
+            color: SigapColors.slateOf(context),
           ),
         ),
       ],
@@ -450,15 +450,17 @@ class _HomePageState extends State<HomePage> {
                         width: 40,
                         height: 40,
                         decoration: BoxDecoration(
-                          color: SigapColors.blush,
+                          color: SigapColors.tintOf(context),
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: SigapColors.blushBorder),
+                          border: Border.all(
+                            color: SigapColors.borderOf(context),
+                          ),
                         ),
                         child: Icon(
                           isAdmin
                               ? Icons.admin_panel_settings_outlined
                               : Icons.assignment_outlined,
-                          color: SigapColors.sigap,
+                          color: SigapColors.accentOf(context),
                           size: 20,
                         ),
                       ),
@@ -470,10 +472,10 @@ class _HomePageState extends State<HomePage> {
                           children: [
                             Text(
                               title,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 13.5,
                                 fontWeight: FontWeight.w700,
-                                color: SigapColors.ink,
+                                color: SigapColors.inkOf(context),
                               ),
                             ),
                             const SizedBox(height: 2),
@@ -481,10 +483,10 @@ class _HomePageState extends State<HomePage> {
                               description,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11,
                                 height: 1.35,
-                                color: SigapColors.slate,
+                                color: SigapColors.slateOf(context),
                               ),
                             ),
                           ],
@@ -539,10 +541,10 @@ class _HomePageState extends State<HomePage> {
                     Expanded(
                       child: Text(
                         message,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11.5,
                           height: 1.38,
-                          color: SigapColors.ink,
+                          color: SigapColors.inkOf(context),
                         ),
                       ),
                     ),
@@ -569,7 +571,7 @@ class _HomePageState extends State<HomePage> {
           ? 'Deteksi lokasi saat ini'
           : 'Perbarui lokasi saat ini',
       child: Material(
-        color: SigapColors.blush,
+        color: SigapColors.tintOf(context),
         borderRadius: BorderRadius.circular(100),
         child: InkWell(
           borderRadius: BorderRadius.circular(100),
@@ -579,45 +581,45 @@ class _HomePageState extends State<HomePage> {
             padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 11),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(100),
-              border: Border.all(color: SigapColors.blushBorder),
+              border: Border.all(color: SigapColors.borderOf(context)),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
+                Icon(
                   Icons.location_on_outlined,
                   size: 14,
-                  color: SigapColors.sigap,
+                  color: SigapColors.accentOf(context),
                 ),
                 const SizedBox(width: 5),
                 ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 138),
+                  constraints: const BoxConstraints(maxWidth: 116),
                   child: Text(
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
-                      color: SigapColors.sigapDark,
+                      color: SigapColors.accentDarkOf(context),
                     ),
                   ),
                 ),
                 const SizedBox(width: 3),
                 if (_isDetectingLocation)
-                  const SizedBox(
+                  SizedBox(
                     width: 12,
                     height: 12,
                     child: CircularProgressIndicator(
                       strokeWidth: 1.6,
-                      color: SigapColors.sigap,
+                      color: SigapColors.accentOf(context),
                     ),
                   )
                 else
-                  const Icon(
+                  Icon(
                     Icons.keyboard_arrow_down_rounded,
                     size: 15,
-                    color: SigapColors.sigapDark,
+                    color: SigapColors.accentDarkOf(context),
                   ),
               ],
             ),
@@ -1046,27 +1048,27 @@ class _HomePageState extends State<HomePage> {
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.near_me_rounded,
                 size: 16,
-                color: SigapColors.sigap,
+                color: SigapColors.accentOf(context),
               ),
               const SizedBox(width: 7),
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Evakuasi di Sekitar Anda',
                   style: TextStyle(
                     fontWeight: FontWeight.w700,
                     fontSize: 13.5,
-                    color: SigapColors.ink,
+                    color: SigapColors.inkOf(context),
                   ),
                 ),
               ),
               SigapStatusBadge(
                 label: 'Radius $radiusLabel km',
-                backgroundColor: SigapColors.blush,
-                foregroundColor: SigapColors.sigapDark,
-                borderColor: SigapColors.blushBorder,
+                backgroundColor: SigapColors.tintOf(context),
+                foregroundColor: SigapColors.accentDarkOf(context),
+                borderColor: SigapColors.borderOf(context),
               ),
               const SizedBox(width: 4),
               IconButton(
@@ -1079,29 +1081,29 @@ class _HomePageState extends State<HomePage> {
                 visualDensity: VisualDensity.compact,
                 constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
                 padding: EdgeInsets.zero,
-                icon: const Icon(
+                icon: Icon(
                   Icons.refresh_rounded,
                   size: 17,
-                  color: SigapColors.slate,
+                  color: SigapColors.slateOf(context),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 4),
-          const Text(
+          Text(
             'Jarak garis lurus dari lokasi terakhir. Kandidat perencanaan ditandai belum diverifikasi.',
             style: TextStyle(
               fontSize: 10.5,
-              color: SigapColors.muted,
+              color: SigapColors.mutedOf(context),
               height: 1.35,
             ),
           ),
           if (_isLoadingNearbyEvacuation && posts.isEmpty)
-            const Padding(
-              padding: EdgeInsets.only(top: 10, bottom: 4),
+            Padding(
+              padding: const EdgeInsets.only(top: 10, bottom: 4),
               child: Row(
                 children: [
-                  SizedBox(
+                  const SizedBox(
                     width: 14,
                     height: 14,
                     child: CircularProgressIndicator(
@@ -1109,10 +1111,13 @@ class _HomePageState extends State<HomePage> {
                       color: SigapColors.sigap,
                     ),
                   ),
-                  SizedBox(width: 8),
+                  const SizedBox(width: 8),
                   Text(
                     'Mencari tempat evakuasi terdekat…',
-                    style: TextStyle(fontSize: 11.5, color: SigapColors.slate),
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      color: SigapColors.slateOf(context),
+                    ),
                   ),
                 ],
               ),
@@ -1125,9 +1130,9 @@ class _HomePageState extends State<HomePage> {
                   Expanded(
                     child: Text(
                       _nearbyEvacuationError!,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
-                        color: SigapColors.slate,
+                        color: SigapColors.slateOf(context),
                       ),
                     ),
                   ),
@@ -1135,9 +1140,12 @@ class _HomePageState extends State<HomePage> {
                     onPressed: () => _loadNearbyEvacuation(
                       radiusKm: _nearbyEvacuationRadiusKm,
                     ),
-                    child: const Text(
+                    child: Text(
                       'Coba lagi',
-                      style: TextStyle(fontSize: 11, color: SigapColors.sigap),
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: SigapColors.accentOf(context),
+                      ),
                     ),
                   ),
                 ],
@@ -1151,9 +1159,9 @@ class _HomePageState extends State<HomePage> {
                   Expanded(
                     child: Text(
                       'Belum ada titik evakuasi dalam radius $radiusLabel km.',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
-                        color: SigapColors.slate,
+                        color: SigapColors.slateOf(context),
                       ),
                     ),
                   ),
@@ -1162,12 +1170,12 @@ class _HomePageState extends State<HomePage> {
                       onPressed: _isLoadingNearbyEvacuation
                           ? null
                           : () => _loadNearbyEvacuation(radiusKm: 50),
-                      child: const Text(
+                      child: Text(
                         'Perluas 50 km',
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: SigapColors.sigap,
+                          color: SigapColors.accentOf(context),
                         ),
                       ),
                     ),
@@ -1176,18 +1184,18 @@ class _HomePageState extends State<HomePage> {
             )
           else ...[
             const SizedBox(height: 10),
-            const Divider(height: 1, color: SigapColors.blushBorder),
+            Divider(height: 1, color: SigapColors.borderOf(context)),
             for (final entry in posts.take(3).indexed) ...[
               if (entry.$1 > 0)
-                const Divider(height: 1, color: SigapColors.blushBorder),
+                Divider(height: 1, color: SigapColors.borderOf(context)),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.place_outlined,
                       size: 15,
-                      color: SigapColors.sigap,
+                      color: SigapColors.accentOf(context),
                     ),
                     const SizedBox(width: 7),
                     Expanded(
@@ -1195,10 +1203,10 @@ class _HomePageState extends State<HomePage> {
                         entry.$2.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: SigapColors.ink,
+                          color: SigapColors.inkOf(context),
                         ),
                       ),
                     ),
@@ -1206,11 +1214,11 @@ class _HomePageState extends State<HomePage> {
                       const SizedBox(width: 8),
                       Text(
                         '${entry.$2.distanceKm!.toStringAsFixed(1)} km',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
-                          color: SigapColors.sigapDark,
+                          color: SigapColors.accentDarkOf(context),
                           fontWeight: FontWeight.w700,
-                          fontFeatures: [FontFeature.tabularFigures()],
+                          fontFeatures: const [FontFeature.tabularFigures()],
                         ),
                       ),
                     ],
@@ -1218,13 +1226,13 @@ class _HomePageState extends State<HomePage> {
                 ),
               ),
             ],
-            const Divider(height: 1, color: SigapColors.blushBorder),
+            Divider(height: 1, color: SigapColors.borderOf(context)),
             Align(
               alignment: Alignment.centerRight,
               child: TextButton.icon(
                 onPressed: _openEvacuation,
                 style: TextButton.styleFrom(
-                  foregroundColor: SigapColors.sigap,
+                  foregroundColor: SigapColors.accentOf(context),
                   visualDensity: VisualDensity.compact,
                 ),
                 iconAlignment: IconAlignment.end,
@@ -1249,9 +1257,9 @@ class _HomePageState extends State<HomePage> {
   }) {
     return Container(
       padding: const EdgeInsets.only(top: 10),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(
-          top: BorderSide(color: SigapColors.blushLine, width: 1),
+          top: BorderSide(color: SigapColors.lineOf(context), width: 1),
         ),
       ),
       child: Row(
@@ -1259,22 +1267,22 @@ class _HomePageState extends State<HomePage> {
         children: [
           Text(
             index,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w700,
-              color: SigapColors.sigap,
-              fontFeatures: [FontFeature.tabularFigures()],
+              color: SigapColors.accentOf(context),
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               title,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 16.5,
                 fontWeight: FontWeight.w700,
                 letterSpacing: -0.3,
-                color: SigapColors.ink,
+                color: SigapColors.inkOf(context),
               ),
             ),
           ),
@@ -1282,7 +1290,7 @@ class _HomePageState extends State<HomePage> {
             TextButton.icon(
               onPressed: onAction,
               style: TextButton.styleFrom(
-                foregroundColor: SigapColors.sigap,
+                foregroundColor: SigapColors.accentOf(context),
                 visualDensity: VisualDensity.compact,
                 padding: const EdgeInsets.symmetric(horizontal: 6),
               ),
@@ -1302,14 +1310,15 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget _servicesGrid() {
+    final dark = SigapColors.isDark(context);
     final services = <_CivicServiceItem>[
       _CivicServiceItem(
         index: '01',
         title: 'Peringatan Bencana',
         subtitle: 'BMKG & BNPB resmi',
         icon: Icons.warning_amber_rounded,
-        accent: SigapColors.sigap,
-        tint: SigapColors.blush,
+        accent: SigapColors.accentOf(context),
+        tint: SigapColors.tintOf(context),
         onTap: _openWarnings,
       ),
       _CivicServiceItem(
@@ -1318,7 +1327,7 @@ class _HomePageState extends State<HomePage> {
         subtitle: 'Kirim GPS & foto',
         icon: Icons.edit_location_alt_outlined,
         accent: SigapColors.amber,
-        tint: SigapColors.amberSoft,
+        tint: dark ? SigapColors.amberDarkSoft : SigapColors.amberSoft,
         onTap: _openReports,
       ),
       _CivicServiceItem(
@@ -1326,8 +1335,8 @@ class _HomePageState extends State<HomePage> {
         title: 'Berita & Edukasi',
         subtitle: 'Panduan siaga',
         icon: Icons.menu_book_outlined,
-        accent: SigapColors.ink,
-        tint: const Color(0xFFF3F4F6),
+        accent: SigapColors.inkOf(context),
+        tint: dark ? SigapColors.darkSurfaceAlt : const Color(0xFFF3F4F6),
         onTap: _openNews,
       ),
       _CivicServiceItem(
@@ -1336,7 +1345,7 @@ class _HomePageState extends State<HomePage> {
         subtitle: 'Posko terdekat',
         icon: Icons.night_shelter_outlined,
         accent: SigapColors.emerald,
-        tint: SigapColors.emeraldSoft,
+        tint: dark ? SigapColors.emeraldDarkSoft : SigapColors.emeraldSoft,
         onTap: _openEvacuation,
       ),
       if (widget.guestMode)
@@ -1345,8 +1354,8 @@ class _HomePageState extends State<HomePage> {
           title: 'Kontak Darurat',
           subtitle: 'Nomor penting 112',
           icon: Icons.phone_in_talk_outlined,
-          accent: SigapColors.sigap,
-          tint: SigapColors.blush,
+          accent: SigapColors.accentOf(context),
+          tint: SigapColors.tintOf(context),
           onTap: () => Navigator.of(context).pushNamed('/emergency-contacts'),
         ),
     ];
@@ -1446,8 +1455,10 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    final dark = SigapColors.isDark(context);
+
     return Scaffold(
-      backgroundColor: SigapColors.blush,
+      backgroundColor: SigapColors.canvasOf(context),
       extendBody: true,
       body: SigapCivicBackdrop(
         child: SafeArea(
@@ -1456,23 +1467,33 @@ class _HomePageState extends State<HomePage> {
             children: [
               // Crisp Swiss Masthead with 2px crimson bottom hairline
               Container(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-                decoration: const BoxDecoration(
-                  color: SigapColors.paper,
-                  border: Border(
+                padding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
+                decoration: BoxDecoration(
+                  color: SigapColors.surfaceOf(context),
+                  border: const Border(
                     bottom: BorderSide(color: SigapColors.sigap, width: 2),
                   ),
                 ),
                 child: Row(
                   children: [
                     Image.asset(
-                      'assets/images/logo.png',
-                      width: 106,
-                      height: 32,
+                      dark
+                          ? 'assets/images/logo_dark.png'
+                          : 'assets/images/logo.png',
+                      width: 102,
+                      height: 30,
                       fit: BoxFit.contain,
+                      errorBuilder: (_, _, _) => Image.asset(
+                        'assets/images/logo_sigap_putih_transparan.png',
+                        width: 102,
+                        height: 30,
+                        fit: BoxFit.contain,
+                      ),
                     ),
                     const Spacer(),
                     _currentLocationButton(),
+                    const SizedBox(width: 6),
+                    const SigapThemeToggleButton(),
                   ],
                 ),
               ),
@@ -1500,8 +1521,8 @@ class _HomePageState extends State<HomePage> {
                             icon: Icons.info_outline_rounded,
                             message:
                                 'Mode tamu: informasi publik dapat dibuka tanpa akun. Masuk untuk memakai SOS dan mengirim laporan.',
-                            accentColor: SigapColors.sigap,
-                            backgroundColor: SigapColors.paper,
+                            accentColor: SigapColors.accentOf(context),
+                            backgroundColor: SigapColors.surfaceOf(context),
                           ),
                         ],
                         if (widget.offlineMode) ...[
@@ -1511,14 +1532,16 @@ class _HomePageState extends State<HomePage> {
                             message:
                                 'Mode offline: menampilkan data terakhir yang tersimpan. SOS/laporan belum terkirim sampai server mengonfirmasi.',
                             accentColor: SigapColors.amber,
-                            backgroundColor: SigapColors.amberSoft,
+                            backgroundColor: dark
+                                ? SigapColors.amberDarkSoft
+                                : SigapColors.amberSoft,
                             trailing: IconButton(
                               onPressed: widget.onRetryConnection,
                               tooltip: 'Coba sambungkan kembali',
                               visualDensity: VisualDensity.compact,
-                              icon: const Icon(
+                              icon: Icon(
                                 Icons.refresh_rounded,
-                                color: SigapColors.ink,
+                                color: SigapColors.inkOf(context),
                                 size: 19,
                               ),
                             ),
@@ -1607,11 +1630,11 @@ class _CivicServiceCard extends StatelessWidget {
               const Spacer(),
               Text(
                 item.index,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 10.5,
                   fontWeight: FontWeight.w700,
-                  color: SigapColors.muted,
-                  fontFeatures: [FontFeature.tabularFigures()],
+                  color: SigapColors.mutedOf(context),
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
             ],
@@ -1621,12 +1644,12 @@ class _CivicServiceCard extends StatelessWidget {
             item.title,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13.5,
               fontWeight: FontWeight.w700,
               height: 1.22,
               letterSpacing: -0.2,
-              color: SigapColors.ink,
+              color: SigapColors.inkOf(context),
             ),
           ),
           const SizedBox(height: 3),
@@ -1637,9 +1660,9 @@ class _CivicServiceCard extends StatelessWidget {
                   item.subtitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
-                    color: SigapColors.muted,
+                    color: SigapColors.mutedOf(context),
                   ),
                 ),
               ),
@@ -1709,11 +1732,11 @@ class _HomeNewsCard extends StatelessWidget {
                       .toUpperCase(),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 9.5,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.6,
-                    color: SigapColors.sigap,
+                    color: SigapColors.accentOf(context),
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -1721,12 +1744,12 @@ class _HomeNewsCard extends StatelessWidget {
                   article.title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12.5,
                     height: 1.32,
                     fontWeight: FontWeight.w700,
                     letterSpacing: -0.15,
-                    color: SigapColors.ink,
+                    color: SigapColors.inkOf(context),
                   ),
                 ),
                 const SizedBox(height: 5),
@@ -1737,15 +1760,15 @@ class _HomeNewsCard extends StatelessWidget {
                         article.formattedDate,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 10.5,
-                          color: SigapColors.muted,
+                          color: SigapColors.mutedOf(context),
                         ),
                       ),
                     ),
-                    const Icon(
+                    Icon(
                       Icons.chevron_right_rounded,
-                      color: SigapColors.muted,
+                      color: SigapColors.mutedOf(context),
                       size: 18,
                     ),
                   ],

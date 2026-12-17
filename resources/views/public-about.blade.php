@@ -22,7 +22,8 @@
 <body class="min-h-screen bg-[#fff8f8] font-poppins text-gray-900">
     <div class="min-h-screen lg:flex">
         <x-guest-sidebar active="about" />
-    <main wire:transition.navigate class="min-w-0 flex-1">
+        <div class="flex min-w-0 flex-1 flex-col">
+            <main wire:transition.navigate class="flex-1">
         <x-context-bar :title="'Tentang SIGAP BENCANA'" flush />
         <div class="px-5 lg:hidden">
             <button type="button" onclick="toggleMenu()" class="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-rose-200 bg-white text-xl text-gray-700" aria-label="Buka menu"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
@@ -103,9 +104,10 @@
                 <p class="mt-2 max-w-4xl text-sm leading-6 text-amber-950">Gunakan informasi kebencanaan secara bijak. Ketersediaan dan pembaruan data bergantung pada sumber masing-masing fitur. SIGAP BENCANA bukan pengganti instruksi dari instansi berwenang; dalam kondisi darurat, ikuti arahan petugas dan informasi resmi setempat.</p>
             </div>
         </section>
-    </main>
+            </main>
 
-    <footer class="border-t border-rose-100 bg-white px-6 py-5 text-center text-xs text-gray-600 sm:text-sm">SIGAP BENCANA &copy; 2026 — Siaga, Tanggap, Selamat.</footer>
+            <footer class="border-t border-rose-100 bg-white px-6 py-5 text-center text-xs text-gray-600 sm:text-sm">SIGAP BENCANA &copy; 2026 — Siaga, Tanggap, Selamat.</footer>
+        </div>
     </div>
     <script>
         function toggleMenu() {

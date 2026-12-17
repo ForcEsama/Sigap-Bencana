@@ -145,6 +145,55 @@ class _RiskMapMapViewState extends State<RiskMapMapView> {
                     },
                   ),
                 ),
+              if (controller.userLocation case final userLoc?) ...[
+                CircleLayer(
+                  circles: [
+                    CircleMarker(
+                      point: LatLng(userLoc.latitude, userLoc.longitude),
+                      radius: userLoc.accuracyMeters < 20
+                          ? 20
+                          : userLoc.accuracyMeters,
+                      useRadiusInMeter: true,
+                      color: const Color(0xFF1686E8).withValues(alpha: 0.14),
+                      borderColor: const Color(0xFF1686E8).withValues(alpha: 0.6),
+                      borderStrokeWidth: 1,
+                    ),
+                  ],
+                ),
+                MarkerLayer(
+                  markers: [
+                    Marker(
+                      key: const ValueKey('risk-map-user-location'),
+                      point: LatLng(userLoc.latitude, userLoc.longitude),
+                      width: 34,
+                      height: 34,
+                      child: Semantics(
+                        label: 'Lokasi Anda',
+                        child: Center(
+                          child: Container(
+                            width: 18,
+                            height: 18,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF1686E8),
+                              shape: BoxShape.circle,
+                              border: Border.all(color: Colors.white, width: 3),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(
+                                    0xFF1686E8,
+                                  ).withValues(alpha: 0.28),
+                                  blurRadius: 0,
+                                  spreadRadius: 7,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
               Padding(
                 padding: const EdgeInsets.only(top: 120, right: 16),
                 child: SimpleAttributionLayer.singleLink(

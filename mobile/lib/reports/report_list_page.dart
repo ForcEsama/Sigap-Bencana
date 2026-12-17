@@ -211,11 +211,11 @@ class _ReportListPageState extends State<ReportListPage> {
         const SizedBox(height: 1),
         Text(
           title,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 17,
             fontWeight: FontWeight.w700,
             letterSpacing: -0.25,
-            color: SigapColors.ink,
+            color: SigapColors.inkOf(context),
           ),
         ),
       ],
@@ -224,124 +224,106 @@ class _ReportListPageState extends State<ReportListPage> {
 
   Widget _reportCard(Map<String, dynamic> report) {
     final verified = report['verification_status']?.toString() == 'verified';
+    final dark = SigapColors.isDark(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: SigapCivicCard(
         onTap: () => _openReport(report),
         borderRadius: 12,
-        padding: EdgeInsets.zero,
-        child: IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Container(
-                width: 4,
-                color: verified ? SigapColors.emerald : SigapColors.sigap,
-              ),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Text(
-                            reportTypeLabel(
-                              report['disaster_type'],
-                            ).toUpperCase(),
-                            style: const TextStyle(
-                              color: red,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 10,
-                              letterSpacing: 0.5,
-                            ),
-                          ),
-                          const Spacer(),
-                          const Icon(
-                            Icons.chevron_right,
-                            size: 18,
-                            color: SigapColors.muted,
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        report['title']?.toString() ?? 'Laporan kejadian',
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.2,
-                          color: SigapColors.ink,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Icon(
-                            Icons.location_on_outlined,
-                            size: 15,
-                            color: red,
-                          ),
-                          const SizedBox(width: 4),
-                          Expanded(
-                            child: Text(
-                              report['address']?.toString().trim().isNotEmpty ==
-                                      true
-                                  ? report['address'].toString()
-                                  : 'Alamat tidak tersedia',
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: SigapColors.slate,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 6,
-                        children: [
-                          _statusChip(
-                            verificationStatusLabel(
-                              report['verification_status'],
-                            ),
-                            verified
-                                ? SigapColors.emeraldSoft
-                                : SigapColors.blush,
-                            verified
-                                ? SigapColors.emerald
-                                : SigapColors.sigapDark,
-                          ),
-                          _statusChip(
-                            handlingStatusLabel(report['handling_status']),
-                            const Color(0xFFF1F5F9),
-                            SigapColors.slate,
-                          ),
-                        ],
-                      ),
-                      const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 8),
-                        child: Divider(
-                          height: 1,
-                          color: SigapColors.blushBorder,
-                        ),
-                      ),
-                      Text(
-                        'Dilaporkan ${reportDateLabel(report['created_at'])}',
-                        style: const TextStyle(
-                          fontSize: 11,
-                          color: SigapColors.muted,
-                        ),
-                      ),
-                    ],
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Text(
+                  reportTypeLabel(report['disaster_type']).toUpperCase(),
+                  style: TextStyle(
+                    color: SigapColors.accentOf(context),
+                    fontWeight: FontWeight.w700,
+                    fontSize: 10,
+                    letterSpacing: 0.5,
                   ),
                 ),
+                const Spacer(),
+                Icon(
+                  Icons.chevron_right,
+                  size: 18,
+                  color: SigapColors.mutedOf(context),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              report['title']?.toString() ?? 'Laporan kejadian',
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.2,
+                color: SigapColors.inkOf(context),
               ),
-            ],
-          ),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  Icons.location_on_outlined,
+                  size: 15,
+                  color: SigapColors.accentOf(context),
+                ),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Text(
+                    report['address']?.toString().trim().isNotEmpty == true
+                        ? report['address'].toString()
+                        : 'Alamat tidak tersedia',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: SigapColors.slateOf(context),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                _statusChip(
+                  verificationStatusLabel(report['verification_status']),
+                  verified
+                      ? (dark
+                          ? SigapColors.emeraldDarkSoft
+                          : SigapColors.emeraldSoft)
+                      : SigapColors.tintOf(context),
+                  verified
+                      ? SigapColors.emerald
+                      : SigapColors.accentDarkOf(context),
+                ),
+                _statusChip(
+                  handlingStatusLabel(report['handling_status']),
+                  dark ? SigapColors.darkSurfaceAlt : const Color(0xFFF1F5F9),
+                  SigapColors.slateOf(context),
+                ),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Divider(
+                height: 1,
+                color: SigapColors.borderOf(context),
+              ),
+            ),
+            Text(
+              'Dilaporkan ${reportDateLabel(report['created_at'])}',
+              style: TextStyle(
+                fontSize: 11,
+                color: SigapColors.mutedOf(context),
+              ),
+            ),
+          ],
         ),
       ),
     );

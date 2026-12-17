@@ -44,19 +44,13 @@ void main() {
 
       expectLocationButtonAligned(tester);
 
-      // Opening the analysis card must not push the button into the legend or
-      // push the card under the top chrome.
+      // Tapping location must not pop up a blocking card or shift the button
+      // into the legend on any viewport size.
       await tester.tap(find.byTooltip('Gunakan lokasi saya'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Analisis lokasi saya'), findsOneWidget);
+      expect(find.text('Analisis lokasi saya'), findsNothing);
       expectLocationButtonAligned(tester);
-
-      final card = tester.getRect(find.text('Analisis lokasi saya'));
-      final button = tester.getRect(
-        find.widgetWithIcon(IconButton, Icons.my_location),
-      );
-      expect(card.bottom, lessThan(button.top));
     });
   }
 
@@ -173,6 +167,14 @@ void main() {
       await tester.tap(find.byTooltip('Gunakan lokasi saya'));
       await tester.pumpAndSettle();
 
+      // Location dot renders directly on the map without an intrusive popup.
+      expect(find.byKey(const ValueKey('risk-map-user-location')), findsOneWidget);
+      expect(find.text('Analisis lokasi saya'), findsNothing);
+
+      // Tapping the compact pill opens the full analysis details on demand.
+      await tester.tap(find.byIcon(Icons.info_outline_rounded));
+      await tester.pumpAndSettle();
+
       expect(
         find.textContaining('bukan pernyataan bahwa lokasi aman'),
         findsOneWidget,
@@ -250,6 +252,12 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Gunakan lokasi saya'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('risk-map-user-location')), findsOneWidget);
+    expect(find.text('Analisis lokasi saya'), findsNothing);
+
+    await tester.tap(find.byIcon(Icons.info_outline_rounded));
     await tester.pumpAndSettle();
 
     expect(find.text('Peringatan hujan lebat'), findsOneWidget);

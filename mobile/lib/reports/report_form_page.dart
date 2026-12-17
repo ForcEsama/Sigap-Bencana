@@ -17,7 +17,6 @@ class ReportFormPage extends StatefulWidget {
 
 class _ReportFormPageState extends State<ReportFormPage> {
   static const Color red = SigapColors.sigap;
-  static const Color blush = SigapColors.blush;
 
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _addressController = TextEditingController();
@@ -267,10 +266,10 @@ class _ReportFormPageState extends State<ReportFormPage> {
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12.5,
             fontWeight: FontWeight.w600,
-            color: SigapColors.ink,
+            color: SigapColors.inkOf(context),
           ),
         ),
         const SizedBox(height: 6),
@@ -279,12 +278,15 @@ class _ReportFormPageState extends State<ReportFormPage> {
           maxLines: maxLines,
           keyboardType: keyboardType,
           validator: validator,
-          style: const TextStyle(fontSize: 13.5, color: SigapColors.ink),
+          style: TextStyle(fontSize: 13.5, color: SigapColors.inkOf(context)),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: const TextStyle(fontSize: 13, color: SigapColors.muted),
+            hintStyle: TextStyle(
+              fontSize: 13,
+              color: SigapColors.mutedOf(context),
+            ),
             filled: true,
-            fillColor: SigapColors.paper,
+            fillColor: SigapColors.surfaceAltOf(context),
             suffixIcon: suffixIcon,
             suffixIconConstraints: const BoxConstraints(
               minWidth: 48,
@@ -292,11 +294,11 @@ class _ReportFormPageState extends State<ReportFormPage> {
             ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: SigapColors.blushBorder),
+              borderSide: BorderSide(color: SigapColors.borderOf(context)),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: SigapColors.blushBorder),
+              borderSide: BorderSide(color: SigapColors.borderOf(context)),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
@@ -310,10 +312,13 @@ class _ReportFormPageState extends State<ReportFormPage> {
 
   @override
   Widget build(BuildContext context) {
+    final dark = SigapColors.isDark(context);
+
     return Scaffold(
-      backgroundColor: blush,
+      backgroundColor: SigapColors.canvasOf(context),
       appBar: AppBar(
-        backgroundColor: SigapColors.paper,
+        backgroundColor: SigapColors.surfaceOf(context),
+        foregroundColor: SigapColors.inkOf(context),
         title: const Text('Lapor Kejadian'),
         bottom: const PreferredSize(
           preferredSize: Size.fromHeight(2),
@@ -329,26 +334,32 @@ class _ReportFormPageState extends State<ReportFormPage> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
             children: [
-              const Text(
+              Text(
                 'Bantu sebarkan informasi lapangan yang akurat agar petugas BPBD dapat merespons lebih cepat.',
                 style: TextStyle(
                   fontSize: 13,
                   height: 1.45,
-                  color: SigapColors.slate,
+                  color: SigapColors.slateOf(context),
                 ),
               ),
               if (widget.guestMode) ...[
                 const SizedBox(height: 12),
                 SigapCivicCard(
-                  backgroundColor: SigapColors.amberSoft,
-                  borderColor: const Color(0xFFFDE68A),
+                  backgroundColor: dark
+                      ? SigapColors.amberDarkSoft
+                      : SigapColors.amberSoft,
+                  borderColor: dark
+                      ? SigapColors.amber.withValues(alpha: 0.4)
+                      : const Color(0xFFFDE68A),
                   padding: const EdgeInsets.all(12),
-                  child: const Text(
+                  child: Text(
                     'Mode guest: Anda dapat melihat dan mengisi form. Login diperlukan sebelum laporan dapat dikirim.',
                     style: TextStyle(
                       fontSize: 12,
                       height: 1.4,
-                      color: Color(0xFF92400E),
+                      color: dark
+                          ? SigapColors.darkInk
+                          : const Color(0xFF92400E),
                     ),
                   ),
                 ),
@@ -362,31 +373,37 @@ class _ReportFormPageState extends State<ReportFormPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _sectionKicker('01 / KLASIFIKASI BENCANA'),
-                    const Text(
+                    Text(
                       'Jenis Bencana',
                       style: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,
-                        color: SigapColors.ink,
+                        color: SigapColors.inkOf(context),
                       ),
                     ),
                     const SizedBox(height: 6),
                     DropdownButtonFormField<String>(
                       initialValue: _disasterType,
+                      dropdownColor: SigapColors.surfaceOf(context),
+                      style: TextStyle(
+                        fontFamily: SigapTheme.fontFamily,
+                        fontSize: 13.5,
+                        color: SigapColors.inkOf(context),
+                      ),
                       decoration: InputDecoration(
                         hintText: 'Pilih jenis bencana',
                         filled: true,
-                        fillColor: SigapColors.paper,
+                        fillColor: SigapColors.surfaceAltOf(context),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
-                          borderSide: const BorderSide(
-                            color: SigapColors.blushBorder,
+                          borderSide: BorderSide(
+                            color: SigapColors.borderOf(context),
                           ),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
-                          borderSide: const BorderSide(
-                            color: SigapColors.blushBorder,
+                          borderSide: BorderSide(
+                            color: SigapColors.borderOf(context),
                           ),
                         ),
                       ),
@@ -513,12 +530,12 @@ class _ReportFormPageState extends State<ReportFormPage> {
                           : null,
                     ),
                     const SizedBox(height: 14),
-                    const Text(
+                    Text(
                       'Waktu Kejadian (Opsional)',
                       style: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,
-                        color: SigapColors.ink,
+                        color: SigapColors.inkOf(context),
                       ),
                     ),
                     const SizedBox(height: 6),
@@ -531,10 +548,10 @@ class _ReportFormPageState extends State<ReportFormPage> {
                             : reportDateLabel(_occurredAt!.toIso8601String()),
                       ),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: SigapColors.ink,
-                        backgroundColor: SigapColors.paper,
+                        foregroundColor: SigapColors.inkOf(context),
+                        backgroundColor: SigapColors.surfaceAltOf(context),
                         minimumSize: const Size.fromHeight(48),
-                        side: const BorderSide(color: SigapColors.blushBorder),
+                        side: BorderSide(color: SigapColors.borderOf(context)),
                         alignment: Alignment.centerLeft,
                       ),
                     ),
@@ -550,16 +567,18 @@ class _ReportFormPageState extends State<ReportFormPage> {
                     Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: SigapColors.blushSurface,
+                        color: SigapColors.surfaceAltOf(context),
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: SigapColors.blushBorder),
+                        border: Border.all(
+                          color: SigapColors.borderOf(context),
+                        ),
                       ),
-                      child: const Text(
+                      child: Text(
                         'Lampiran foto/video belum didukung oleh endpoint laporan mobile. Laporan akan dikirim tanpa lampiran.',
                         style: TextStyle(
                           fontSize: 11,
                           height: 1.4,
-                          color: SigapColors.slate,
+                          color: SigapColors.slateOf(context),
                         ),
                       ),
                     ),

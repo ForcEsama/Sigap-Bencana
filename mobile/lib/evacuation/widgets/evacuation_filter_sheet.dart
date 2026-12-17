@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../theme/sigap_theme.dart';
 import '../evacuation_controller.dart';
 import '../evacuation_format.dart';
 import '../evacuation_style.dart';
@@ -35,7 +36,9 @@ class EvacuationFilterSheet extends StatelessWidget {
     final areaFilter = controller.areaFilter;
     final matchCount = controller.visiblePosts.length;
 
-    return ConstrainedBox(
+    return Theme(
+      data: SigapTheme.light,
+      child: ConstrainedBox(
       constraints: BoxConstraints(maxHeight: maxHeight),
       child: Material(
         type: MaterialType.transparency,
@@ -96,6 +99,7 @@ class EvacuationFilterSheet extends StatelessWidget {
             _buildFooter(context, viewPadding.bottom, matchCount),
           ],
         ),
+      ),
       ),
     );
   }
@@ -218,6 +222,7 @@ class EvacuationFilterSheet extends StatelessWidget {
                 backgroundColor: EvacuationStyle.accent,
                 foregroundColor: Colors.white,
                 textStyle: const TextStyle(
+                  fontFamily: SigapTheme.fontFamily,
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),

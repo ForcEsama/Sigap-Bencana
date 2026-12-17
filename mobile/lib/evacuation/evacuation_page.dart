@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../profile/location_service.dart';
 import '../risk_map/location_analysis_service.dart';
+import '../theme/sigap_theme.dart';
 import 'evacuation_controller.dart';
 import 'evacuation_service.dart';
 import 'evacuation_style.dart';
@@ -43,11 +44,16 @@ class _EvacuationPageState extends State<EvacuationPage> {
   /// Height of the sheet while browsing the list.
   static const double _listSheetSize = 0.42;
 
-  /// Height of the sheet when a single place is inspected.
-  static const double _detailsSheetSize = 0.90;
+  /// Content-fitting sheet height when a single place is inspected.
+  static const double _detailsSheetSize = 0.60;
 
-  /// Height of the sheet while a road route is drawn on the map.
-  static const double _routeSheetSize = 0.60;
+  /// Compact sheet height when a pin is tapped directly on the map, leaving the
+  /// highlighted marker visible in the top half of the screen.
+  static const double _mapDetailsSheetSize = 0.54;
+
+  /// Compact sheet height while a road route is drawn on the map so the user
+  /// sees the route clearly in the upper portion of the screen.
+  static const double _routeSheetSize = 0.36;
 
   /// Smallest and largest share of the viewport the panel may occupy.
   static const double _minSheetSize = 0.22;
@@ -105,11 +111,33 @@ class _EvacuationPageState extends State<EvacuationPage> {
     if (identical(view, _lastSheetView)) return;
     _lastSheetView = view;
 
+    double detailsTarget() {
+      final post = view!.post;
+      if (view.fromMap) return _mapDetailsSheetSize;
+      var extraSections = 0;
+      if (post.isPlanningCandidate) extraSections++;
+      if (post.description != null) extraSections++;
+      if (post.facilities != null) extraSections++;
+      if (post.manualReviewNote != null) extraSections++;
+      if (post.sourceName != null ||
+          post.sourceDocument != null ||
+          post.sourceUrl != null) {
+        extraSections++;
+      }
+      if (post.contactPerson != null || post.contactPhone != null) {
+        extraSections++;
+      }
+      return (_detailsSheetSize + extraSections * 0.04).clamp(
+        _detailsSheetSize,
+        0.74,
+      );
+    }
+
     final target = view == null
         ? _listSheetSize
         : view.route != null
         ? _routeSheetSize
-        : _detailsSheetSize;
+        : detailsTarget();
 
     // Wait for this frame to finish swapping the sheet's inner scrollable;
     // animating before rebuild gets disposed as the old scroll position detaches.
@@ -296,7 +324,9 @@ class _EvacuationPageState extends State<EvacuationPage> {
   Widget build(BuildContext context) {
     final mapReady = _controller.mapReady;
 
-    return Scaffold(
+    return Theme(
+      data: SigapTheme.light,
+      child: Scaffold(
       backgroundColor: EvacuationStyle.mapBackground,
       body: LayoutBuilder(
         builder: (context, constraints) {
@@ -390,6 +420,7 @@ class _EvacuationPageState extends State<EvacuationPage> {
           );
         },
       ),
+      ),
     );
   }
 
@@ -416,7 +447,6 @@ class _EvacuationPageState extends State<EvacuationPage> {
       builder: (context, constraints) {
         const buttonHeight = 46.0;
         const gap = 12.0;
-        const minSummaryHeight = 92.0;
         final bottom = sheetHeight + gap;
         if (constraints.maxHeight <= bottom + buttonHeight) {
           return const SizedBox.expand();
@@ -429,38 +459,41 @@ class _EvacuationPageState extends State<EvacuationPage> {
             ? 'Perbarui lokasi saya'
             : 'Gunakan lokasi saya';
 
-        final summarySpace =
-            constraints.maxHeight - bottom - buttonHeight - gap;
-        final showSummary =
-            _controller.sheetView == null &&
-            _controller.hasLocation &&
-            summarySpace >= minSummaryHeight;
+        final showSummaryPill =
+            _controller.sheetView == null && _controller.hasLocation;
+        final compactPillOnly = constraints.maxWidth < 360;
 
         return Padding(
           padding: EdgeInsets.only(left: 16, right: 16, bottom: bottom),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.end,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (showSummary)
-                Flexible(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(maxHeight: summarySpace),
-                    child: SingleChildScrollView(
-                      child: EvacuationLocationSummary(controller: _controller),
+          child: Align(
+            alignment: Alignment.bottomRight,
+            child: SizedBox(
+              height: buttonHeight,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  if (showSummaryPill) ...[
+                    Flexible(
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: EvacuationLocationSummary(
+                          controller: _controller,
+                          compact: compactPillOnly,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
+                  Flexible(
+                    child: EvacuationLocationButton(
+                      label: label,
+                      loading: detecting,
+                      onPressed: detecting ? null : _handleLocationAction,
                     ),
                   ),
-                ),
-              if (showSummary) const SizedBox(height: gap),
-              Align(
-                alignment: Alignment.centerRight,
-                child: EvacuationLocationButton(
-                  label: label,
-                  loading: detecting,
-                  onPressed: detecting ? null : _handleLocationAction,
-                ),
+                ],
               ),
-            ],
+            ),
           ),
         );
       },

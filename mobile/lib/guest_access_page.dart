@@ -5,6 +5,7 @@ import 'news/news_page.dart';
 import 'profile/emergency_contact_directory_page.dart';
 import 'profile/profile_tools_pages.dart';
 import 'risk_map/risk_map_page.dart';
+import 'theme/sigap_theme.dart';
 import 'warnings/warnings_page.dart';
 import 'widgets/app_bottom_navigation.dart';
 import 'widgets/app_navigation.dart';
@@ -24,7 +25,6 @@ class GuestAccessPage extends StatelessWidget {
   final IconData icon;
   final AppDestination selectedDestination;
 
-  static const Color _pink = Color(0xFFFFECED);
   static const Color _red = Color(0xFFD2002F);
 
   Widget? _guestPage(AppDestination destination) {
@@ -68,9 +68,20 @@ class GuestAccessPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _pink,
+      backgroundColor: SigapColors.canvasOf(context),
       extendBody: true,
-      appBar: AppBar(backgroundColor: Colors.white, title: Text(title)),
+      appBar: AppBar(
+        backgroundColor: SigapColors.surfaceOf(context),
+        foregroundColor: SigapColors.inkOf(context),
+        title: Text(title),
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(2),
+          child: ColoredBox(
+            color: SigapColors.sigap,
+            child: SizedBox(height: 2, width: double.infinity),
+          ),
+        ),
+      ),
       body: SigapCivicBackdrop(
         child: ListView(
           padding: EdgeInsets.fromLTRB(
@@ -79,53 +90,55 @@ class GuestAccessPage extends StatelessWidget {
             18,
             AppBottomNavigation.scrollPadding(context),
           ),
-        children: [
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: const Color(0xFFFFD0D8)),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(icon, color: _red, size: 28),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: const TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w600,
+          children: [
+            SigapCivicCard(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(icon, color: SigapColors.accentOf(context), size: 28),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w600,
+                            color: SigapColors.inkOf(context),
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(description, style: const TextStyle(height: 1.4)),
-                      const SizedBox(height: 12),
-                      FilledButton.icon(
-                        onPressed: () => _openLogin(context),
-                        style: FilledButton.styleFrom(
-                          backgroundColor: _red,
-                          foregroundColor: Colors.white,
+                        const SizedBox(height: 6),
+                        Text(
+                          description,
+                          style: TextStyle(
+                            height: 1.4,
+                            color: SigapColors.slateOf(context),
+                          ),
                         ),
-                        icon: const Icon(Icons.login),
-                        label: const Text('Masuk untuk fitur akun'),
-                      ),
-                      TextButton(
-                        onPressed: () =>
-                            Navigator.of(context).pushNamed('/register'),
-                        child: const Text('Belum punya akun? Daftar'),
-                      ),
-                    ],
+                        const SizedBox(height: 12),
+                        FilledButton.icon(
+                          onPressed: () => _openLogin(context),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: _red,
+                            foregroundColor: Colors.white,
+                          ),
+                          icon: const Icon(Icons.login),
+                          label: const Text('Masuk untuk fitur akun'),
+                        ),
+                        TextButton(
+                          onPressed: () =>
+                              Navigator.of(context).pushNamed('/register'),
+                          child: const Text('Belum punya akun? Daftar'),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
           const SizedBox(height: 22),
           if (title == 'Profil') ...[
             const Text(
@@ -221,26 +234,50 @@ class GuestAccessPage extends StatelessWidget {
     IconData icon,
     VoidCallback onTap,
   ) {
-    return Card(
-      color: Colors.white,
-      child: ListTile(
-        leading: Icon(icon, color: _red),
-        title: Text(label),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: onTap,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: SigapCivicCard(
+        padding: EdgeInsets.zero,
+        child: ListTile(
+          leading: Icon(icon, color: SigapColors.accentOf(context)),
+          title: Text(
+            label,
+            style: TextStyle(color: SigapColors.inkOf(context)),
+          ),
+          trailing: Icon(
+            Icons.chevron_right,
+            color: SigapColors.mutedOf(context),
+          ),
+          onTap: onTap,
+        ),
       ),
     );
   }
 
   Widget _privateLink(BuildContext context, String label) {
-    return Card(
-      color: Colors.white,
-      child: ListTile(
-        leading: const Icon(Icons.lock_outline, color: _red),
-        title: Text(label),
-        subtitle: const Text('Login diperlukan'),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () => _openLogin(context),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: SigapCivicCard(
+        padding: EdgeInsets.zero,
+        child: ListTile(
+          leading: Icon(
+            Icons.lock_outline,
+            color: SigapColors.accentOf(context),
+          ),
+          title: Text(
+            label,
+            style: TextStyle(color: SigapColors.inkOf(context)),
+          ),
+          subtitle: Text(
+            'Login diperlukan',
+            style: TextStyle(color: SigapColors.mutedOf(context)),
+          ),
+          trailing: Icon(
+            Icons.chevron_right,
+            color: SigapColors.mutedOf(context),
+          ),
+          onTap: () => _openLogin(context),
+        ),
       ),
     );
   }

@@ -24,7 +24,6 @@ class NewsDetailPage extends StatefulWidget {
 }
 
 class _NewsDetailPageState extends State<NewsDetailPage> {
-  static const Color _pink = SigapColors.blush;
   late final NewsService _newsService = widget.newsService ?? NewsService();
   NewsArticle? _article;
   Object? _loadError;
@@ -93,9 +92,10 @@ class _NewsDetailPageState extends State<NewsDetailPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _pink,
+      backgroundColor: SigapColors.canvasOf(context),
       appBar: AppBar(
-        backgroundColor: SigapColors.paper,
+        backgroundColor: SigapColors.surfaceOf(context),
+        foregroundColor: SigapColors.inkOf(context),
         title: const Text('Artikel & Edukasi'),
         bottom: const PreferredSize(
           preferredSize: Size.fromHeight(2),
@@ -169,51 +169,54 @@ class _NewsDetailPageState extends State<NewsDetailPage> {
                       fontWeight: FontWeight.w700,
                       letterSpacing: 0.7,
                       color: article.isSimulation
-                          ? const Color(0xFF9A5200)
-                          : SigapColors.sigap,
+                          ? SigapColors.amber
+                          : SigapColors.accentOf(context),
                     ),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     article.title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 22,
                       height: 1.26,
                       fontWeight: FontWeight.w700,
                       letterSpacing: -0.4,
-                      color: SigapColors.ink,
+                      color: SigapColors.inkOf(context),
                     ),
                   ),
                   const SizedBox(height: 10),
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.schedule,
                         size: 14,
-                        color: SigapColors.muted,
+                        color: SigapColors.mutedOf(context),
                       ),
                       const SizedBox(width: 5),
                       Expanded(
                         child: Text(
                           '${article.formattedDate} • Sumber: ${article.source}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11.5,
-                            color: SigapColors.muted,
+                            color: SigapColors.mutedOf(context),
                           ),
                         ),
                       ),
                     ],
                   ),
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 16),
-                    child: Divider(height: 1, color: SigapColors.blushBorder),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    child: Divider(
+                      height: 1,
+                      color: SigapColors.borderOf(context),
+                    ),
                   ),
                   SelectableText(
                     article.readableContent,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14.5,
                       height: 1.72,
-                      color: SigapColors.ink,
+                      color: SigapColors.inkOf(context),
                     ),
                   ),
                   const SizedBox(height: 22),
@@ -221,28 +224,28 @@ class _NewsDetailPageState extends State<NewsDetailPage> {
                     width: double.infinity,
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: SigapColors.blushSurface,
+                      color: SigapColors.surfaceAltOf(context),
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: SigapColors.blushBorder),
+                      border: Border.all(color: SigapColors.borderOf(context)),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'SUMBER ARTIKEL RESMI',
                           style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 0.6,
-                            color: SigapColors.sigapDark,
+                            color: SigapColors.accentDarkOf(context),
                           ),
                         ),
                         const SizedBox(height: 5),
                         SelectableText(
                           article.sourceUrl,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
-                            color: SigapColors.slate,
+                            color: SigapColors.slateOf(context),
                           ),
                         ),
                         const SizedBox(height: 12),
@@ -251,9 +254,11 @@ class _NewsDetailPageState extends State<NewsDetailPage> {
                           icon: const Icon(Icons.open_in_new, size: 16),
                           label: const Text('Buka website asli'),
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: SigapColors.sigap,
-                            backgroundColor: SigapColors.paper,
-                            side: const BorderSide(color: SigapColors.sigap),
+                            foregroundColor: SigapColors.accentOf(context),
+                            backgroundColor: SigapColors.surfaceOf(context),
+                            side: BorderSide(
+                              color: SigapColors.accentOf(context),
+                            ),
                           ),
                         ),
                       ],

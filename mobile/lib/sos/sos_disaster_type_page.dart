@@ -13,7 +13,6 @@ class SosDisasterTypePage extends StatefulWidget {
 
 class _SosDisasterTypePageState extends State<SosDisasterTypePage> {
   static const Color _red = Color(0xFFD2002F);
-  static const Color _pink = Color(0xFFFFECED);
   static const List<({String key, String label, IconData icon, Color color})>
   _types = [
     (
@@ -64,9 +63,10 @@ class _SosDisasterTypePageState extends State<SosDisasterTypePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _pink,
+      backgroundColor: SigapColors.canvasOf(context),
       appBar: AppBar(
-        backgroundColor: SigapColors.paper,
+        backgroundColor: SigapColors.surfaceOf(context),
+        foregroundColor: SigapColors.inkOf(context),
         title: const Text('Panggilan Darurat SOS'),
         bottom: const PreferredSize(
           preferredSize: Size.fromHeight(2),
@@ -81,19 +81,27 @@ class _SosDisasterTypePageState extends State<SosDisasterTypePage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(24, 8, 24, 25),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 14, 24, 20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     'Pilih Jenis Keadaan Darurat',
-                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600),
+                    style: TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w600,
+                      color: SigapColors.inkOf(context),
+                    ),
                   ),
-                  SizedBox(height: 8),
+                  const SizedBox(height: 8),
                   Text(
                     'Pilih jenis bencana atau kondisi yang sedang Anda alami.',
-                    style: TextStyle(fontSize: 16, height: 1.4),
+                    style: TextStyle(
+                      fontSize: 15,
+                      height: 1.4,
+                      color: SigapColors.slateOf(context),
+                    ),
                   ),
                 ],
               ),
@@ -109,11 +117,13 @@ class _SosDisasterTypePageState extends State<SosDisasterTypePage> {
                   return SigapCivicCard(
                     onTap: () => setState(() => _selectedType = type.key),
                     borderRadius: 12,
-                    borderColor: selected ? _red : SigapColors.blushBorder,
+                    borderColor: selected
+                        ? _red
+                        : SigapColors.borderOf(context),
                     borderWidth: selected ? 2 : 1,
                     backgroundColor: selected
-                        ? const Color(0xFFFFF5F6)
-                        : SigapColors.paper,
+                        ? SigapColors.surfaceAltOf(context)
+                        : SigapColors.surfaceOf(context),
                     padding: const EdgeInsets.all(14),
                     child: Row(
                       children: [
@@ -121,7 +131,7 @@ class _SosDisasterTypePageState extends State<SosDisasterTypePage> {
                           width: 46,
                           height: 46,
                           decoration: BoxDecoration(
-                            color: type.color.withValues(alpha: 0.14),
+                            color: type.color.withValues(alpha: 0.16),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Icon(
@@ -134,10 +144,10 @@ class _SosDisasterTypePageState extends State<SosDisasterTypePage> {
                         Expanded(
                           child: Text(
                             type.label,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w600,
-                              color: SigapColors.ink,
+                              color: SigapColors.inkOf(context),
                             ),
                           ),
                         ),

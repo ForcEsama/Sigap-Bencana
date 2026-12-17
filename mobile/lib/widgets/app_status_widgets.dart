@@ -137,21 +137,23 @@ class AppStatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dark = SigapColors.isDark(context);
+
     return Container(
       constraints: BoxConstraints(minHeight: compact ? 72 : 160),
       padding: EdgeInsets.all(compact ? 14 : 20),
       decoration: BoxDecoration(
-        color: SigapColors.paper,
+        color: SigapColors.surfaceOf(context),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: SigapColors.blushBorder),
-        boxShadow: SigapColors.cardShadows,
+        border: Border.all(color: SigapColors.borderOf(context)),
+        boxShadow: dark ? SigapColors.darkCardShadows : SigapColors.cardShadows,
       ),
       child: compact
           ? Row(
               children: [
                 Icon(icon, color: iconColor),
                 const SizedBox(width: 12),
-                Expanded(child: _message()),
+                Expanded(child: _message(context)),
                 if (actionLabel != null && onAction != null)
                   TextButton(onPressed: onAction, child: Text(actionLabel!)),
               ],
@@ -161,7 +163,7 @@ class AppStatusCard extends StatelessWidget {
               children: [
                 Icon(icon, size: 32, color: iconColor),
                 const SizedBox(height: 12),
-                _message(),
+                _message(context),
                 if (actionLabel != null && onAction != null) ...[
                   const SizedBox(height: 8),
                   TextButton(onPressed: onAction, child: Text(actionLabel!)),
@@ -171,7 +173,7 @@ class AppStatusCard extends StatelessWidget {
     );
   }
 
-  Widget _message() => Column(
+  Widget _message(BuildContext context) => Column(
     crossAxisAlignment: compact
         ? CrossAxisAlignment.start
         : CrossAxisAlignment.center,
@@ -181,20 +183,20 @@ class AppStatusCard extends StatelessWidget {
         Text(
           title!,
           textAlign: compact ? TextAlign.start : TextAlign.center,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w600,
-            color: Color(0xFF260209),
+            color: SigapColors.inkOf(context),
           ),
         ),
       if (title != null) const SizedBox(height: 4),
       Text(
         message,
         textAlign: compact ? TextAlign.start : TextAlign.center,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 12,
           height: 1.45,
-          color: Color(0xFF77717A),
+          color: SigapColors.slateOf(context),
         ),
       ),
     ],
@@ -210,6 +212,8 @@ class AppSkeletonList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dark = SigapColors.isDark(context);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -219,10 +223,12 @@ class AppSkeletonList extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: SigapColors.paper,
+                color: SigapColors.surfaceOf(context),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: SigapColors.blushBorder),
-                boxShadow: SigapColors.cardShadows,
+                border: Border.all(color: SigapColors.borderOf(context)),
+                boxShadow: dark
+                    ? SigapColors.darkCardShadows
+                    : SigapColors.cardShadows,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -283,11 +289,16 @@ class _AppSkeletonState extends State<AppSkeleton>
 
   @override
   Widget build(BuildContext context) {
+    final dark = SigapColors.isDark(context);
+    final baseColor = dark ? const Color(0xFF2A2026) : const Color(0xFFF1DDE1);
+    final highlightColor =
+        dark ? const Color(0xFF3A2B33) : const Color(0xFFFFF7F8);
+
     final base = Container(
       width: widget.width ?? double.infinity,
       height: widget.height,
       decoration: BoxDecoration(
-        color: const Color(0xFFF1DDE1),
+        color: baseColor,
         borderRadius: BorderRadius.circular(widget.radius),
       ),
     );
@@ -311,11 +322,7 @@ class _AppSkeletonState extends State<AppSkeleton>
             gradient: LinearGradient(
               begin: shimmer ?? const Alignment(-1, 0),
               end: Alignment(shimmer!.x + 0.6, shimmer.y),
-              colors: const [
-                Color(0xFFF1DDE1),
-                Color(0xFFFFF7F8),
-                Color(0xFFF1DDE1),
-              ],
+              colors: [baseColor, highlightColor, baseColor],
             ),
           ),
           child: SizedBox(

@@ -1,15 +1,59 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 
 import '../theme/sigap_theme.dart';
 
-/// Layered `bg-blush` vertical gradient + subtle crimson atmospheric glow +
-/// lightweight `RepaintBoundary` Swiss cartographic graticule (`32px` grid &
-/// `96px` crimson `+` coordinate ticks).
-///
-/// Mirrors the approved Figma background across all light screens with near-zero
-/// frame cost (`shouldRepaint => false`).
+/// Compact Swiss Civic dark/light mode toggle button for mastheads.
+class SigapThemeToggleButton extends StatelessWidget {
+  const SigapThemeToggleButton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = SigapColors.isDark(context);
+
+    return IconButton(
+      onPressed: () {
+        HapticFeedback.selectionClick();
+        Offset? origin;
+        final renderObject = context.findRenderObject();
+        if (renderObject is RenderBox && renderObject.hasSize) {
+          origin = renderObject.localToGlobal(
+            renderObject.size.center(Offset.zero),
+          );
+        }
+        SigapThemeController.toggle(origin: origin);
+      },
+      tooltip: dark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap',
+      style: IconButton.styleFrom(
+        backgroundColor: SigapColors.tintOf(context),
+        foregroundColor: SigapColors.accentDarkOf(context),
+        minimumSize: const Size(40, 40),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+          side: BorderSide(color: SigapColors.borderOf(context)),
+        ),
+      ),
+      icon: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 180),
+        transitionBuilder: (child, animation) => RotationTransition(
+          turns: Tween<double>(begin: 0.78, end: 1.0).animate(animation),
+          child: FadeTransition(opacity: animation, child: child),
+        ),
+        child: Icon(
+          dark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+          key: ValueKey(dark),
+          size: 19,
+        ),
+      ),
+    );
+  }
+}
+
+/// Layered `bg-blush` (light) or obsidian-blush (dark) vertical gradient +
+/// subtle crimson atmospheric glow + lightweight `RepaintBoundary` Swiss
+/// cartographic graticule (`32px` grid & `96px` crimson `+` coordinate ticks).
 class SigapCivicBackdrop extends StatelessWidget {
   const SigapCivicBackdrop({
     required this.child,
@@ -22,27 +66,35 @@ class SigapCivicBackdrop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dark = SigapColors.isDark(context);
+
     return DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          stops: [0.0, 0.5, 1.0],
-          colors: [
-            SigapColors.blush,
-            SigapColors.blushSurface,
-            SigapColors.blushDeep,
-          ],
+          stops: const [0.0, 0.5, 1.0],
+          colors: dark
+              ? const [
+                  SigapColors.darkCanvas,
+                  SigapColors.darkCanvasMid,
+                  SigapColors.darkCanvasDeep,
+                ]
+              : const [
+                  SigapColors.blush,
+                  SigapColors.blushSurface,
+                  SigapColors.blushDeep,
+                ],
         ),
       ),
       child: Stack(
         fit: StackFit.expand,
         children: [
           if (showGraticule)
-            const Positioned.fill(
+            Positioned.fill(
               child: IgnorePointer(
                 child: RepaintBoundary(
-                  child: CustomPaint(painter: _BlushGraticulePainter()),
+                  child: CustomPaint(painter: _BlushGraticulePainter(dark: dark)),
                 ),
               ),
             ),
@@ -54,7 +106,9 @@ class SigapCivicBackdrop extends StatelessWidget {
 }
 
 class _BlushGraticulePainter extends CustomPainter {
-  const _BlushGraticulePainter();
+  const _BlushGraticulePainter({required this.dark});
+
+  final bool dark;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -64,14 +118,16 @@ class _BlushGraticulePainter extends CustomPainter {
       radius: size.width * 0.72,
     );
     final glowPaint = Paint()
-      ..shader = const RadialGradient(
-        colors: [Color(0x16D2002F), Color(0x00D2002F)],
+      ..shader = RadialGradient(
+        colors: dark
+            ? const [Color(0x28D2002F), Color(0x00D2002F)]
+            : const [Color(0x16D2002F), Color(0x00D2002F)],
       ).createShader(glowRect);
     canvas.drawRect(Offset.zero & size, glowPaint);
 
     // 32px Swiss cartographic hairline grid.
     final gridPaint = Paint()
-      ..color = const Color(0x10970019)
+      ..color = dark ? const Color(0x12FFFFFF) : const Color(0x10970019)
       ..strokeWidth = 0.75;
 
     for (double x = 32; x < size.width; x += 32) {
@@ -83,7 +139,7 @@ class _BlushGraticulePainter extends CustomPainter {
 
     // 96px precision crimson `+` coordinate ticks.
     final tickPaint = Paint()
-      ..color = const Color(0x33D2002F)
+      ..color = dark ? const Color(0x42FF5C7A) : const Color(0x33D2002F)
       ..strokeWidth = 1.0;
 
     for (double x = 64; x < size.width; x += 96) {
@@ -95,18 +151,20 @@ class _BlushGraticulePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _BlushGraticulePainter oldDelegate) =>
+      oldDelegate.dark != dark;
 }
 
-/// Crisp elevated white Swiss Civic card matching the Figma design system.
+/// Crisp elevated Swiss Civic card matching the Figma design system,
+/// automatically adapting to light and dark modes.
 class SigapCivicCard extends StatelessWidget {
   const SigapCivicCard({
     required this.child,
     this.padding = const EdgeInsets.all(14),
     this.borderRadius = 12,
-    this.borderColor = SigapColors.blushBorder,
+    this.borderColor,
     this.borderWidth = 1,
-    this.backgroundColor = SigapColors.paper,
+    this.backgroundColor,
     this.onTap,
     super.key,
   });
@@ -114,20 +172,26 @@ class SigapCivicCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
   final double borderRadius;
-  final Color borderColor;
+  final Color? borderColor;
   final double borderWidth;
-  final Color backgroundColor;
+  final Color? backgroundColor;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
+    final dark = SigapColors.isDark(context);
+    final resolvedBg =
+        backgroundColor ?? (dark ? SigapColors.darkSurface : SigapColors.paper);
+    final resolvedBorder =
+        borderColor ?? (dark ? SigapColors.darkBorder : SigapColors.blushBorder);
     final radius = BorderRadius.circular(borderRadius);
-    final box = Container(
+
+    return Container(
       decoration: BoxDecoration(
-        color: backgroundColor,
+        color: resolvedBg,
         borderRadius: radius,
-        border: Border.all(color: borderColor, width: borderWidth),
-        boxShadow: SigapColors.cardShadows,
+        border: Border.all(color: resolvedBorder, width: borderWidth),
+        boxShadow: dark ? SigapColors.darkCardShadows : SigapColors.cardShadows,
       ),
       child: Material(
         color: Colors.transparent,
@@ -142,7 +206,6 @@ class SigapCivicCard extends StatelessWidget {
               ),
       ),
     );
-    return box;
   }
 }
 

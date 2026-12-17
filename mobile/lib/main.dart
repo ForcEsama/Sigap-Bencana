@@ -1,4 +1,8 @@
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 
@@ -19,16 +23,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await ApiConfig.loadSavedBaseUrl();
   ApiConfig.validate();
-
-  SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(
-      statusBarColor: SigapColors.blush,
-      statusBarIconBrightness: Brightness.dark,
-      systemNavigationBarColor: SigapColors.blush,
-      systemNavigationBarIconBrightness: Brightness.dark,
-      systemNavigationBarDividerColor: SigapColors.blush,
-    ),
-  );
+  await SigapThemeController.loadSavedTheme();
 
   runApp(const SigapBencanaApp());
 }
@@ -78,29 +73,251 @@ Future<void> testApiConnection(BuildContext context) async {
   }
 }
 
-class SigapBencanaApp extends StatelessWidget {
+class SigapBencanaApp extends StatefulWidget {
   const SigapBencanaApp({super.key});
 
   @override
+  State<SigapBencanaApp> createState() => _SigapBencanaAppState();
+}
+
+class _SigapBencanaAppState extends State<SigapBencanaApp>
+    with SingleTickerProviderStateMixin {
+  final GlobalKey _boundaryKey = GlobalKey();
+  late final AnimationController _themeRevealController;
+  ui.Image? _previousThemeSnapshot;
+  Offset? _revealOrigin;
+  bool _targetDark = false;
+  bool _isAnimatingTheme = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _themeRevealController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 380),
+    )..addStatusListener(_onRevealStatus);
+    SigapThemeController.registerTransitionHandler(_handleThemeTransition);
+  }
+
+  @override
+  void dispose() {
+    SigapThemeController.clearTransitionHandler();
+    _themeRevealController
+      ..removeStatusListener(_onRevealStatus)
+      ..dispose();
+    _previousThemeSnapshot?.dispose();
+    super.dispose();
+  }
+
+  void _onRevealStatus(AnimationStatus status) {
+    if (status != AnimationStatus.completed) return;
+    final oldImage = _previousThemeSnapshot;
+    if (mounted) {
+      setState(() {
+        _previousThemeSnapshot = null;
+        _isAnimatingTheme = false;
+      });
+    } else {
+      _previousThemeSnapshot = null;
+      _isAnimatingTheme = false;
+    }
+    oldImage?.dispose();
+  }
+
+  Future<void> _handleThemeTransition(bool dark, Offset? origin) async {
+    if (!mounted) {
+      await SigapThemeController.applyThemeNow(dark);
+      return;
+    }
+
+    if (MediaQuery.maybeDisableAnimationsOf(context) == true) {
+      await SigapThemeController.applyThemeNow(dark);
+      return;
+    }
+
+    if (_isAnimatingTheme) {
+      _themeRevealController.stop();
+      _previousThemeSnapshot?.dispose();
+      _previousThemeSnapshot = null;
+    }
+
+    ui.Image? snapshot;
+    try {
+      final renderObject = _boundaryKey.currentContext?.findRenderObject();
+      if (renderObject is RenderRepaintBoundary && !renderObject.debugNeedsPaint) {
+        snapshot = await renderObject.toImage(pixelRatio: 1.0);
+      }
+    } catch (_) {
+      snapshot = null;
+    }
+
+    if (!mounted) {
+      snapshot?.dispose();
+      return;
+    }
+
+    if (snapshot == null) {
+      await SigapThemeController.applyThemeNow(dark);
+      return;
+    }
+
+    setState(() {
+      _previousThemeSnapshot = snapshot;
+      _revealOrigin = origin;
+      _targetDark = dark;
+      _isAnimatingTheme = true;
+    });
+
+    await SigapThemeController.applyThemeNow(dark);
+    if (!mounted) return;
+    _themeRevealController.forward(from: 0);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'SIGAP BENCANA',
-      locale: const Locale('id'),
-      supportedLocales: const [Locale('id'), Locale('en')],
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      theme: SigapTheme.light,
-      routes: {
-        '/welcome': (_) => const WelcomePage(),
-        '/login': (_) => const LoginPage(),
-        '/register': (_) => const RegisterPage(),
-        '/emergency-contacts': (_) => const EmergencyContactDirectoryPage(),
-        '/risk-map': (_) => const RiskMapPage(),
-        '/profile': (_) => const ProfilePage(),
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: SigapThemeController.mode,
+      builder: (context, themeMode, _) {
+        final app = RepaintBoundary(
+          key: _boundaryKey,
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            title: 'SIGAP BENCANA',
+            locale: const Locale('id'),
+            supportedLocales: const [Locale('id'), Locale('en')],
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            theme: SigapTheme.light,
+            darkTheme: SigapTheme.dark,
+            themeMode: themeMode,
+            routes: {
+              '/welcome': (_) => const WelcomePage(),
+              '/login': (_) => const LoginPage(),
+              '/register': (_) => const RegisterPage(),
+              '/emergency-contacts': (_) =>
+                  const EmergencyContactDirectoryPage(),
+              '/risk-map': (_) => const RiskMapPage(),
+              '/profile': (_) => const ProfilePage(),
+            },
+            home: const SessionGate(),
+          ),
+        );
+
+        final snapshot = _previousThemeSnapshot;
+        if (snapshot == null || !_isAnimatingTheme) {
+          return app;
+        }
+
+        return Directionality(
+          textDirection: TextDirection.ltr,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              app,
+              IgnorePointer(
+                child: AnimatedBuilder(
+                  animation: _themeRevealController,
+                  builder: (context, child) {
+                    final curved = Curves.easeOutCubic.transform(
+                      _themeRevealController.value,
+                    );
+                    return Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        ClipPath(
+                          clipper: _InverseThemeRevealClipper(
+                            progress: curved,
+                            origin: _revealOrigin,
+                          ),
+                          child: RawImage(
+                            image: snapshot,
+                            fit: BoxFit.fill,
+                          ),
+                        ),
+                        RepaintBoundary(
+                          child: CustomPaint(
+                            painter: _ThemeRevealRingPainter(
+                              progress: curved,
+                              origin: _revealOrigin,
+                              toDark: _targetDark,
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        );
       },
-      home: const SessionGate(),
     );
   }
+}
+
+class _InverseThemeRevealClipper extends CustomClipper<Path> {
+  const _InverseThemeRevealClipper({
+    required this.progress,
+    required this.origin,
+  });
+
+  final double progress;
+  final Offset? origin;
+
+  @override
+  Path getClip(Size size) {
+    final center = origin ?? Offset(size.width - 36, 48);
+    final maxDx = math.max(center.dx, size.width - center.dx);
+    final maxDy = math.max(center.dy, size.height - center.dy);
+    final maxRadius = math.sqrt(maxDx * maxDx + maxDy * maxDy) + 16;
+    final radius = maxRadius * progress;
+
+    final path = Path()
+      ..fillType = PathFillType.evenOdd
+      ..addRect(Offset.zero & size)
+      ..addOval(Rect.fromCircle(center: center, radius: radius));
+    return path;
+  }
+
+  @override
+  bool shouldReclip(covariant _InverseThemeRevealClipper oldClipper) =>
+      oldClipper.progress != progress || oldClipper.origin != origin;
+}
+
+class _ThemeRevealRingPainter extends CustomPainter {
+  const _ThemeRevealRingPainter({
+    required this.progress,
+    required this.origin,
+    required this.toDark,
+  });
+
+  final double progress;
+  final Offset? origin;
+  final bool toDark;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (progress <= 0.01 || progress >= 0.99) return;
+    final center = origin ?? Offset(size.width - 36, 48);
+    final maxDx = math.max(center.dx, size.width - center.dx);
+    final maxDy = math.max(center.dy, size.height - center.dy);
+    final maxRadius = math.sqrt(maxDx * maxDx + maxDy * maxDy) + 16;
+    final radius = maxRadius * progress;
+    final fade = (1.0 - progress).clamp(0.0, 1.0);
+
+    final ringColor = toDark ? SigapColors.darkSigapAccent : SigapColors.sigap;
+    final paint = Paint()
+      ..color = ringColor.withValues(alpha: 0.55 * fade)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.0 + (3.0 * fade);
+    canvas.drawCircle(center, radius, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _ThemeRevealRingPainter oldDelegate) =>
+      oldDelegate.progress != progress ||
+      oldDelegate.origin != origin ||
+      oldDelegate.toDark != toDark;
 }
 
 class SessionGate extends StatefulWidget {
@@ -452,9 +669,10 @@ class WelcomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
+    final dark = SigapColors.isDark(context);
 
     return Scaffold(
-      backgroundColor: pinkBackground,
+      backgroundColor: SigapColors.canvasOf(context),
       body: SigapCivicBackdrop(
         child: SafeArea(
           child: Column(
@@ -465,26 +683,35 @@ class WelcomePage extends StatelessWidget {
                   horizontal: 20,
                   vertical: 12,
                 ),
-                decoration: const BoxDecoration(
-                  color: SigapColors.paper,
-                  border: Border(
+                decoration: BoxDecoration(
+                  color: SigapColors.surfaceOf(context),
+                  border: const Border(
                     bottom: BorderSide(color: SigapColors.sigap, width: 2),
                   ),
                 ),
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Image.asset(
-                      'assets/images/logo.png',
+                      dark
+                          ? 'assets/images/logo_dark.png'
+                          : 'assets/images/logo.png',
                       height: 28,
                       fit: BoxFit.contain,
+                      errorBuilder: (_, _, _) => Image.asset(
+                        'assets/images/logo_sigap_putih_transparan.png',
+                        height: 28,
+                        fit: BoxFit.contain,
+                      ),
                     ),
-                    const SigapStatusBadge(
+                    const Spacer(),
+                    SigapStatusBadge(
                       label: 'ID · v2.0',
-                      backgroundColor: SigapColors.blush,
-                      foregroundColor: SigapColors.sigapDark,
-                      borderColor: SigapColors.blushBorder,
+                      backgroundColor: SigapColors.tintOf(context),
+                      foregroundColor: SigapColors.accentDarkOf(context),
+                      borderColor: SigapColors.borderOf(context),
                     ),
+                    const SizedBox(width: 8),
+                    const SigapThemeToggleButton(),
                   ],
                 ),
               ),
@@ -499,53 +726,59 @@ class WelcomePage extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         '00 / AKSES PUBLIK & DARURAT',
                         style: TextStyle(
                           fontSize: 10,
                           fontWeight: FontWeight.w600,
                           letterSpacing: 0.8,
-                          color: SigapColors.sigap,
+                          color: SigapColors.accentOf(context),
                         ),
                       ),
                       const SizedBox(height: 8),
-                      const Text(
+                      Text(
                         'Kenali Risiko.\nSiapkan Diri.',
                         style: TextStyle(
                           fontSize: 30,
                           height: 1.15,
                           fontWeight: FontWeight.w700,
                           letterSpacing: -0.7,
-                          color: SigapColors.ink,
+                          color: SigapColors.inkOf(context),
                         ),
                       ),
                       const SizedBox(height: 10),
-                      const Text(
+                      Text(
                         'Informasi, Peringatan dan Bantuan Bencana untuk Indonesia yang lebih aman.',
                         style: TextStyle(
                           fontSize: 14,
                           height: 1.45,
-                          color: SigapColors.slate,
+                          color: SigapColors.slateOf(context),
                         ),
                       ),
                       const SizedBox(height: 18),
                       SigapCivicCard(
                         padding: EdgeInsets.zero,
                         child: Column(
-                          children: const [
-                            _WelcomeFeatureRow(
+                          children: [
+                            const _WelcomeFeatureRow(
                               index: '01',
                               title: 'Peringatan Dini Resmi',
                               subtitle: 'Feed cuaca ekstrem & gempa BMKG/BNPB',
                             ),
-                            Divider(height: 1, color: SigapColors.blushBorder),
-                            _WelcomeFeatureRow(
+                            Divider(
+                              height: 1,
+                              color: SigapColors.borderOf(context),
+                            ),
+                            const _WelcomeFeatureRow(
                               index: '02',
                               title: 'Peta Risiko IRBI & InaRISK',
                               subtitle: 'Analisis zona bahaya berbasis GPS',
                             ),
-                            Divider(height: 1, color: SigapColors.blushBorder),
-                            _WelcomeFeatureRow(
+                            Divider(
+                              height: 1,
+                              color: SigapColors.borderOf(context),
+                            ),
+                            const _WelcomeFeatureRow(
                               index: '03',
                               title: 'SOS & Laporan Kejadian',
                               subtitle: 'Terhubung ke Pusdalops & BPBD',
@@ -608,10 +841,12 @@ class WelcomePage extends StatelessWidget {
                           );
                         },
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: SigapColors.ink,
-                          backgroundColor: Colors.white,
-                          side: const BorderSide(
-                            color: SigapColors.ink,
+                          foregroundColor: SigapColors.inkOf(context),
+                          backgroundColor: SigapColors.surfaceOf(context),
+                          side: BorderSide(
+                            color: dark
+                                ? SigapColors.darkLine
+                                : SigapColors.ink,
                             width: 1.4,
                           ),
                           shape: RoundedRectangleBorder(
@@ -637,8 +872,10 @@ class WelcomePage extends StatelessWidget {
                         );
                       },
                       style: TextButton.styleFrom(
-                        foregroundColor: SigapColors.ink,
-                        backgroundColor: const Color(0xFFEBEFF3),
+                        foregroundColor: SigapColors.inkOf(context),
+                        backgroundColor: dark
+                            ? SigapColors.darkSurfaceAlt
+                            : const Color(0xFFEBEFF3),
                         minimumSize: const Size.fromHeight(46),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
@@ -654,7 +891,7 @@ class WelcomePage extends StatelessWidget {
                       icon: const Icon(Icons.wifi, size: 16),
                       label: const Text('Atur & Tes Server API'),
                       style: TextButton.styleFrom(
-                        foregroundColor: SigapColors.slate,
+                        foregroundColor: SigapColors.slateOf(context),
                       ),
                     ),
                   ],
@@ -688,10 +925,10 @@ class _WelcomeFeatureRow extends StatelessWidget {
         children: [
           Text(
             index,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w700,
-              color: SigapColors.sigap,
+              color: SigapColors.accentOf(context),
             ),
           ),
           const SizedBox(width: 12),
@@ -701,18 +938,18 @@ class _WelcomeFeatureRow extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: SigapColors.ink,
+                    color: SigapColors.inkOf(context),
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
-                    color: SigapColors.muted,
+                    color: SigapColors.mutedOf(context),
                   ),
                 ),
               ],

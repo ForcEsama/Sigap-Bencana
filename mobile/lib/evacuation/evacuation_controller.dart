@@ -46,16 +46,18 @@ enum EvacuationSheetViewKind { details, route }
 /// The current bottom-sheet content: a post's details or an active route.
 @immutable
 class EvacuationSheetView {
-  const EvacuationSheetView.details(this.post)
+  const EvacuationSheetView.details(this.post, {this.fromMap = false})
     : kind = EvacuationSheetViewKind.details,
       route = null;
 
   const EvacuationSheetView.route(this.post, this.route)
-    : kind = EvacuationSheetViewKind.route;
+    : kind = EvacuationSheetViewKind.route,
+      fromMap = false;
 
   final EvacuationSheetViewKind kind;
   final EvacuationPost post;
   final EvacuationRoute? route;
+  final bool fromMap;
 }
 
 /// Owns all state and network orchestration for the native evacuation page.
@@ -214,6 +216,8 @@ class EvacuationController extends ChangeNotifier {
       currentLocation = location;
       locationAnalysis = analysis;
       locationAnalysisError = analysisError;
+      _routeCache.clear();
+      _pendingRouteRequests.clear();
       _notify();
 
       await loadNearby(location);
@@ -328,10 +332,11 @@ class EvacuationController extends ChangeNotifier {
     _notify();
   }
 
-  void showDetails(EvacuationPost post) {
+  void showDetails(EvacuationPost post, {bool fromMap = false}) {
     selectedMapPost = post;
-    sheetView = EvacuationSheetView.details(post);
+    sheetView = EvacuationSheetView.details(post, fromMap: fromMap);
     _notify();
+    _prefetchDirections(post);
   }
 
   void showRoute(EvacuationRoute route) {
@@ -352,8 +357,9 @@ class EvacuationController extends ChangeNotifier {
   }
 
   void closeSheet() {
-    if (sheetView == null) return;
+    if (sheetView == null && selectedMapPost == null) return;
     sheetView = null;
+    selectedMapPost = null;
     _notify();
   }
 
@@ -364,6 +370,90 @@ class EvacuationController extends ChangeNotifier {
   }
 
   // Routing -----------------------------------------------------------------
+  final Map<String, EvacuationRoute> _routeCache = {};
+  final Map<String, Future<Map<String, dynamic>>> _pendingRouteRequests = {};
+  int _routeRequestVersion = 0;
+
+  String _routeCacheKey(int postId, CurrentLocation location) =>
+      '$postId|${location.latitude.toStringAsFixed(4)},${location.longitude.toStringAsFixed(4)}';
+
+  Future<Map<String, dynamic>> _fetchDirectionsDeduped(
+    int postId,
+    CurrentLocation location,
+  ) {
+    final key = _routeCacheKey(postId, location);
+    return _pendingRouteRequests.putIfAbsent(key, () async {
+      try {
+        return await service.fetchDirections(
+          postId,
+          latitude: location.latitude,
+          longitude: location.longitude,
+        );
+      } finally {
+        _pendingRouteRequests.remove(key);
+      }
+    });
+  }
+
+  void _prefetchDirections(EvacuationPost post) {
+    final location = currentLocation;
+    if (location == null ||
+        !post.hasValidCoordinates ||
+        post.isPlanningCandidate ||
+        post.recordId == null) {
+      return;
+    }
+    final key = _routeCacheKey(post.recordId!, location);
+    if (_routeCache.containsKey(key) ||
+        _pendingRouteRequests.containsKey(key)) {
+      return;
+    }
+
+    unawaited(() async {
+      try {
+        final result = await _fetchDirectionsDeduped(post.recordId!, location);
+        if (_disposed || result['status'] != 'available') return;
+        final route = EvacuationRoute.fromApi(post, result);
+        if (route != null) {
+          _routeCache[key] = route;
+        }
+      } catch (_) {
+        // Silent background prefetch; errors are handled if user taps directions.
+      }
+    }());
+  }
+
+  EvacuationRoute _instantPreviewRoute(
+    EvacuationPost post,
+    CurrentLocation location,
+  ) {
+    final start = LatLng(location.latitude, location.longitude);
+    final end = LatLng(post.latitude!, post.longitude!);
+    final km =
+        post.distanceKm ??
+        (const Distance().as(LengthUnit.Meter, start, end) / 1000.0);
+    final estMinutes = math.max(1, (km / 30.0 * 60.0).round());
+    return EvacuationRoute(
+      post: post,
+      distanceKm: km,
+      durationMinutes: estMinutes,
+      provider: 'Perkiraan garis lurus',
+      geometry: [start, end],
+      kind: EvacuationRouteKind.calculating,
+    );
+  }
+
+  EvacuationRoute _straightLineFallbackRoute(EvacuationRoute preview) {
+    return EvacuationRoute(
+      post: preview.post,
+      distanceKm: preview.distanceKm,
+      durationMinutes: preview.durationMinutes,
+      provider: 'Perkiraan garis lurus',
+      geometry: preview.geometry,
+      kind: EvacuationRouteKind.straightLine,
+    );
+  }
+
   Future<void> openDirections(EvacuationPost post) async {
     if (!post.hasValidCoordinates ||
         post.isPlanningCandidate ||
@@ -382,35 +472,49 @@ class EvacuationController extends ChangeNotifier {
       return;
     }
 
-    EvacuationRoute? route;
-    String? failureMessage;
-    try {
-      final result = await service.fetchDirections(
-        post.recordId!,
-        latitude: location.latitude,
-        longitude: location.longitude,
-      );
-      if (result['status'] == 'available') {
-        route = EvacuationRoute.fromApi(post, result);
-        if (route == null) {
-          failureMessage = 'Geometri rute belum tersedia dari penyedia rute.';
-        }
-      } else {
-        failureMessage =
-            result['message']?.toString() ?? 'Rute jalan belum dapat dimuat.';
-      }
-    } on EvacuationServiceException catch (exception) {
-      failureMessage = exception.message;
-    }
-
-    if (_disposed) return;
-
-    if (route == null) {
-      if (failureMessage != null) onFeedback?.call(failureMessage);
-      await openExternalNavigation(post, location);
+    final key = _routeCacheKey(post.recordId!, location);
+    final cached = _routeCache[key];
+    if (cached != null) {
+      activeRoute = cached;
+      sheetView = EvacuationSheetView.route(post, cached);
+      _requestRouteCamera(cached);
+      _notify();
       return;
     }
 
+    // Show instant preview route immediately so the button responds in 0 ms
+    // while the real road route finishes loading in the background.
+    final version = ++_routeRequestVersion;
+    final preview = _instantPreviewRoute(post, location);
+    activeRoute = preview;
+    sheetView = EvacuationSheetView.route(post, preview);
+    _requestRouteCamera(preview);
+    _notify();
+
+    EvacuationRoute? route;
+    try {
+      final result = await _fetchDirectionsDeduped(post.recordId!, location);
+      if (result['status'] == 'available') {
+        route = EvacuationRoute.fromApi(post, result);
+      }
+    } on EvacuationServiceException {
+      route = null;
+    }
+
+    if (_disposed || version != _routeRequestVersion) return;
+
+    if (route == null) {
+      // Keep the straight-line preview and label it honestly instead of
+      // surfacing a provider error or yanking the user into another app.
+      final fallback = _straightLineFallbackRoute(preview);
+      activeRoute = fallback;
+      sheetView = EvacuationSheetView.route(post, fallback);
+      _requestRouteCamera(fallback);
+      _notify();
+      return;
+    }
+
+    _routeCache[key] = route;
     activeRoute = route;
     sheetView = EvacuationSheetView.route(post, route);
     _requestRouteCamera(route);
@@ -499,8 +603,8 @@ class EvacuationController extends ChangeNotifier {
     _requestCamera(
       EvacuationCameraRequest.bounds(
         bounds: LatLngBounds.fromPoints(route.geometry),
-        padding: const EdgeInsets.all(32),
-        maxZoom: 14,
+        padding: const EdgeInsets.fromLTRB(56, 175, 56, 300),
+        maxZoom: 14.2,
       ),
     );
   }

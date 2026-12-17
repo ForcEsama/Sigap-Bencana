@@ -99,7 +99,9 @@ class _SosLocationPageState extends State<SosLocationPage> {
   Widget build(BuildContext context) {
     final location = _location;
 
-    return Scaffold(
+    return Theme(
+      data: SigapTheme.light,
+      child: Scaffold(
       backgroundColor: _pink,
       appBar: AppBar(
         backgroundColor: SigapColors.paper,
@@ -341,6 +343,7 @@ class _SosLocationPageState extends State<SosLocationPage> {
             ],
           ),
         ),
+      ),
       ),
       ),
     );

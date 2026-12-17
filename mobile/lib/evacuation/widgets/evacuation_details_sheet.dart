@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../theme/sigap_theme.dart';
 import '../evacuation_format.dart';
 import '../evacuation_post.dart';
 import '../evacuation_style.dart';
 import 'evacuation_fact_tile.dart';
 import 'evacuation_surface.dart';
+import 'evacuation_thumbnail.dart';
 
 /// The details stack of the bottom sheet for a single evacuation post.
 class EvacuationDetailsSheet extends StatelessWidget {
@@ -95,7 +97,12 @@ class EvacuationDetailsSheet extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: 4),
+                _LocationHeroPhoto(
+                  post: post,
+                  distanceKm: distanceKm,
+                ),
+                const SizedBox(height: 14),
                 Text(
                   post.isPlanningCandidate ? 'Kandidat TEA' : 'Tempat evakuasi',
                   style: TextStyle(
@@ -243,6 +250,7 @@ class EvacuationDetailsSheet extends StatelessWidget {
                         backgroundColor: EvacuationStyle.accent,
                         foregroundColor: Colors.white,
                         textStyle: const TextStyle(
+                          fontFamily: SigapTheme.fontFamily,
                           fontSize: 13.5,
                           fontWeight: FontWeight.w600,
                         ),
@@ -315,6 +323,144 @@ class _Section extends StatelessWidget {
             child: child,
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Google Maps–style hero photo banner at the top of the evacuation detail sheet.
+class _LocationHeroPhoto extends StatelessWidget {
+  const _LocationHeroPhoto({
+    required this.post,
+    required this.distanceKm,
+  });
+
+  final EvacuationPost post;
+  final double? distanceKm;
+
+  bool get _hasNetworkUrl {
+    final path = post.imagePath?.trim() ?? '';
+    return path.startsWith('https://') || path.startsWith('http://');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bundledAsset = evacuationThumbnailAsset(post.imagePath);
+    final hasPhoto = bundledAsset != null || _hasNetworkUrl;
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(14),
+      child: SizedBox(
+        height: hasPhoto ? 172 : 112,
+        width: double.infinity,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (bundledAsset != null)
+              Image.asset(
+                bundledAsset,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => _placeholder(),
+              )
+            else if (_hasNetworkUrl)
+              Image.network(
+                post.imagePath!.trim(),
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => _placeholder(),
+              )
+            else
+              _placeholder(),
+            if (hasPhoto)
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: [0.45, 1.0],
+                    colors: [Color(0x00000000), Color(0x99111827)],
+                  ),
+                ),
+              ),
+            Positioned(
+              left: 10,
+              right: 10,
+              bottom: 10,
+              child: Row(
+                children: [
+                  _photoBadge(
+                    label: post.statusLabel,
+                    background: hasPhoto
+                        ? const Color(0xCC111827)
+                        : EvacuationStyle.surface,
+                    foreground: hasPhoto ? Colors.white : EvacuationStyle.ink,
+                  ),
+                  const Spacer(),
+                  if (distanceKm != null)
+                    _photoBadge(
+                      label:
+                          '${post.isPlanningCandidate ? '~' : ''}'
+                          '${evacuationKilometers(distanceKm!)} km',
+                      background: EvacuationStyle.accent,
+                      foreground: Colors.white,
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _placeholder() {
+    return Container(
+      decoration: BoxDecoration(
+        color: EvacuationStyle.thumbnailBackground,
+        border: Border.all(color: EvacuationStyle.cardBorder),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: const Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.location_city_rounded,
+            size: 32,
+            color: Color(0xFF9B8588),
+          ),
+          SizedBox(height: 6),
+          Text(
+            'Foto lokasi belum tersedia',
+            style: TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w500,
+              color: EvacuationStyle.muted,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _photoBadge({
+    required String label,
+    required Color background,
+    required Color foreground,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          fontSize: 10.5,
+          fontWeight: FontWeight.w600,
+          color: foreground,
+        ),
       ),
     );
   }

@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/sigap_theme.dart';
+import '../widgets/sigap_civic_widgets.dart';
+import 'emergency_contact_directory_page.dart';
 import 'location_service.dart';
 import 'profile_local_data.dart';
 
@@ -158,7 +161,9 @@ class _SavedLocationsPageState extends State<SavedLocationsPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return Theme(
+      data: SigapTheme.light,
+      child: Scaffold(
       backgroundColor: _profilePink,
       appBar: AppBar(
         backgroundColor: _profilePink,
@@ -189,6 +194,7 @@ class _SavedLocationsPageState extends State<SavedLocationsPage> {
                   ..._locations.map(_savedLocationCard),
               ],
             ),
+      ),
     );
   }
 
@@ -387,102 +393,393 @@ class _NotificationPreferencesPageState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _profilePink,
+      backgroundColor: SigapColors.canvasOf(context),
       appBar: AppBar(
-        backgroundColor: _profilePink,
+        backgroundColor: SigapColors.surfaceOf(context),
+        foregroundColor: SigapColors.inkOf(context),
         title: const Text('Preferensi Notifikasi'),
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(2),
+          child: ColoredBox(
+            color: SigapColors.sigap,
+            child: SizedBox(height: 2, width: double.infinity),
+          ),
+        ),
       ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: _profileRed))
-          : ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                const Card(
-                  color: Colors.white,
-                  child: Padding(
-                    padding: EdgeInsets.all(14),
+      body: SigapCivicBackdrop(
+        child: _isLoading
+            ? const Center(
+                child: CircularProgressIndicator(color: _profileRed),
+              )
+            : ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  SigapCivicCard(
+                    padding: const EdgeInsets.all(14),
                     child: Text(
                       'Pilihan ini mengatur kategori yang ditampilkan pada halaman Notifikasi di perangkat ini. Pengiriman push notification belum tersedia.',
-                      style: TextStyle(fontSize: 12, height: 1.45),
+                      style: TextStyle(
+                        fontSize: 12,
+                        height: 1.45,
+                        color: SigapColors.slateOf(context),
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 8),
-                for (final category
-                    in ProfileLocalData.defaultNotificationPreferences.keys)
-                  SwitchListTile(
-                    value: _preferences[category] ?? true,
-                    onChanged: (value) => _setPreference(category, value),
-                    title: Text(category),
-                    subtitle: Text(
-                      'Tampilkan notifikasi $category di aplikasi',
+                  const SizedBox(height: 10),
+                  for (final category
+                      in ProfileLocalData.defaultNotificationPreferences.keys)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: SigapCivicCard(
+                        padding: EdgeInsets.zero,
+                        child: SwitchListTile(
+                          value: _preferences[category] ?? true,
+                          onChanged: (value) => _setPreference(category, value),
+                          title: Text(
+                            category,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              color: SigapColors.inkOf(context),
+                            ),
+                          ),
+                          subtitle: Text(
+                            'Tampilkan notifikasi $category di aplikasi',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: SigapColors.mutedOf(context),
+                            ),
+                          ),
+                          activeThumbColor: _profileRed,
+                        ),
+                      ),
                     ),
-                    activeThumbColor: _profileRed,
-                    tileColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-              ],
-            ),
+                ],
+              ),
+      ),
     );
   }
 }
 
-class HelpCenterPage extends StatelessWidget {
+class HelpCenterPage extends StatefulWidget {
   const HelpCenterPage({super.key});
 
   @override
+  State<HelpCenterPage> createState() => _HelpCenterPageState();
+}
+
+class _HelpCenterPageState extends State<HelpCenterPage> {
+  static const List<({String index, String category, String question, String answer})>
+      _faqs = [
+        (
+          index: '01',
+          category: 'PERINGATAN DINI',
+          question: 'Bagaimana cara melihat peringatan bencana resmi?',
+          answer:
+              'Buka Beranda atau menu Peringatan Bencana. Setiap peringatan menampilkan sumber resmi BMKG/BNPB, wilayah terdampak, tingkat keparahan, serta masa berlaku peringatan.',
+        ),
+        (
+          index: '02',
+          category: 'PETA RISIKO',
+          question: 'Apa perbedaan layer IRBI dan InaRISK pada Peta Risiko?',
+          answer:
+              'IRBI 2025 menampilkan indeks risiko tingkat kabupaten/kota (Rendah, Sedang, Tinggi), sedangkan InaRISK menampilkan overlay raster spasial bahaya dari BNPB. Tekan tombol lokasi untuk langsung menyorot posisi Anda di peta.',
+        ),
+        (
+          index: '03',
+          category: 'EVAKUASI',
+          question: 'Bagaimana mencari tempat evakuasi dan rute jalan terdekat?',
+          answer:
+              'Buka menu Tempat Evakuasi lalu tekan Gunakan lokasi saya. Pilih radius pencarian (5–50 km), ketuk pin lokasi atau kartu posko untuk melihat detail dan foto lokasi, lalu tekan Lihat rute / navigasi.',
+        ),
+        (
+          index: '04',
+          category: 'LAPOR KEJADIAN',
+          question: 'Bagaimana mengirim laporan kejadian dan memantau statusnya?',
+          answer:
+              'Pilih Lapor Kejadian, lengkapi jenis bencana, titik GPS, keterangan, dan foto bukti jika ada, lalu kirim. Seluruh laporan yang sudah Anda kirim dapat dipantau di Profil Saya → Riwayat Laporan.',
+        ),
+        (
+          index: '05',
+          category: 'DARURAT SOS',
+          question: 'Kapan tombol SOS 112 sebaiknya digunakan?',
+          answer:
+              'Gunakan tombol SOS di tengah bilah navigasi bawah hanya saat kondisi darurat nyata yang membutuhkan pertolongan cepat. Aplikasi akan mengirimkan koordinat GPS dan jenis keadaan darurat Anda kepada petugas.',
+        ),
+        (
+          index: '06',
+          category: 'KONEKSI & OFFLINE',
+          question: 'Apa yang harus dilakukan jika data tidak berhasil dimuat?',
+          answer:
+              'Periksa koneksi internet Anda lalu tarik layar ke bawah (pull-to-refresh) atau tekan tombol Coba lagi. Saat offline, aplikasi menampilkan data tersimpan terakhir dengan penanda status offline yang jelas.',
+        ),
+      ];
+
+  String _query = '';
+
+  @override
   Widget build(BuildContext context) {
+    final normalized = _query.trim().toLowerCase();
+    final visibleFaqs = normalized.isEmpty
+        ? _faqs
+        : _faqs
+              .where(
+                (item) =>
+                    item.question.toLowerCase().contains(normalized) ||
+                    item.answer.toLowerCase().contains(normalized) ||
+                    item.category.toLowerCase().contains(normalized),
+              )
+              .toList(growable: false);
+
     return Scaffold(
-      backgroundColor: _profilePink,
+      backgroundColor: SigapColors.canvasOf(context),
       appBar: AppBar(
-        backgroundColor: _profilePink,
+        backgroundColor: SigapColors.surfaceOf(context),
+        foregroundColor: SigapColors.inkOf(context),
         title: const Text('Pusat Bantuan'),
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(2),
+          child: ColoredBox(
+            color: SigapColors.sigap,
+            child: SizedBox(height: 2, width: double.infinity),
+          ),
+        ),
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: const [
-          _HelpQuestion(
-            question: 'Bagaimana melihat peringatan resmi?',
-            answer: 'Buka Beranda atau menu Peringatan Bencana. Peringatan menampilkan sumber, wilayah, waktu, dan masa berlaku yang tersedia dari sumber resmi.',
-          ),
-          _HelpQuestion(
-            question: 'Bagaimana mengirim laporan kejadian?',
-            answer: 'Pilih Lapor Kejadian, isi lokasi dan keterangan, lalu kirim. Laporan akan tampil pada Riwayat Laporan dan statusnya mengikuti proses verifikasi.',
-          ),
-          _HelpQuestion(
-            question: 'Di mana melihat laporan yang sudah dikirim?',
-            answer: 'Buka Profil Saya lalu pilih Riwayat Laporan. Daftar memerlukan koneksi ke server dan sesi akun yang masih berlaku.',
-          ),
-          _HelpQuestion(
-            question: 'Apa yang dilakukan jika data tidak termuat?',
-            answer: 'Periksa koneksi internet lalu gunakan tombol Coba lagi. Data yang tidak berhasil diverifikasi akan ditandai atau tidak ditampilkan sebagai data baru.',
-          ),
-        ],
+      body: SigapCivicBackdrop(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+          children: [
+            Row(
+              children: [
+                Text(
+                  '00',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: SigapColors.accentOf(context),
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  'PANDUAN PENGGUNA',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.9,
+                    color: SigapColors.slateOf(context),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Pertanyaan yang Sering Diajukan',
+              style: TextStyle(
+                fontSize: 21,
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.4,
+                height: 1.18,
+                color: SigapColors.inkOf(context),
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Panduan ringkas menggunakan fitur peringatan dini, peta risiko, evakuasi, dan pelaporan SIGAP BENCANA.',
+              style: TextStyle(
+                fontSize: 12.5,
+                height: 1.45,
+                color: SigapColors.slateOf(context),
+              ),
+            ),
+            const SizedBox(height: 14),
+            TextField(
+              onChanged: (value) => setState(() => _query = value),
+              decoration: InputDecoration(
+                hintText: 'Cari topik bantuan (mis. SOS, peta, laporan)…',
+                prefixIcon: Icon(
+                  Icons.search_rounded,
+                  color: SigapColors.accentOf(context),
+                  size: 20,
+                ),
+                suffixIcon: _query.isNotEmpty
+                    ? IconButton(
+                        onPressed: () => setState(() => _query = ''),
+                        icon: const Icon(Icons.close_rounded, size: 18),
+                      )
+                    : null,
+              ),
+            ),
+            const SizedBox(height: 16),
+            if (visibleFaqs.isEmpty)
+              SigapCivicCard(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  children: [
+                    Icon(
+                      Icons.search_off_rounded,
+                      size: 32,
+                      color: SigapColors.mutedOf(context),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Topik bantuan tidak ditemukan',
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                        color: SigapColors.inkOf(context),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Tidak ada pertanyaan yang cocok dengan "$_query".',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: SigapColors.slateOf(context),
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            else
+              for (final item in visibleFaqs)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: _HelpQuestion(
+                    index: item.index,
+                    category: item.category,
+                    question: item.question,
+                    answer: item.answer,
+                  ),
+                ),
+            const SizedBox(height: 8),
+            SigapCivicCard(
+              padding: const EdgeInsets.all(15),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'BUTUH BANTUAN DARURAT?',
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.8,
+                      color: SigapColors.accentOf(context),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Hubungi layanan darurat resmi seperti BPBD, Basarnas, Pemadam, dan Ambulans langsung dari direktori.',
+                    style: TextStyle(
+                      fontSize: 12,
+                      height: 1.45,
+                      color: SigapColors.slateOf(context),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  FilledButton.icon(
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const EmergencyContactDirectoryPage(),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.phone_in_talk_outlined, size: 17),
+                    label: const Text('Buka Kontak Darurat'),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
 class _HelpQuestion extends StatelessWidget {
-  const _HelpQuestion({required this.question, required this.answer});
+  const _HelpQuestion({
+    required this.index,
+    required this.category,
+    required this.question,
+    required this.answer,
+  });
 
+  final String index;
+  final String category;
   final String question;
   final String answer;
 
   @override
-  Widget build(BuildContext context) => Card(
-    color: Colors.white,
-    child: ExpansionTile(
-      title: Text(
-        question,
-        style: const TextStyle(fontWeight: FontWeight.w500),
+  Widget build(BuildContext context) {
+    return SigapCivicCard(
+      padding: EdgeInsets.zero,
+      borderRadius: 12,
+      child: Theme(
+        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        child: ExpansionTile(
+          tilePadding: const EdgeInsets.fromLTRB(14, 6, 12, 6),
+          childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+          iconColor: SigapColors.accentOf(context),
+          collapsedIconColor: SigapColors.slateOf(context),
+          title: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Text(
+                    index,
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                      color: SigapColors.accentOf(context),
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    category,
+                    style: TextStyle(
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.7,
+                      color: SigapColors.mutedOf(context),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(
+                question,
+                style: TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w600,
+                  height: 1.32,
+                  color: SigapColors.inkOf(context),
+                ),
+              ),
+            ],
+          ),
+          children: [
+            Divider(height: 1, color: SigapColors.borderOf(context)),
+            const SizedBox(height: 10),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                answer,
+                style: TextStyle(
+                  fontSize: 12.5,
+                  height: 1.5,
+                  color: SigapColors.slateOf(context),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
-      childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-      children: [Text(answer, style: const TextStyle(height: 1.45))],
-    ),
-  );
+    );
+  }
 }
 
 class AboutAppPage extends StatelessWidget {
@@ -491,72 +788,327 @@ class AboutAppPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _profilePink,
+      backgroundColor: SigapColors.canvasOf(context),
       appBar: AppBar(
-        backgroundColor: _profilePink,
-        title: const Text('Tentang SIGAP Bencana'),
+        backgroundColor: SigapColors.surfaceOf(context),
+        foregroundColor: SigapColors.inkOf(context),
+        title: const Text('Tentang Aplikasi'),
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(2),
+          child: ColoredBox(
+            color: SigapColors.sigap,
+            child: SizedBox(height: 2, width: double.infinity),
+          ),
+        ),
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(18),
+      body: SigapCivicBackdrop(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+          children: [
+            // Editorial Dark Brand Hero Card
+            Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color(0xFF140B10),
+                    Color(0xFF2B0B14),
+                    Color(0xFF7B041B),
+                  ],
+                ),
+                boxShadow: SigapColors.crimsonShadows,
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Container(height: 3, color: SigapColors.sigapBright),
+                  Padding(
+                    padding: const EdgeInsets.all(18),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Image.asset(
+                              'assets/images/logo_dark.png',
+                              width: 112,
+                              height: 30,
+                              fit: BoxFit.contain,
+                              errorBuilder: (_, _, _) => Image.asset(
+                                'assets/images/logo_sigap_putih_transparan.png',
+                                width: 112,
+                                height: 30,
+                                fit: BoxFit.contain,
+                              ),
+                            ),
+                            const Spacer(),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 9,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0x26FFFFFF),
+                                borderRadius: BorderRadius.circular(6),
+                                border: Border.all(
+                                  color: const Color(0x3DFFFFFF),
+                                ),
+                              ),
+                              child: const Text(
+                                'VERSI 1.0.0',
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0.7,
+                                  color: Colors.white,
+                                  fontFeatures: [FontFeature.tabularFigures()],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        const Text(
+                          'Bersama Lebih Siap\nHadapi Bencana.',
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.4,
+                            height: 1.16,
+                            color: Colors.white,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        const Text(
+                          'Platform informasi, pemantauan risiko, evakuasi, dan pelaporan kebencanaan untuk membantu masyarakat tetap waspada dan tangguh.',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            height: 1.5,
+                            color: Colors.white70,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+            _aboutSectionHeader(context, '01', 'Visi & Misi'),
+            const SizedBox(height: 10),
+            SigapCivicCard(
+              padding: const EdgeInsets.all(15),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'VISI',
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.9,
+                      color: SigapColors.accentOf(context),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Terwujudnya masyarakat Indonesia yang tangguh, terinformasi, dan siap menghadapi bencana.',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      height: 1.45,
+                      color: SigapColors.inkOf(context),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+            SigapCivicCard(
+              padding: const EdgeInsets.all(15),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'MISI',
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.9,
+                      color: SigapColors.accentOf(context),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  _missionRow(
+                    context,
+                    '01',
+                    'Menyediakan informasi peringatan dini dan indeks risiko bencana yang akurat dan terkini.',
+                  ),
+                  Divider(height: 18, color: SigapColors.borderOf(context)),
+                  _missionRow(
+                    context,
+                    '02',
+                    'Memudahkan masyarakat melaporkan kejadian darurat dan menjangkau posko evakuasi terdekat.',
+                  ),
+                  Divider(height: 18, color: SigapColors.borderOf(context)),
+                  _missionRow(
+                    context,
+                    '03',
+                    'Meningkatkan literasi, edukasi, dan kesiapsiagaan mitigasi bencana di lingkungan warga.',
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+            _aboutSectionHeader(context, '02', 'Sumber Data Resmi'),
+            const SizedBox(height: 10),
+            SigapCivicCard(
+              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
+              child: Column(
+                children: [
+                  _sourceRow(
+                    context,
+                    'BMKG',
+                    'Peringatan dini cuaca (CAP) & informasi gempa dirasakan',
+                  ),
+                  Divider(height: 18, color: SigapColors.borderOf(context)),
+                  _sourceRow(
+                    context,
+                    'BNPB · IRBI 2025',
+                    'Indeks Risiko Bencana Indonesia & berita kebencanaan',
+                  ),
+                  Divider(height: 18, color: SigapColors.borderOf(context)),
+                  _sourceRow(
+                    context,
+                    'InaRISK & OpenStreetMap',
+                    'Layer spasial bahaya & peta rute evakuasi',
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+            Center(
+              child: Text(
+                'SIGAP BENCANA © 2026 · Siaga, Tanggap, Selamat.',
+                style: TextStyle(
+                  fontFamily: SigapTheme.fontFamily,
+                  fontSize: 11.5,
+                  color: SigapColors.mutedOf(context),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _aboutSectionHeader(BuildContext context, String index, String title) {
+    return Container(
+      padding: const EdgeInsets.only(top: 10),
+      decoration: BoxDecoration(
+        border: Border(
+          top: BorderSide(color: SigapColors.lineOf(context), width: 1),
+        ),
+      ),
+      child: Row(
         children: [
-          const Text(
-            'Platform informasi kebencanaan untuk membantu masyarakat tetap mendapat informasi dan lebih siap menghadapi bencana.',
-            style: TextStyle(fontSize: 16, height: 1.5),
+          Text(
+            index,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: SigapColors.accentOf(context),
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
           ),
-          const SizedBox(height: 16),
-          const _AboutCard(
-            title: 'Visi',
-            color: Color(0xFFD2E9FF),
-            content: 'Terwujudnya masyarakat Indonesia yang tangguh dan siap menghadapi bencana.',
-          ),
-          const SizedBox(height: 10),
-          const _AboutCard(
-            title: 'Misi',
-            color: Color(0xFFD4F8DB),
-            content: '1. Menyediakan informasi bencana yang akurat dan terkini.\n\n2. Memudahkan masyarakat dalam melaporkan kejadian bencana.\n\n3. Meningkatkan edukasi dan kesadaran akan mitigasi bencana.',
-          ),
-          const SizedBox(height: 12),
-          const Center(
-            child: Text('Versi 1.0.0', style: TextStyle(color: Colors.black54)),
+          const SizedBox(width: 8),
+          Text(
+            title,
+            style: TextStyle(
+              fontSize: 15.5,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.25,
+              color: SigapColors.inkOf(context),
+            ),
           ),
         ],
       ),
     );
   }
-}
 
-class _AboutCard extends StatelessWidget {
-  const _AboutCard({
-    required this.title,
-    required this.content,
-    required this.color,
-  });
-
-  final String title;
-  final String content;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(20),
-    decoration: BoxDecoration(
-      color: color,
-      borderRadius: BorderRadius.circular(14),
-    ),
-    child: Column(
+  Widget _missionRow(BuildContext context, String number, String text) {
+    return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Center(
-          child: Text(
-            title,
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+        Text(
+          number,
+          style: TextStyle(
+            fontSize: 11.5,
+            fontWeight: FontWeight.w700,
+            color: SigapColors.accentOf(context),
+            fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
-        const SizedBox(height: 12),
-        Text(content, style: const TextStyle(fontSize: 14, height: 1.5)),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            text,
+            style: TextStyle(
+              fontSize: 12.5,
+              height: 1.48,
+              color: SigapColors.inkOf(context),
+            ),
+          ),
+        ),
       ],
-    ),
-  );
+    );
+  }
+
+  Widget _sourceRow(BuildContext context, String name, String description) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          margin: const EdgeInsets.only(top: 5),
+          width: 7,
+          height: 7,
+          decoration: BoxDecoration(
+            color: SigapColors.accentOf(context),
+            shape: BoxShape.circle,
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                name,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: SigapColors.inkOf(context),
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                description,
+                style: TextStyle(
+                  fontSize: 11.5,
+                  height: 1.4,
+                  color: SigapColors.slateOf(context),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 Widget _emptyState(

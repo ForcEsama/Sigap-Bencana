@@ -78,19 +78,19 @@ void main() {
     expect(find.text('Kembali ke daftar'), findsOneWidget);
     expect(find.text('Lihat rute / navigasi'), findsOneWidget);
 
-    // The panel grows to the detail size while a place is inspected.
+    // The panel grows only as tall as needed to fit the details content.
     final detailsHeight = tester
         .getSize(find.byType(EvacuationDetailsSheet))
         .height;
     expect(
       detailsHeight,
-      closeTo(viewportHeight * 0.90, 2),
-      reason: 'the details panel should occupy the configured share',
+      closeTo(viewportHeight * 0.60, 2),
+      reason: 'the details panel should fit its content without filling the whole screen',
     );
     expect(
       find.byType(EvacuationLocationButton),
-      findsNothing,
-      reason: 'the floating action retracts rather than overlapping the sheet',
+      findsOneWidget,
+      reason: 'the floating location button stays above the content-fitted details sheet',
     );
 
     final directions = find.text('Lihat rute / navigasi');
@@ -109,12 +109,63 @@ void main() {
     final routeHeight = tester
         .getSize(find.byType(EvacuationRouteSheet))
         .height;
-    expect(routeHeight, closeTo(viewportHeight * 0.60, 2));
+    expect(routeHeight, closeTo(viewportHeight * 0.36, 2));
     expect(
       routeTop - tester.getBottomLeft(find.byType(EvacuationLocationButton)).dy,
       closeTo(12, 1.5),
     );
   });
+
+  testWidgets(
+    'labels the straight-line fallback honestly when routing is unavailable',
+    (tester) async {
+      tester.view.physicalSize = const Size(430, 932);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: EvacuationPage(
+            service: _FakeEvacuationService(directionsAvailable: false),
+            locationService: _FakeLocationService(),
+            locationAnalysisService: LocationAnalysisService(
+              client: MockClient((_) async => http.Response('{}', 500)),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Gunakan lokasi saya'));
+      await tester.pumpAndSettle();
+
+      await tester.drag(
+        find.byKey(const Key('evacuationSheetHandle')),
+        const Offset(0, -260),
+      );
+      await tester.pumpAndSettle();
+
+      final card = find.text('Gedung B');
+      await tester.ensureVisible(card);
+      await tester.pumpAndSettle();
+      await tester.tap(card);
+      await tester.pumpAndSettle();
+
+      final directions = find.text('Lihat rute / navigasi');
+      await tester.ensureVisible(directions);
+      await tester.pumpAndSettle();
+      await tester.tap(directions);
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Perkiraan garis lurus'), findsOneWidget);
+      expect(find.text('Rute jalan'), findsNothing);
+      expect(find.text('Jarak garis lurus'), findsOneWidget);
+      expect(find.textContaining('bukan rute jalan'), findsOneWidget);
+      expect(find.text('Buka navigasi'), findsOneWidget);
+    },
+  );
 
   testWidgets('holds its layout and tap targets on a narrow phone', (
     tester,
@@ -167,9 +218,9 @@ void main() {
       reason: 'the collapsed panel keeps room for its pinned header',
     );
 
-    // The summary floats on the map and expands on demand.
-    expect(find.textContaining('IRBI'), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.expand_more_rounded));
+    // The compact summary pill stays out of the map's way and opens details on tap.
+    expect(find.byIcon(Icons.info_outline_rounded), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.info_outline_rounded));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.text('Indeks IRBI'), findsOneWidget);
@@ -359,6 +410,9 @@ void main() {
 
 /// Static data: `flutter test` cannot reach the network or secure storage.
 class _FakeEvacuationService extends EvacuationService {
+  _FakeEvacuationService({this.directionsAvailable = true});
+
+  final bool directionsAvailable;
   static const _gedungA = EvacuationPost(
     recordId: 1,
     name: 'Gedung A',
@@ -413,6 +467,12 @@ class _FakeEvacuationService extends EvacuationService {
     required double latitude,
     required double longitude,
   }) async {
+    if (!directionsAvailable) {
+      return {
+        'status': 'unavailable',
+        'message': 'Rute jalan belum tersedia. Jarak terdekat yang tersedia adalah garis lurus.',
+      };
+    }
     return {
       'status': 'available',
       'distance_km': 2.5,

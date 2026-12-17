@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/sigap_theme.dart';
 import 'sos_request.dart';
 import 'sos_status_page.dart';
 
@@ -27,7 +28,9 @@ class SosReceiptPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return Theme(
+      data: SigapTheme.light,
+      child: Scaffold(
       backgroundColor: _pink,
       body: SafeArea(
         child: Padding(
@@ -118,6 +121,7 @@ class SosReceiptPage extends StatelessWidget {
             ],
           ),
         ),
+      ),
       ),
     );
   }
