@@ -118,7 +118,7 @@ class EvacuationPostNearbyApiTest extends TestCase
         $this->postJson('/api/v1/evacuation-posts/'.$post->id.'/directions', ['latitude' => -0.8964, 'longitude' => 100.3555])
             ->assertOk()
             ->assertJsonPath('status', 'unavailable')
-            ->assertJsonPath('message', 'Penyedia rute jalan belum dikonfigurasi. Jarak terdekat yang tersedia adalah garis lurus.');
+            ->assertJsonPath('message', 'Rute jalan belum tersedia. Jarak terdekat yang tersedia adalah garis lurus.');
     }
 
     private function createPost(string $name, float $latitude, float $longitude, string $status = 'available'): EvacuationPost

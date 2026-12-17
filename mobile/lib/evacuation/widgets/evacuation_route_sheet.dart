@@ -29,6 +29,28 @@ class EvacuationRouteSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isRoadRoute = route.isRoadRoute;
+    final isCalculating = route.kind == EvacuationRouteKind.calculating;
+    final headerLabel = isRoadRoute
+        ? 'Rute jalan'
+        : isCalculating
+        ? 'Menghitung rute jalan…'
+        : 'Perkiraan garis lurus';
+    final headerIcon = isRoadRoute || isCalculating
+        ? Icons.route_rounded
+        : Icons.straighten_rounded;
+    final distanceLabel = isRoadRoute ? 'Jarak tempuh' : 'Jarak garis lurus';
+    final detailText = isRoadRoute
+        ? 'Dihitung oleh ${route.provider}. Garis merah pada peta '
+              'menunjukkan rute jalan, bukan jarak garis lurus.'
+        : isCalculating
+        ? 'Sedang mengambil rute jalan. Jarak dan estimasi waktu sementara '
+              'dihitung dari garis lurus.'
+        : 'Rute jalan belum tersedia. Jarak dan estimasi waktu dihitung dari '
+              'garis lurus, bukan rute jalan. Garis putus-putus pada peta '
+              'menandai jarak tersebut. Gunakan tombol Buka navigasi untuk '
+              'petunjuk arah.';
+
     return Container(
       decoration: const BoxDecoration(
         color: EvacuationStyle.sheetBackground,
@@ -86,17 +108,17 @@ class EvacuationRouteSheet extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 2),
-                  const Row(
+                  Row(
                     children: [
                       Icon(
-                        Icons.route_rounded,
+                        headerIcon,
                         size: 14,
                         color: EvacuationStyle.accentText,
                       ),
-                      SizedBox(width: 5),
+                      const SizedBox(width: 5),
                       Text(
-                        'Rute jalan',
-                        style: TextStyle(
+                        headerLabel,
+                        style: const TextStyle(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w600,
                           color: EvacuationStyle.accentText,
@@ -120,7 +142,7 @@ class EvacuationRouteSheet extends StatelessWidget {
                   EvacuationFactGrid(
                     children: [
                       EvacuationFactTile(
-                        label: 'Jarak tempuh',
+                        label: distanceLabel,
                         value:
                             '${evacuationRouteDistance(route.distanceKm)} km',
                       ),
@@ -132,8 +154,7 @@ class EvacuationRouteSheet extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'Dihitung oleh ${route.provider}. Garis merah pada peta '
-                    'menunjukkan rute jalan, bukan jarak garis lurus.',
+                    detailText,
                     style: const TextStyle(
                       fontSize: 11,
                       color: EvacuationStyle.muted,

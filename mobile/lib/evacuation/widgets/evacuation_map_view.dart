@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../profile/location_service.dart';
 import '../evacuation_controller.dart';
 import '../evacuation_post.dart';
+import '../evacuation_route.dart';
 import '../evacuation_style.dart';
 import 'evacuation_markers.dart';
 
@@ -92,7 +93,7 @@ class _EvacuationMapViewState extends State<EvacuationMapView> {
           userAgentPackageName: 'com.example.mobile',
         ),
         if (location != null) _locationCircles(location),
-        if (route != null) _routeLines(route.geometry),
+        if (route != null) _routeLines(route),
         MarkerLayer(markers: _buildMarkers(places, selected)),
         if (location != null)
           MarkerLayer(
@@ -147,18 +148,24 @@ class _EvacuationMapViewState extends State<EvacuationMapView> {
     );
   }
 
-  Widget _routeLines(List<LatLng> geometry) {
+  Widget _routeLines(EvacuationRoute route) {
+    final isRoadRoute = route.isRoadRoute;
+    final pattern = isRoadRoute
+        ? const StrokePattern.solid()
+        : StrokePattern.dashed(segments: const [10, 8]);
     return PolylineLayer(
       polylines: [
         Polyline(
-          points: geometry,
-          strokeWidth: 9,
+          points: route.geometry,
+          strokeWidth: isRoadRoute ? 9 : 7,
           color: Colors.white.withValues(alpha: 0.95),
+          pattern: pattern,
         ),
         Polyline(
-          points: geometry,
-          strokeWidth: 4.5,
+          points: route.geometry,
+          strokeWidth: isRoadRoute ? 4.5 : 3.5,
           color: EvacuationStyle.accent,
+          pattern: pattern,
         ),
       ],
     );

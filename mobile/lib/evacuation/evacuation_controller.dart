@@ -404,7 +404,8 @@ class EvacuationController extends ChangeNotifier {
       return;
     }
     final key = _routeCacheKey(post.recordId!, location);
-    if (_routeCache.containsKey(key) || _pendingRouteRequests.containsKey(key)) {
+    if (_routeCache.containsKey(key) ||
+        _pendingRouteRequests.containsKey(key)) {
       return;
     }
 
@@ -436,8 +437,20 @@ class EvacuationController extends ChangeNotifier {
       post: post,
       distanceKm: km,
       durationMinutes: estMinutes,
-      provider: 'Menghitung rute jalan…',
+      provider: 'Perkiraan garis lurus',
       geometry: [start, end],
+      kind: EvacuationRouteKind.calculating,
+    );
+  }
+
+  EvacuationRoute _straightLineFallbackRoute(EvacuationRoute preview) {
+    return EvacuationRoute(
+      post: preview.post,
+      distanceKm: preview.distanceKm,
+      durationMinutes: preview.durationMinutes,
+      provider: 'Perkiraan garis lurus',
+      geometry: preview.geometry,
+      kind: EvacuationRouteKind.straightLine,
     );
   }
 
@@ -479,30 +492,25 @@ class EvacuationController extends ChangeNotifier {
     _notify();
 
     EvacuationRoute? route;
-    String? failureMessage;
     try {
       final result = await _fetchDirectionsDeduped(post.recordId!, location);
       if (result['status'] == 'available') {
         route = EvacuationRoute.fromApi(post, result);
-        if (route == null) {
-          failureMessage = 'Geometri rute belum tersedia dari penyedia rute.';
-        }
-      } else {
-        failureMessage =
-            result['message']?.toString() ?? 'Rute jalan belum dapat dimuat.';
       }
-    } on EvacuationServiceException catch (exception) {
-      failureMessage = exception.message;
+    } on EvacuationServiceException {
+      route = null;
     }
 
     if (_disposed || version != _routeRequestVersion) return;
 
     if (route == null) {
-      activeRoute = null;
-      sheetView = EvacuationSheetView.details(post);
+      // Keep the straight-line preview and label it honestly instead of
+      // surfacing a provider error or yanking the user into another app.
+      final fallback = _straightLineFallbackRoute(preview);
+      activeRoute = fallback;
+      sheetView = EvacuationSheetView.route(post, fallback);
+      _requestRouteCamera(fallback);
       _notify();
-      if (failureMessage != null) onFeedback?.call(failureMessage);
-      await openExternalNavigation(post, location);
       return;
     }
 

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:mobile/evacuation/evacuation_controller.dart';
+import 'package:mobile/evacuation/evacuation_route.dart';
 import 'package:mobile/evacuation/evacuation_service.dart';
 import 'package:mobile/profile/location_service.dart';
 import 'package:mobile/risk_map/location_analysis_service.dart';
@@ -77,7 +78,7 @@ const _directionsResponse = {
   ],
 };
 
-EvacuationService _service() {
+EvacuationService _service({Map<String, dynamic>? directionsResponse}) {
   return EvacuationService(
     client: MockClient((request) async {
       if (request.url.path.endsWith('/nearby')) {
@@ -89,7 +90,7 @@ EvacuationService _service() {
       }
       if (request.url.path.endsWith('/directions')) {
         return http.Response(
-          jsonEncode(_directionsResponse),
+          jsonEncode(directionsResponse ?? _directionsResponse),
           200,
           headers: {'content-type': 'application/json'},
         );
@@ -104,11 +105,12 @@ EvacuationService _service() {
 }
 
 EvacuationController _controller({
+  EvacuationService? service,
   LocationService? locationService,
   void Function(String message)? onFeedback,
 }) {
   final controller = EvacuationController(
-    service: _service(),
+    service: service ?? _service(),
     locationService: locationService ?? _FakeLocationService(),
     locationAnalysisService: LocationAnalysisService(
       client: MockClient((_) async => http.Response('{}', 500)),
@@ -221,9 +223,42 @@ void main() {
     expect(controller.activeRoute!.distanceKm, 2.5);
     expect(controller.activeRoute!.durationMinutes, 7);
     expect(controller.activeRoute!.provider, 'OSRM');
+    expect(controller.activeRoute!.isRoadRoute, isTrue);
     expect(controller.sheetView?.route, isNotNull);
     expect(controller.cameraRequest?.bounds, isNotNull);
   });
+
+  test(
+    'keeps an honest straight-line fallback when directions are unavailable',
+    () async {
+      final feedback = <String>[];
+      final controller = _controller(
+        service: _service(
+          directionsResponse: const {
+            'status': 'unavailable',
+            'message': 'Rute jalan belum tersedia. Jarak terdekat yang tersedia adalah garis lurus.',
+          },
+        ),
+        onFeedback: feedback.add,
+      );
+
+      await controller.loadPlaces();
+      await controller.detectLocation();
+      await controller.openDirections(controller.nearbyPosts.first);
+
+      final route = controller.activeRoute;
+      expect(route, isNotNull);
+      expect(route!.kind, EvacuationRouteKind.straightLine);
+      expect(route.isRoadRoute, isFalse);
+      expect(route.geometry, hasLength(2));
+      expect(route.distanceKm, greaterThan(0));
+      expect(
+        controller.sheetView?.route?.kind,
+        EvacuationRouteKind.straightLine,
+      );
+      expect(feedback, isEmpty);
+    },
+  );
 }
 
 class _FakeLocationService extends LocationService {

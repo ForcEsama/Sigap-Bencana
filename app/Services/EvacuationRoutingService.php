@@ -14,7 +14,7 @@ class EvacuationRoutingService
         $baseUrl = rtrim((string) config('services.routing.base_url'), '/');
 
         if ($baseUrl === '') {
-            return ['status' => 'unavailable', 'message' => 'Penyedia rute jalan belum dikonfigurasi. Jarak terdekat yang tersedia adalah garis lurus.'];
+            return ['status' => 'unavailable', 'message' => 'Rute jalan belum tersedia. Jarak terdekat yang tersedia adalah garis lurus.'];
         }
 
         if ($destination->latitude === null || $destination->longitude === null) {

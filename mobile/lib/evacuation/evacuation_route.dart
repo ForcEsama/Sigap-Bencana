@@ -2,7 +2,11 @@ import 'package:latlong2/latlong.dart';
 
 import 'evacuation_post.dart';
 
-/// A road route returned by the server for a single evacuation post.
+/// Whether the drawn line is a road route or a straight-line estimate.
+enum EvacuationRouteKind { calculating, road, straightLine }
+
+/// A route for a single evacuation post, either from a road-routing provider
+/// or an honest straight-line estimate while/after that lookup fails.
 ///
 /// The previous page parsed this inline in [EvacuationPage]; the model is kept
 /// here so the controller and the route sheet share one typed representation.
@@ -13,6 +17,7 @@ class EvacuationRoute {
     required this.durationMinutes,
     required this.provider,
     required this.geometry,
+    this.kind = EvacuationRouteKind.road,
   });
 
   final EvacuationPost post;
@@ -20,6 +25,9 @@ class EvacuationRoute {
   final int durationMinutes;
   final String provider;
   final List<LatLng> geometry;
+  final EvacuationRouteKind kind;
+
+  bool get isRoadRoute => kind == EvacuationRouteKind.road;
 
   /// Builds a route from the raw `directions` payload, or returns `null` when
   /// the geometry cannot be drawn (fewer than two usable points).
@@ -36,6 +44,7 @@ class EvacuationRoute {
       durationMinutes: (result['duration_minutes'] as num?)?.toInt() ?? 0,
       provider: result['provider']?.toString() ?? 'Penyedia rute',
       geometry: List<LatLng>.unmodifiable(geometry),
+      kind: EvacuationRouteKind.road,
     );
   }
 
